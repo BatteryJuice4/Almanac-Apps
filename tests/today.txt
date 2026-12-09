@@ -1,0 +1,33 @@
+# themes: both
+# Today (apps/today.pda): the weather with its alert, today's events (all-day first, the
+# alarm's bell), the to-dos due (late ones marked), unread messages and the battery; the
+# Preferences page (two days of agenda, undated to-dos) and paging through a long day.
+# The date book, to-dos and forecast are the OS's own test data (os/tests/ui/summary.txt).
+tz America/New_York
+settime 2026-12-08T10:00
+putfile /sd/PDA/datebook.ics BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:s1\nDTSTART;TZID=America/New_York:20261208T143000\nDTEND;TZID=America/New_York:20261208T153000\nSUMMARY:Dentist\nBEGIN:VALARM\nTRIGGER:-PT15M\nACTION:DISPLAY\nEND:VALARM\nEND:VEVENT\nBEGIN:VEVENT\nUID:s2\nDTSTART;VALUE=DATE:20261208\nSUMMARY:Recycling day\nEND:VEVENT\nBEGIN:VEVENT\nUID:s3\nDTSTART;TZID=America/New_York:20261201T090000\nDTEND;TZID=America/New_York:20261201T093000\nRRULE:FREQ=DAILY\nSUMMARY:Stand-up\nEND:VEVENT\nBEGIN:VEVENT\nUID:s4\nDTSTART;TZID=America/New_York:20261209T120000\nDTEND;TZID=America/New_York:20261209T130000\nSUMMARY:Lunch with Robin at the new noodle place downtown\nEND:VEVENT\nEND:VCALENDAR\n
+putfile /sd/PDA/todo.json [\n{"text": "Pay rent", "done": false, "priority": 1, "due": "2026-12-07"},\n{"text": "Call Sam about the car", "done": false, "priority": 2, "due": "2026-12-08"},\n{"text": "Already done", "done": true, "priority": 1, "due": "2026-12-08"},\n{"text": "Later", "done": false, "priority": 1, "due": "2026-12-20"},\n{"text": "Some day", "done": false, "priority": 3}\n]\n
+copydir @OS@/tests/ui/summary/cache /sd/PDA/.cache
+copydir @APPS@/today.pda /sd/PDA/apps/today.pda
+usb connect
+usb eject
+wait 100
+app today
+wait 100
+check today_$THEME
+key menu
+check today_menu_$THEME
+tap 40 42                   # Preferences...
+wait 50
+check today_prefs_$THEME
+tap 130 66                  # Agenda popup
+wait 50
+check today_prefs_days_$THEME
+tap 130 84                  # 2 days
+tap 14 85                   # Undated to-dos
+tap 22 230                  # OK
+wait 100
+check today_two_days_$THEME
+key down                    # the next page
+wait 50
+check today_page2_$THEME

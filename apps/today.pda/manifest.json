@@ -1,0 +1,15 @@
+{
+  "name": "Today",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "settings": [
+    {"type": "heading", "label": "Show"},
+    {"key": "weather", "label": "Weather", "type": "switch", "default": true},
+    {"key": "days", "label": "Agenda", "type": "choice",
+     "items": ["Today", "2 days", "3 days"], "default": 0},
+    {"key": "undated", "label": "Undated to-dos", "type": "switch", "default": false},
+    {"key": "footer", "label": "Unread, battery", "type": "switch", "default": true}
+  ]
+}

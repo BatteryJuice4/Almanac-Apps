@@ -1,0 +1,21 @@
+# themes: both
+# Power Log (apps/powerlog.pda) over a made-up week of power history
+# (tests/data/mkpowerlog.py): the charge and the estimate, the day's and the week's chart
+# with on time, wakes and charging, and the events list (readings left out).
+tz America/New_York
+settime 2026-12-08T10:00
+power battery 3822              # 50%, about the history's last reading
+copydir @HERE@/tests/data/powerlog /flash
+copydir @APPS@/powerlog.pda /sd/PDA/apps/powerlog.pda
+usb connect
+usb eject
+wait 100
+app powerlog
+wait 100
+check powerlog_day_$THEME
+tap 120 60                  # Week
+wait 50
+check powerlog_week_$THEME
+tap 175 60                  # Events
+wait 50
+check powerlog_events_$THEME

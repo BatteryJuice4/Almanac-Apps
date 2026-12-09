@@ -1,0 +1,11 @@
+# Today (apps/today.pda) on a card with nothing on it yet: no forecast (the weather is
+# left out), nothing planned, nothing due, no messages.
+tz America/New_York
+settime 2026-12-08T10:00
+copydir @APPS@/today.pda /sd/PDA/apps/today.pda
+usb connect
+usb eject
+wait 100
+app today
+wait 100
+check today_empty
