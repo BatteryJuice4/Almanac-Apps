@@ -16,6 +16,9 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - Use the simulator in `$PDA_SIM_BUILD` (`../Pico-PDA/build-sim`) when it is there: the
   project drive is short of space.
 - No polling: read data on start, on Refresh, and with timers at the moments it changes.
-- Planned apps (OS CLAUDE.md §7 items 9 and 10): Password Keeper (needs the crypto API),
-  Journal, Flashcards, Sky, Cards (Solitaire, Spider), a number puzzle; later Browser
+- `tests/NAME.post`, if there, runs after a test with the app's data folder as `$1`
+  (Passwords: opens the vault with `tools/vault.py`).
+- Passwords' vault format (top of its `main.lua`) is user data: change it only with a new
+  version line, and keep reading the old one.
+- Planned apps (OS CLAUDE.md §7 items 9 and 10): Journal, Flashcards, Sky, Cards (Solitaire, Spider), a number puzzle; later Browser
   (Rust), Feeds, CalDAV/CardDAV, Offline Maps, Dictionary, Habits, Sheets, Recipes, games.

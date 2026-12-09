@@ -7,11 +7,18 @@ API, `pda.h` and its Lua bindings.
 | App | Language | What it does |
 |---|---|---|
 | [Today](apps/today.pda) | Lua | The day at a glance: the weather from Weather's last forecast (with any alert), the day's events, to-dos that are due, unread messages and the battery. Preferences: the weather on or off, 1 to 3 days of agenda, undated to-dos, the footer. |
+| [Passwords](apps/passwords.pda) | Lua | A password keeper: titles, user names, passwords, web sites and notes in one vault encrypted with AES-256-GCM under a master password (PBKDF2). Search, copy (a password leaves the clipboard after a minute), a password generator, Change Password. Leaving the app locks it. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
-Both need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
+Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
-older system.
+older system; Passwords needs revision 21 (the cryptography).
+
+**Passwords' vault** is `PDA/appdata/passwords/vault.bin` on the card; its format is
+described at the top of `apps/passwords.pda/main.lua`. `tools/vault.py` opens it on a
+computer (`python3 tools/vault.py vault.bin`, `--csv` to export; needs Python's
+`cryptography` package). Deleting the app deletes the vault: keep it in your backups.
+If the master password is forgotten, nothing can recover the vault.
 
 ## Installing
 

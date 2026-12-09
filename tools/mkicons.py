@@ -87,6 +87,24 @@ def powerlog():
     return g
 
 
+def passwords():
+    g = new()
+    # A padlock: the shackle over a solid body with a keyhole.
+    for y in range(4, 15):
+        for x in range(9, 23):
+            d = ((x - 15.5) ** 2 + (y - 13) ** 2) ** 0.5
+            if 4.6 <= d <= 7.4 and y <= 13:
+                px(g, x, y)
+    vline(g, 8, 13, 16)
+    vline(g, 9, 13, 16)
+    vline(g, 22, 13, 16)
+    vline(g, 23, 13, 16)
+    fill(g, 5, 16, 26, 29)
+    fill(g, 14, 19, 17, 23, 0)
+    fill(g, 15, 23, 16, 26, 0)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -98,4 +116,5 @@ here = os.path.dirname(os.path.abspath(__file__))
 apps = os.path.join(here, "..", "apps")
 write(os.path.join(apps, "today.pda", "icon.pbm"), today(), "Today")
 write(os.path.join(apps, "powerlog.pda", "icon.pbm"), powerlog(), "Power Log")
-print("mkicons: today.pda, powerlog.pda")
+write(os.path.join(apps, "passwords.pda", "icon.pbm"), passwords(), "Passwords")
+print("mkicons: today.pda, powerlog.pda, passwords.pda")

@@ -54,6 +54,11 @@ for name in $names; do
             --ref-dir "$here/tests/ref" --out-dir "$out" $update \
             --data-dir "$out/data-$name-$t" --clean-data > "$out/$name-$t.log" 2>&1; then
             echo "tests: $name ($t) ok"
+            # tests/NAME.post: checks run on what the app left (its data folder as $1)
+            if [ -x "tests/$name.post" ] && ! "tests/$name.post" "$out/data-$name-$t"; then
+                echo "tests: $name ($t) FAILED in tests/$name.post"
+                fail=1
+            fi
         else
             grep -E " E |check|fail" "$out/$name-$t.log" | head -20
             echo "tests: $name ($t) FAILED (log: $out/$name-$t.log)"
