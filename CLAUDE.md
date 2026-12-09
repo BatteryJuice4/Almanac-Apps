@@ -22,7 +22,7 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   version line, and keep reading the old one.
 - The script language reads `#` as a comment: fixture files with one go in `tests/data/`
   and arrive by `copydir @HERE@/tests/data/...`.
-- Planned apps (OS CLAUDE.md §7 items 9 and 10): a number puzzle, more games in Cards; later Browser
+- Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later Browser
   (Rust), Feeds, CalDAV/CardDAV, Offline Maps, Dictionary, Habits, Sheets, Recipes, games.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are

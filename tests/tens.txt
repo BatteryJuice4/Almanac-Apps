@@ -1,0 +1,52 @@
+# themes: both
+# Tens (apps/tens.pda): deal 1, dragging a path (and back over it), clearing a ten, Undo,
+# Hint, the game kept when the app closes.
+tz America/New_York
+settime 2026-12-09T09:00
+copydir @APPS@/tens.pda /sd/PDA/apps/tens.pda
+usb connect
+usb eject
+wait 100
+app tens
+wait 100
+key menu
+tap 60 74                   # Choose Game Number...
+type \b\b\b\b\b\b
+type 1\n
+wait 50
+check tens_deal1_$THEME
+down 63 37                  # 2 (column 2, row 1)
+move 101 37                 # 2
+move 139 37                 # 4: sum 8
+wait 20
+check tens_drag_$THEME
+move 101 37                 # back over the 4
+move 101 67                 # down onto the 6: 2 + 2 + 6
+up 101 67
+wait 50
+check tens_cleared_$THEME
+filehas /sd/PDA/appdata/tens/game 1 9 3
+key menu
+tap 30 42                   # Undo
+wait 50
+check tens_undo_$THEME
+key menu
+tap 105 8                   # Options
+tap 130 26                  # Hint
+wait 50
+check tens_hint_$THEME
+key home
+wait 50
+app tens
+wait 100
+check tens_resumed_$THEME
+key home
+copydir @HERE@/tests/data/tens-end /sd/PDA/appdata/tens   # one ten left: 4 + 6
+app tens
+wait 100
+down 177 217
+move 215 217
+up 215 217
+wait 50
+check tens_cleared_board_$THEME
+filehas /sd/PDA/appdata/tens/best 48

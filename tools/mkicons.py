@@ -170,6 +170,18 @@ def cards():
     return g
 
 
+def tens():
+    g = new()
+    # A 3 x 3 block of number tiles, a path of three reversed.
+    for ty in range(3):
+        for tx in range(3):
+            x, y = 2 + tx * 10, 2 + ty * 10
+            rect(g, x, y, x + 8, y + 8)
+            if (tx, ty) in ((0, 0), (1, 0), (1, 1)):
+                fill(g, x, y, x + 8, y + 8, 1)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -186,4 +198,5 @@ write(os.path.join(apps, "journal.pda", "icon.pbm"), journal(), "Journal")
 write(os.path.join(apps, "flashcards.pda", "icon.pbm"), flashcards(), "Flashcards")
 write(os.path.join(apps, "sky.pda", "icon.pbm"), sky(), "Sky")
 write(os.path.join(apps, "cards.pda", "icon.pbm"), cards(), "Cards")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards")
+write(os.path.join(apps, "tens.pda", "icon.pbm"), tens(), "Tens")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens")
