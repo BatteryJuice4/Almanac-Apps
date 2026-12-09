@@ -1,0 +1,15 @@
+{
+  "name": "Cards",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Games"],
+  "settings": [
+    {"type": "heading", "label": "Solitaire"},
+    {"key": "draw", "label": "Turn over", "type": "choice", "items": ["1 card", "3 cards"],
+     "default": 0},
+    {"type": "heading", "label": "Spider"},
+    {"key": "suits", "label": "Suits", "type": "choice", "items": ["1 suit", "2 suits", "4 suits"],
+     "default": 0}
+  ]
+}

@@ -1,0 +1,98 @@
+# themes: both
+# Cards (apps/cards.pda): choosing a game, Solitaire deal 42, choosing and moving cards,
+# turning the stock, Undo; Spider deal 7 with two suits; the game kept when the app closes.
+tz America/New_York
+settime 2026-12-09T09:00
+copydir @APPS@/cards.pda /sd/PDA/apps/cards.pda
+usb connect
+usb eject
+wait 100
+app cards
+wait 100
+check cards_choose_$THEME
+tap 18 228                  # Play (Solitaire)
+wait 50
+key menu
+tap 60 74                   # Choose Game Number...
+wait 50
+type \b\b\b\b\b\b\b
+type 42\n
+wait 50
+check cards_deal42_$THEME
+tap 46 77                   # the ace of diamonds (column 2)
+wait 50
+check cards_chosen_$THEME
+tap 46 77                   # again: home it goes
+tap 182 93                  # the ace of spades (column 6), twice
+tap 182 93
+wait 50
+check cards_aces_$THEME
+tap 18 40                   # turn the stock
+tap 18 40
+wait 50
+check cards_stock_$THEME
+key menu
+tap 30 42                   # Undo
+wait 50
+check cards_undo_$THEME
+key menu
+tap 105 8                   # Options
+tap 150 26                  # Preferences...
+wait 50
+check cards_prefs_$THEME
+tap 132 84                  # Suits
+wait 50
+check cards_suitspop_$THEME
+tap 132 100                 # 2 suits
+tap 22 230                  # OK
+wait 50
+key menu                    # opens on Options, the menu used last
+tap 20 8                    # Game
+tap 60 90                   # Choose Game...
+wait 50
+tap 60 63                   # Spider
+tap 18 228                  # Play
+wait 50
+key menu
+tap 60 74                   # Choose Game Number...
+type \b\b\b\b\b\b\b
+type 7\n
+wait 50
+check cards_spider_$THEME
+tap 155 40                  # 8 of hearts (column 7)
+tap 179 40                  # onto the 9 of hearts (column 8)
+wait 50
+check cards_spider_moved_$THEME
+tap 220 225                 # deal a row from the stock
+wait 50
+check cards_spider_dealt_$THEME
+key home
+wait 50
+app cards                   # back where it was
+wait 100
+check cards_resumed_$THEME
+filehas /sd/PDA/appdata/cards/last spider
+filehas /sd/PDA/appdata/cards/stats solitaire 1 0\nspider 1 0
+key home
+copydir @HERE@/tests/data/cards-win /sd/PDA/appdata/cards   # a king left; a spade run left
+app cards
+wait 100
+tap 18 75                   # the king of clubs, twice: home
+tap 18 75
+wait 50
+check cards_won_$THEME
+tap 110 220                 # Not Now
+wait 50
+key menu
+tap 20 8                    # Game
+tap 60 90                   # Choose Game...
+wait 50
+check cards_stats_$THEME
+tap 60 63                   # Spider (in play)
+tap 18 228                  # Play
+wait 50
+tap 35 40                   # the ace of spades (column 2)
+tap 12 40                   # onto the two: king to ace leaves the table
+wait 50
+check cards_spider_won_$THEME
+filehas /sd/PDA/appdata/cards/stats solitaire 1 1\nspider 1 1

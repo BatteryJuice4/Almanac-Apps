@@ -155,6 +155,21 @@ def sky():
     return g
 
 
+def cards():
+    g = new()
+    # Two playing cards fanned: a spade on the front one.
+    rect(g, 12, 3, 28, 25)
+    fill(g, 4, 7, 20, 29, 0)
+    rect(g, 4, 7, 20, 29)
+    rect(g, 5, 8, 19, 28)
+    spade = ["...#...", "..###..", ".#####.", "#######", "#######", "...#...", "..###.."]
+    for y, row in enumerate(spade):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                px(g, 9 + x, 14 + y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -170,4 +185,5 @@ write(os.path.join(apps, "passwords.pda", "icon.pbm"), passwords(), "Passwords")
 write(os.path.join(apps, "journal.pda", "icon.pbm"), journal(), "Journal")
 write(os.path.join(apps, "flashcards.pda", "icon.pbm"), flashcards(), "Flashcards")
 write(os.path.join(apps, "sky.pda", "icon.pbm"), sky(), "Sky")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky")
+write(os.path.join(apps, "cards.pda", "icon.pbm"), cards(), "Cards")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards")

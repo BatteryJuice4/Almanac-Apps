@@ -1,0 +1,6 @@
+#!/bin/sh
+# Won games are not kept: both saves are gone after the two wins.
+d=$(find "$1" -type d -path '*PDA/appdata/cards' | head -1)
+for f in solitaire.sav spider.sav; do
+    if [ -e "$d/$f" ]; then echo "cards.post: $f still there after a win"; exit 1; fi
+done
