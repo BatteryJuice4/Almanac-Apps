@@ -105,6 +105,20 @@ def passwords():
     return g
 
 
+def journal():
+    g = new()
+    # A spiral notebook: a cover with rings down its left edge and lines of writing.
+    rect(g, 7, 3, 27, 29)
+    rect(g, 8, 4, 26, 28)
+    for y in range(6, 28, 4):
+        hline(g, 4, 9, y)
+        px(g, 4, y + 1)
+        hline(g, 4, 9, y + 2)
+    for y, x1 in ((9, 23), (13, 23), (17, 20), (21, 23), (25, 17)):
+        hline(g, 12, x1, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -117,4 +131,5 @@ apps = os.path.join(here, "..", "apps")
 write(os.path.join(apps, "today.pda", "icon.pbm"), today(), "Today")
 write(os.path.join(apps, "powerlog.pda", "icon.pbm"), powerlog(), "Power Log")
 write(os.path.join(apps, "passwords.pda", "icon.pbm"), passwords(), "Passwords")
-print("mkicons: today.pda, powerlog.pda, passwords.pda")
+write(os.path.join(apps, "journal.pda", "icon.pbm"), journal(), "Journal")
+print("mkicons: today.pda, powerlog.pda, passwords.pda, journal.pda")

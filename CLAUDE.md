@@ -20,5 +20,7 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   (Passwords: opens the vault with `tools/vault.py`).
 - Passwords' vault format (top of its `main.lua`) is user data: change it only with a new
   version line, and keep reading the old one.
-- Planned apps (OS CLAUDE.md §7 items 9 and 10): Journal, Flashcards, Sky, Cards (Solitaire, Spider), a number puzzle; later Browser
+- The script language reads `#` as a comment: fixture files with one go in `tests/data/`
+  and arrive by `copydir @HERE@/tests/data/...`.
+- Planned apps (OS CLAUDE.md §7 items 9 and 10): Flashcards, Sky, Cards (Solitaire, Spider), a number puzzle; later Browser
   (Rust), Feeds, CalDAV/CardDAV, Offline Maps, Dictionary, Habits, Sheets, Recipes, games.

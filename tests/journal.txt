@@ -1,0 +1,36 @@
+# themes: both
+# Journal (apps/journal.pda): today's page written with a mood, the day before read back,
+# the calendar marking the days with pages, Find across pages, and the page's file.
+tz America/New_York
+settime 2026-12-09T09:00
+copydir @HERE@/tests/data/journal /sd/PDA/appdata/journal  # pages for Dec 1 and 8, 2026 and Dec 9, 2025
+copydir @APPS@/journal.pda /sd/PDA/apps/journal.pda
+usb connect
+usb eject
+wait 100
+app journal
+wait 100
+check journal_today_$THEME
+type Coffee with Sam, then a quiet afternoon fixing the bike.
+tap 109 44                  # four stars
+wait 50
+check journal_written_$THEME
+tap 10 27                   # the day before
+wait 50
+check journal_prev_$THEME
+tap 24 228                  # Calendar
+wait 50
+check journal_calendar_$THEME
+tap 87 63                   # December 1 in the calendar
+wait 50
+check journal_cal_day_$THEME
+key menu
+tap 30 26                   # Find...
+wait 50
+type lake\n
+wait 50
+check journal_find_$THEME
+type \n                     # the first: the newest page with it
+wait 50
+check journal_found_$THEME
+filehas /sd/PDA/appdata/journal/2026-12-09.md Wednesday, December 9, 2026\nMood: 4/5\n\nCoffee with Sam, then a quiet afternoon fixing the bike.\n
