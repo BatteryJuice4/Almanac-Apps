@@ -1,0 +1,44 @@
+# themes: both
+# Sky (apps/sky.pda) in New York, the home city: the sun and the moon on 2026-12-09 and
+# the next day; then Tromso through the GPS module in polar night (no sunrise), and
+# 2026-03-03, a full moon (that day's total lunar eclipse).
+tz America/New_York
+settime 2026-12-09T10:00
+copydir @APPS@/sky.pda /sd/PDA/apps/sky.pda
+usb connect
+usb eject
+wait 100
+app sky
+wait 100
+check sky_today_$THEME
+key right                   # the next day
+wait 50
+check sky_tomorrow_$THEME
+key home
+settime 2026-03-03T12:00    # the total lunar eclipse: a full moon
+app sky
+wait 100
+check sky_fullmoon_$THEME
+key home
+settime 2026-08-12T12:00    # the total solar eclipse: a new moon
+app sky
+wait 100
+check sky_newmoon_$THEME
+key home
+settime 2026-12-09T10:00
+gps at 69.6496 18.9560 10   # Tromso, in polar night
+gps fix 3d
+exp insert gps
+wait 3000
+app sky
+wait 100
+key menu
+tap 60 42                   # Preferences...
+wait 50
+check sky_prefs_$THEME
+tap 170 28                  # the Place popup
+wait 50
+tap 170 46                  # GPS module
+tap 22 230                  # OK
+wait 100
+check sky_polar_$THEME

@@ -133,6 +133,28 @@ def flashcards():
     return g
 
 
+def sky():
+    g = new()
+    # A sun with rays, and a crescent moon above it to the right.
+    cx, cy = 12, 19
+    for y in range(H):
+        for x in range(W):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= 20:
+                px(g, x, y)
+    for k in range(8):
+        a = k * math.pi / 4
+        for r in (7, 8, 9):
+            px(g, round(cx + r * math.cos(a)), round(cy + r * math.sin(a)))
+    mx, my = 24, 8
+    for y in range(H):
+        for x in range(W):
+            inside = (x - mx) ** 2 + (y - my) ** 2 <= 30
+            bite = (x - mx - 3) ** 2 + (y - my + 2) ** 2 <= 24
+            if inside and not bite:
+                px(g, x, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -147,4 +169,5 @@ write(os.path.join(apps, "powerlog.pda", "icon.pbm"), powerlog(), "Power Log")
 write(os.path.join(apps, "passwords.pda", "icon.pbm"), passwords(), "Passwords")
 write(os.path.join(apps, "journal.pda", "icon.pbm"), journal(), "Journal")
 write(os.path.join(apps, "flashcards.pda", "icon.pbm"), flashcards(), "Flashcards")
-print("mkicons: today.pda, powerlog.pda, passwords.pda, journal.pda, flashcards.pda")
+write(os.path.join(apps, "sky.pda", "icon.pbm"), sky(), "Sky")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky")

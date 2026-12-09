@@ -1,0 +1,11 @@
+{
+  "name": "Sky",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Utilities"],
+  "settings": [
+    {"key": "place", "label": "Place", "type": "choice",
+     "items": ["Home city", "GPS module"], "default": 0}
+  ]
+}
