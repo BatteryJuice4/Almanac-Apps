@@ -1,0 +1,58 @@
+# themes: both
+# Flashcards (apps/flashcards.pda): the example deck studied (one card missed, then
+# known), the next day's due cards, a deck in Anki's plain-text export, and a card added.
+tz America/New_York
+settime 2026-12-09T09:00
+copydir @APPS@/flashcards.pda /sd/PDA/apps/flashcards.pda
+usb connect
+usb eject
+wait 100
+app flashcards
+wait 100
+check fc_decks_$THEME
+tap 18 228                  # Study (Capitals, the first deck)
+wait 50
+check fc_front_$THEME
+tap 120 228                 # Show Answer
+wait 50
+check fc_answer_$THEME
+tap 65 228                  # Again
+wait 50
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+wait 50
+check fc_done_$THEME
+type \n
+wait 50
+check fc_after_$THEME
+key home
+settime 2026-12-10T09:00
+copydir @HERE@/tests/data/flashcards /sd/PDA/appdata/flashcards   # Spanish, as Anki exports it
+app flashcards
+wait 100
+check fc_nextday_$THEME     # 7 back after a day; the missed one in 2 days
+tap 120 44                  # Spanish
+tap 64 228                  # Cards
+wait 50
+tap 70 228                  # New Card
+type perro
+tap 120 150
+type dog
+tap 14 228                  # OK
+wait 50
+check fc_cards_$THEME
+filehas /sd/PDA/appdata/flashcards/Spanish.tsv library\nperro

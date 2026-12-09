@@ -119,6 +119,20 @@ def journal():
     return g
 
 
+def flashcards():
+    g = new()
+    # Two cards, one behind the other, with a question mark on the front one.
+    rect(g, 10, 4, 29, 21)
+    fill(g, 3, 10, 22, 28, 0)
+    rect(g, 3, 10, 22, 28)
+    rect(g, 4, 11, 21, 27)
+    for x, y in ((10, 15), (11, 14), (12, 14), (13, 14), (14, 14), (15, 15), (15, 16),
+                 (14, 17), (13, 18), (12, 19), (12, 20), (12, 23)):
+        px(g, x, y)
+        px(g, x + 1, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -132,4 +146,5 @@ write(os.path.join(apps, "today.pda", "icon.pbm"), today(), "Today")
 write(os.path.join(apps, "powerlog.pda", "icon.pbm"), powerlog(), "Power Log")
 write(os.path.join(apps, "passwords.pda", "icon.pbm"), passwords(), "Passwords")
 write(os.path.join(apps, "journal.pda", "icon.pbm"), journal(), "Journal")
-print("mkicons: today.pda, powerlog.pda, passwords.pda, journal.pda")
+write(os.path.join(apps, "flashcards.pda", "icon.pbm"), flashcards(), "Flashcards")
+print("mkicons: today.pda, powerlog.pda, passwords.pda, journal.pda, flashcards.pda")

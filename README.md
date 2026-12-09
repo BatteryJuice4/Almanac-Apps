@@ -7,13 +7,15 @@ API, `pda.h` and its Lua bindings.
 | App | Language | What it does |
 |---|---|---|
 | [Today](apps/today.pda) | Lua | The day at a glance: the weather from Weather's last forecast (with any alert), the day's events, to-dos that are due, unread messages and the battery. Preferences: the weather on or off, 1 to 3 days of agenda, undated to-dos, the footer. |
+| [Flashcards](apps/flashcards.pda) | Lua | Decks of question-and-answer cards studied with Leitner boxes (a known card comes back after 1, 2, 4, 8, then 16 days; a missed one today). A few new cards a day (Preferences), cards made on the device, decks copied in as `.tsv` files (Anki's plain-text export works), an example deck to start. |
 | [Journal](apps/journal.pda) | Lua | A page for every day with a mood (stars): back and forward a day, a calendar marking the days with pages, Find across all pages. Each page is a Markdown file, `PDA/appdata/journal/2026-12-09.md`, readable on a computer. |
 | [Passwords](apps/passwords.pda) | Lua | A password keeper: titles, user names, passwords, web sites and notes in one vault encrypted with AES-256-GCM under a master password (PBKDF2). Search, copy (a password leaves the clipboard after a minute), a password generator, Change Password. Leaving the app locks it. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
-older system; Passwords needs revision 21 (the cryptography) and Journal revision 15.
+older system; Passwords needs revision 21 (the cryptography), Flashcards revision 19 and Journal
+revision 15.
 
 **Passwords' vault** is `PDA/appdata/passwords/vault.bin` on the card; its format is
 described at the top of `apps/passwords.pda/main.lua`. `tools/vault.py` opens it on a
