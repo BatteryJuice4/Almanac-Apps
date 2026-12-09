@@ -125,7 +125,7 @@ local function due_cards(d)
       fresh[#fresh + 1] = c
     end
   end
-  local limit = NEW_LIMITS[(pda.setting("new_per_day") or 1) + 1]
+  local limit = NEW_LIMITS[pda.setting("new_per_day") or 2] -- a choice counts from 1
   for i = 1, math.min(#fresh, limit) do
     due[#due + 1] = fresh[i]
   end

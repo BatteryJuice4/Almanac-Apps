@@ -41,11 +41,11 @@ wait 50
 check fc_after_$THEME
 key home
 settime 2026-12-10T09:00
-copydir @HERE@/tests/data/flashcards /sd/PDA/appdata/flashcards   # Spanish, as Anki exports it
+copydir @HERE@/tests/data/flashcards /sd/PDA/appdata/flashcards   # Spanish as Anki exports it; Numbers, 12 cards
 app flashcards
 wait 100
-check fc_nextday_$THEME     # 7 back after a day; the missed one in 2 days
-tap 120 44                  # Spanish
+check fc_nextday_$THEME     # 7 back after a day (the missed one in 2); Numbers: 10 new of 12
+tap 120 60                  # Spanish (after Capitals and Numbers)
 tap 64 228                  # Cards
 wait 50
 tap 70 228                  # New Card
