@@ -225,10 +225,11 @@ pub struct Place {
     pub y: i64,
 }
 
-/// The search table's entries whose names hold `query` (any case), those starting with it
-/// first, then by name; at most `max`.
+/// The search table's entries whose names hold `query` (any case; accents typed are
+/// ignored, as the names have none), those starting with it first, then by name; at most
+/// `max`.
 pub fn search(table: &[u8], names: &[u8], query: &str, max: usize) -> Vec<Place> {
-    let q = query.trim().to_ascii_lowercase();
+    let q = webtext::doc::search_key(query.trim());
     if q.is_empty() {
         return Vec::new();
     }
@@ -306,6 +307,8 @@ mod tests {
         assert_eq!(r, ["Hedgely", "Hedgely Park", "Hedgely Station", "Upper Hedgely"]);
         let r: Vec<String> = search(table, names, "CAFE", 10).into_iter().map(|p| p.name).collect();
         assert_eq!(r, ["Cafe Bea"]);
+        let r: Vec<String> = search(table, names, "Café", 10).into_iter().map(|p| p.name).collect();
+        assert_eq!(r, ["Cafe Bea"]); // an accent typed
         let r: Vec<String> = search(table, names, "ley", 10).into_iter().map(|p| p.name).collect();
         assert_eq!(r, ["Wend Valley Line"]); // inside a word
     }

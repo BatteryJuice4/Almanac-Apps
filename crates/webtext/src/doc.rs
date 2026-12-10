@@ -26,8 +26,43 @@ const LATIN1: [&str; 64] = [
 /// Latin Extended-A (U+0100..U+017F), two letters each: the base letter of each pair.
 const EXT_A: &str = "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIiJjJjKkkLlLlLlLlLlNnNnNnnNnOoOoOoOoRrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs";
 
-/// The device's fonts draw ASCII: other characters as the nearest ASCII ("?" if none).
+/// Whether the device's fonts draw `c` themselves (docs/unicode.md in the OS: stage 1's
+/// Latin letters and symbols; Greek and Cyrillic come with stage 2).
+pub fn drawn(c: char) -> bool {
+    matches!(c as u32,
+        0x20..=0x7E | 0xA1..=0xAC | 0xAE..=0x17F | 0x192 | 0x218..=0x21B
+        | 0x370..=0x3FF | 0x400..=0x4FF
+        | 0x2013 | 0x2014 | 0x2018..=0x201E | 0x2020..=0x2022 | 0x2026 | 0x2030
+        | 0x2032 | 0x2033 | 0x2039 | 0x203A | 0x20AC | 0x2122 | 0x2190..=0x2193
+        | 0x2713 | 0xFFFD)
+}
+
+/// What the device shows for `c`: itself if its fonts draw it, else the nearest ASCII
+/// ("?" if none). Spaces of every width become one space; invisible ones nothing.
 pub fn fold_into(out: &mut String, c: char) {
+    match c as u32 {
+        0x09 | 0xA0 | 0x2000..=0x200A | 0x202F | 0x205F | 0x3000 => out.push(' '),
+        0xAD | 0x200B..=0x200D | 0x2060 | 0xFEFF => {}
+        0x2010..=0x2012 | 0x2015 | 0x2212 => out.push('-'),
+        _ if drawn(c) => out.push(c),
+        _ => plain_into(out, c),
+    }
+}
+
+/// Text for comparing: the nearest ASCII in lower case, so "Crème" and "creme" match and
+/// sort together.
+pub fn search_key(text: &str) -> String {
+    let mut s = String::new();
+    for c in text.chars() {
+        plain_into(&mut s, c);
+    }
+    s.make_ascii_lowercase();
+    s
+}
+
+/// The nearest ASCII ("?" if none): for file names and for comparing text without
+/// accents (`search_key`).
+pub fn plain_into(out: &mut String, c: char) {
     let u = c as u32;
     if u < 0x80 {
         out.push(if c == '\t' { ' ' } else { c });
@@ -79,7 +114,8 @@ pub fn fold_into(out: &mut String, c: char) {
     out.push_str(s);
 }
 
-/// Text folded to ASCII and escaped for the text view: its marks shown as they are.
+/// Text as the device shows it (`fold_into`), escaped for the text view: its marks shown
+/// as they are.
 pub fn escape_into(out: &mut String, text: &str) {
     for c in text.chars() {
         if matches!(c, '\\' | '*' | '[' | ']') {
@@ -89,7 +125,7 @@ pub fn escape_into(out: &mut String, text: &str) {
     }
 }
 
-/// Text folded to ASCII, not escaped (titles).
+/// Text as the device shows it (`fold_into`), not escaped (titles).
 pub fn fold(text: &str) -> String {
     let mut s = String::new();
     for c in text.chars() {
@@ -217,4 +253,17 @@ fn unmark(b: &str) -> String {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn showing() {
+        assert_eq!(fold("Crème “brûlée” – 5 € Łódź Ωμέγα Жук"), "Crème “brûlée” – 5 € Łódź Ωμέγα Жук");
+        assert_eq!(fold("a\u{A0}b\u{200B}c\u{2010}d \u{2264} \u{1F600}"), "a bc-d <= ?");
+        assert_eq!(escape("*é*"), "\\*é\\*");
+        assert_eq!(search_key("Crème BRÛLÉE Straße"), "creme brulee strasse");
+    }
 }

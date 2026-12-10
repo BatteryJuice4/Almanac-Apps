@@ -603,7 +603,7 @@ mod tests {
              <ul><li>i [1]</li></ul><ol start=4><li>four</li></ol><table><tr><th>A</th><td>b</td></tr></table>\
              <p># not a heading</p><p><a href='#top'>top</a> <a href='mailto:x'>m</a></p>",
         );
-        assert_eq!(d.title, "T-1");
+        assert_eq!(d.title, "T\u{2013}1"); // the en dash kept: the fonts draw it
         assert_eq!(d.links, ["https://www.test/a/b.html"]);
         assert_eq!(
             d.blocks,

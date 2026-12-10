@@ -31,8 +31,9 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Code shared by apps goes in a crate in `crates/` (no device calls, unit-tested on the
   PC by `tests/run.sh`), used by path.
 - `crates/webtext`: `html.rs` (our own HTML to text-view Markdown), `gem.rs` (Gemtext),
-  `doc.rs` (a page: blocks, links as `l:N`, parts of 30 KB, ASCII folding: the device's
-  fonts draw ASCII only), `url.rs` (RFC 3986 resolving), `feed.rs` (RSS 2.0, RSS 1.0,
+  `doc.rs` (a page: blocks, links as `l:N`, parts of 30 KB; `fold_into` keeps what the
+  device's fonts draw (`drawn()`, the OS's docs/unicode.md) and maps the rest to ASCII,
+  `search_key` is ASCII in lower case for searching and sorting), `url.rs` (RFC 3986 resolving), `feed.rs` (RSS 2.0, RSS 1.0,
   Atom; finding a page's feed), `date.rs` (RFC 822 and ISO 8601 dates). Used by Browser
   and Feeds (`apps/feeds.pda`; its file formats at the top of its `lib.rs`). Test pages
   in `tests/data/browser/` and `tests/data/feeds/`, served by the simulator's `web serve`.
@@ -69,8 +70,8 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   drawn as text art in its source, also the icon's knight in `tools/mkicons.py`).
   Chess tests use the Hard level (no randomness) so the device's replies don't change.
 - `crates/recipebook` (recipes, no device calls: the Markdown recipe format, quantities
-  scaled for the servings, recipes as text-view Markdown folded to ASCII with
-  `webtext::doc`). Used by Recipes (`apps/recipes.pda`).
+  scaled for the servings, recipes as text-view Markdown with
+  `webtext::doc`; `search_key` for searching and sorting, `plain` for file names). Used by Recipes (`apps/recipes.pda`).
 - Card apps' file names: up to 31 letters, digits, `.`, `-`, `_` (`valid_name` in the
   OS's `pda_api.c`); other files in the app's folder are not listed. Apps make names
   that way (spaces as `_`).

@@ -13,4 +13,9 @@ name = "omap"
 version = "1.0.0"
 dependencies = [
  "libm",
+ "webtext",
 ]
+
+[[package]]
+name = "webtext"
+version = "1.0.0"

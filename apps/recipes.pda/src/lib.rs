@@ -103,7 +103,7 @@ fn json_str(s: &str) -> String {
 /// A file name for a recipe's title. Card apps' file names are up to 31 letters, digits,
 /// `.`, `-` and `_`: other characters become `_`.
 fn file_for(title: &str, taken: &dyn Fn(&str) -> bool) -> String {
-    let base: String = fold(title).trim().chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '_' }).take(24).collect();
+    let base: String = recipebook::plain(title).trim().chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '_' }).take(24).collect();
     let base = base.trim_matches('_');
     let base = if base.is_empty() { "Recipe" } else { base };
     let mut name = format!("{}.md", base);
@@ -126,7 +126,7 @@ impl Recipes {
                 Entry { recipe: Recipe::parse(&text), file: f }
             })
             .collect();
-        self.all.sort_by_key(|e| fold(&e.recipe.title).to_lowercase());
+        self.all.sort_by_key(|e| recipebook::search_key(&e.recipe.title)); /* É with E */
     }
 
     fn status(&self, t: &str) {

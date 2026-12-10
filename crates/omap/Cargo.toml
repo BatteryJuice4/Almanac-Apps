@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 libm = "0.2"
+webtext = { path = "../webtext" }
 
 # Its own workspace: the apps use it by path.
 [workspace]

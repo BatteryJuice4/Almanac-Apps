@@ -223,8 +223,8 @@ impl Recipe {
                 hay += s;
             }
         }
-        let hay = fold(&hay).to_lowercase();
-        fold(query).to_lowercase().split_whitespace().all(|w| hay.contains(w))
+        let hay = search_key(&hay); /* "creme" finds "Crème" */
+        search_key(query).split_whitespace().all(|w| hay.contains(w))
     }
 
     /// The ingredients for `serves` (or as written when the recipe gives no servings).
@@ -296,16 +296,38 @@ impl Recipe {
     }
 }
 
-/// Text folded to ASCII for the device's fonts, fractions written out.
+/// Text as the device shows it (`webtext::doc::fold_into`): fractions the fonts don't
+/// draw (all but ½ ¼ ¾) written out.
 pub fn fold(t: &str) -> String {
     let mut s = String::new();
     for c in t.chars() {
         match vulgar(c) {
-            Some((n, d)) => s += &format!("{}/{}", n, d),
-            None => webtext::doc::fold_into(&mut s, c),
+            Some((n, d)) if !webtext::doc::drawn(c) => s += &format!("{}/{}", n, d),
+            _ => webtext::doc::fold_into(&mut s, c),
         }
     }
     s
+}
+
+/// The nearest ASCII, case kept (file names).
+pub fn plain(t: &str) -> String {
+    let mut s = String::new();
+    for c in t.chars() {
+        webtext::doc::plain_into(&mut s, c);
+    }
+    s
+}
+
+/// Text for searching and sorting: ASCII in lower case, fractions written out.
+pub fn search_key(t: &str) -> String {
+    let mut s = String::new();
+    for c in t.chars() {
+        match vulgar(c) {
+            Some((n, d)) => s += &format!("{}/{}", n, d),
+            None => s.push(c),
+        }
+    }
+    webtext::doc::search_key(&s)
 }
 
 fn esc(t: &str) -> String {
@@ -539,6 +561,7 @@ mod tests {
         assert!(t.contains("\n**For the top**\n\n- 1/4 lemon\n- 1-1 1/2 tbsp sugar\n"));
         assert!(t.contains("## Method\n\n1. Whisk the flour, milk, eggs and salt.\n2. Rest \\*30\\* minutes.\n3. Fry thin, in butter.\n"));
         assert!(t.ends_with("## Notes\n\nKeeps a day.\n\n> Tags: breakfast, sweet. From: Gran\n"));
-        assert_eq!(fold("Crème brûlée, 180°, ⅓ cup"), "Creme brulee, 180 deg, 1/3 cup");
+        assert_eq!(fold("Crème brûlée, 180°, ⅓ cup, ½ tsp"), "Crème brûlée, 180°, 1/3 cup, ½ tsp");
+        assert_eq!(search_key("Crème Brûlée ⅓"), "creme brulee 1/3");
     }
 }
