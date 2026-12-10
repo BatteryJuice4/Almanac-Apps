@@ -42,8 +42,8 @@ impl Header {
             return None;
         }
         let version = u16::from_le_bytes([b[6], b[7]]);
-        if version != 1 {
-            return None;
+        if version != 1 && version != 2 {
+            return None; /* 2: names and title in UTF-8, else the same */
         }
         let deg = |i| i32_at(b, i) as f64 / 1e7;
         let t = &b[68..96];
@@ -225,9 +225,8 @@ pub struct Place {
     pub y: i64,
 }
 
-/// The search table's entries whose names hold `query` (any case; accents typed are
-/// ignored, as the names have none), those starting with it first, then by name; at most
-/// `max`.
+/// The search table's entries whose names hold `query` (case and accents ignored: "cafe"
+/// finds "Café"), those starting with it first, then by name; at most `max`.
 pub fn search(table: &[u8], names: &[u8], query: &str, max: usize) -> Vec<Place> {
     let q = webtext::doc::search_key(query.trim());
     if q.is_empty() {
@@ -237,7 +236,7 @@ pub fn search(table: &[u8], names: &[u8], query: &str, max: usize) -> Vec<Place>
     let mut inside = Vec::new();
     for e in table.chunks_exact(SEARCH_ENTRY) {
         let name = name_at(names, u32_at(e, 0));
-        let lower = name.to_ascii_lowercase();
+        let lower = webtext::doc::search_key(name);
         let hit = if lower.starts_with(&q) || lower.split([' ', '-', '\'']).any(|w| w.starts_with(&q)) {
             &mut starts
         } else if lower.contains(&q) {
@@ -284,7 +283,12 @@ mod tests {
         assert!(kept == f, "tests/data/maps/device/maps/hedgely.map is stale: run tools/mkmap.py again");
         let h = Header::parse(&f).unwrap();
         assert_eq!(h.title, "Hedgely");
-        assert_eq!(h.version, 1);
+        assert_eq!(h.version, 2);
+        let mut old = f.clone();
+        old[6] = 1; // version 1 files (ASCII names) still open
+        assert_eq!(Header::parse(&old).map(|h| h.version), Some(1));
+        old[6] = 3; // a newer one does not
+        assert!(Header::parse(&old).is_none());
         assert!((h.bbox[0] - 51.75).abs() < 1e-6 && (h.bbox[1] + 1.25).abs() < 1e-6);
         let idx = parse_index(&f[h.index_off as usize..h.index_off as usize + h.tiles as usize * INDEX_ENTRY]);
         assert_eq!(idx.len(), h.tiles as usize);
@@ -306,9 +310,9 @@ mod tests {
         let r: Vec<String> = search(table, names, "hedg", 10).into_iter().map(|p| p.name).collect();
         assert_eq!(r, ["Hedgely", "Hedgely Park", "Hedgely Station", "Upper Hedgely"]);
         let r: Vec<String> = search(table, names, "CAFE", 10).into_iter().map(|p| p.name).collect();
-        assert_eq!(r, ["Cafe Bea"]);
+        assert_eq!(r, ["Café Béa"]);
         let r: Vec<String> = search(table, names, "Café", 10).into_iter().map(|p| p.name).collect();
-        assert_eq!(r, ["Cafe Bea"]); // an accent typed
+        assert_eq!(r, ["Café Béa"]); // an accent typed
         let r: Vec<String> = search(table, names, "ley", 10).into_iter().map(|p| p.name).collect();
         assert_eq!(r, ["Wend Valley Line"]); // inside a word
     }

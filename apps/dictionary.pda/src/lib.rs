@@ -146,7 +146,9 @@ impl Dictionary {
         };
         let text = ctl::field_text(FIELD);
         let (words, starting) = d.words_from(&mut self.file, &text, ROWS);
-        self.rows = words.into_iter().map(|w| w.key).collect();
+        // each word as written ("café", "New York"), its key if its entry can't be read
+        let file = &mut self.file;
+        self.rows = words.into_iter().map(|w| d.entry(file, w.entry).map(|e| e.word).unwrap_or(w.key)).collect();
         let _ = ctl::set_items(LIST, &self.rows);
         let key = dict::key_of(&text);
         let _ = ctl::set_value(LIST, if !key.is_empty() && starting > 0 { 0 } else { -1 });

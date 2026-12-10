@@ -339,7 +339,7 @@ mod tests {
     }
 
     fn measure(f: Font, s: &str) -> (i32, i32) {
-        (s.len() as i32 * if f == Font::Small { 4 } else { 6 }, if f == Font::Small { 7 } else { 10 })
+        (s.chars().count() as i32 * if f == Font::Small { 4 } else { 6 }, if f == Font::Small { 7 } else { 10 })
     }
 
     #[test]

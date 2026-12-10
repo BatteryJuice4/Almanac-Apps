@@ -8,17 +8,17 @@ Use a city- or county-sized extract (BBBike's city extracts, or a Geofabrik regi
 down with --bbox): every node is held in memory. Map data is (c) OpenStreetMap
 contributors, under the ODbL: the file records that, and the app shows it.
 
-The file (all numbers little-endian; "ALMAP" version 1; read by crates/omap):
+The file (all numbers little-endian; "ALMAP" version 2; read by crates/omap):
 
   Header, 96 bytes:
-    0   "ALMAP\\0" and u16 version (1)
+    0   "ALMAP\\0" and u16 version (2; version 1 is the same with ASCII names and title)
     8   u32 flags (0)
     12  i32 south, west, north, east (degrees x 1e7)
     28  u32 tile count, u32 offset of the tile index
     36  u32 offset of the names, u32 their length
     44  u32 offset of the search table, u32 its entries
     52  u32 first tile x, first tile y, last tile x, last tile y
-    68  28 bytes: the title (ASCII, NUL-padded)
+    68  28 bytes: the title (UTF-8, NUL-padded, cut between characters)
   Tile index: per tile, sorted by (y, x): u32 x, u32 y, u32 offset, u32 length, u32
     the length of its first part (the features shown below zoom 14).
   Tiles: the map is cut into zoom-14 Web Mercator tiles. A tile is a run of features,
@@ -30,8 +30,10 @@ The file (all numbers little-endian; "ALMAP" version 1; read by crates/omap):
       corner), in "world units": Web Mercator scaled to 2^30 for the whole world (zoom
       22 pixels), so a tile is 65536 units across.
     Lines are cut at tile edges; areas go whole into every tile they touch.
-  Names: NUL-terminated ASCII strings (accents removed: the device's fonts are ASCII).
-  Search table: 16-byte entries sorted by name (case folded): u32 name offset, u32 x,
+  Names: NUL-terminated UTF-8 strings (NFC), as OpenStreetMap has them, up to 60
+    characters.
+  Search table: 16-byte entries sorted by name (case and accents ignored, as the device
+    compares them: search_key below): u32 name offset, u32 x,
     u32 y, u8 kind, 3 bytes 0. A street is listed once per stretch (pieces of the same
     name within 300 m count as one).
 
@@ -64,12 +66,24 @@ PLACES = {"city": (40, 10), "town": (40, 11), "village": (41, 13), "suburb": (41
           "hamlet": (42, 14), "neighbourhood": (42, 15), "quarter": (42, 14)}
 
 
-def ascii_name(s):
+def clean_name(s):
+    """A name as stored: NFC, no control characters, at most 60 characters."""
+    s = unicodedata.normalize("NFC", s)
+    s = "".join(" " if unicodedata.category(c).startswith("C") else c for c in s)
+    return " ".join(s.split())[:60]
+
+
+def search_key(s):
+    """Lower case without accents (webtext::doc::search_key's idea): for sorting."""
+    s = s.replace("ß", "ss").replace("æ", "ae").replace("Æ", "AE").replace("œ", "oe").replace("Œ", "OE")
     s = unicodedata.normalize("NFKD", s)
-    s = "".join(c for c in s if not unicodedata.combining(c))
-    s = s.replace("’", "'").replace("–", "-").replace("—", "-")
-    out = "".join(c if 32 <= ord(c) < 127 else "?" for c in s).strip()
-    return out[:60]
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+def utf8_cut(s, n):
+    """s encoded in at most n bytes, cut between characters."""
+    b = s.encode("utf-8")[:n]
+    return b.decode("utf-8", "ignore").encode("utf-8")
 
 
 def project(lat, lon):
@@ -396,7 +410,7 @@ def main():
     def name_off(s):
         if s not in name_at:
             name_at[s] = len(names)
-            names.extend(s.encode("ascii") + b"\0")
+            names.extend(s.encode("utf-8") + b"\0")
         return name_at[s]
 
     feats = []  # (kind, minz, area, name, points)
@@ -415,7 +429,7 @@ def main():
             continue
         if area:
             minz = area_zoom(pts, 16 if kind == 23 else max(minz, 10))
-        nm = ascii_name(tags["name"]) if "name" in tags and kind != 23 else ""
+        nm = clean_name(tags["name"]) if "name" in tags and kind != 23 else ""
         feats.append((kind, minz, area, nm, pts))
     for lat, lon, tags in points:
         if not inside(lat, lon) or "name" not in tags:
@@ -426,7 +440,7 @@ def main():
             kind, minz = 50, 16
         else:
             continue
-        feats.append((kind, minz, False, ascii_name(tags["name"]), [project(lat, lon)]))
+        feats.append((kind, minz, False, clean_name(tags["name"]), [project(lat, lon)]))
     if not feats:
         sys.exit("mkmap: nothing to map in %s" % a.src)
 
@@ -458,7 +472,7 @@ def main():
             search.append((nm, kind, mid))
 
     # a street once per stretch: pieces of one name within 300 m are one
-    search.sort(key=lambda e: (e[0].lower(), e[2]))
+    search.sort(key=lambda e: (search_key(e[0]), e[0], e[2]))
     kept = []
     for nm, kind, (x, y) in search:
         lim = 300 / meters_per_unit(y)
@@ -487,11 +501,11 @@ def main():
     for nm, kind, (x, y) in kept:
         stab += struct.pack("<3IB3x", name_at[nm], x, y, kind)
     txs, tys = [t[0] for t in order], [t[1] for t in order]
-    head = struct.pack("<6sHI4i2I2I2I4I", b"ALMAP\0", 1, 0,
+    head = struct.pack("<6sHI4i2I2I2I4I", b"ALMAP\0", 2, 0,
                        *(int(round(v * 1e7)) for v in bbox),
                        len(order), index_off, names_off, len(names), search_off, len(kept),
                        min(txs), min(tys), max(txs), max(tys))
-    head += ascii_name(title).encode("ascii")[:27].ljust(28, b"\0")
+    head += utf8_cut(clean_name(title), 27).ljust(28, b"\0")
     assert len(head) == head_len
     with open(a.out, "wb") as f:
         f.write(head + index + body + names + stab)

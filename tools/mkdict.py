@@ -8,23 +8,23 @@ Open English WordNet (https://en-word.net, CC BY 4.0) publishes this format; so 
 wordnets. Only Python's standard library is used. Copy the result to the card's
 PDA/appdata/dictionary/.
 
-The file (all numbers little-endian; varint: 7 bits a byte, low first; "ALDIC" version 1;
+The file (all numbers little-endian; varint: 7 bits a byte, low first; "ALDIC" version 2;
 read by crates/dict):
 
   Header, 128 bytes:
-    0   "ALDIC\\0" and u16 version (1)
+    0   "ALDIC\\0" and u16 version (2; version 1 is the same with ASCII text and keys)
     8   u32 flags (0)
     12  u32 word count
     16  u32 block count, u32 offset of the block index, u32 its length
     28  u32 offset of the blocks, u32 their length
     36  u32 offset of the entries, u32 their length
     44  u32 offset of the synsets, u32 their length
-    52  u32 offset of the credit, u32 its length (ASCII: the source and its license)
+    52  u32 offset of the credit, u32 its length (the source and its license)
     60  u32 synset count
-    64  40 bytes: the title (ASCII, NUL-padded); 24 bytes 0
+    64  40 bytes: the title (UTF-8, NUL-padded, cut between characters); 24 bytes 0
   Block index: per block: u32 offset (from the blocks' start), u16 length, u8 the length
     of its first key, the key.
-  Blocks: up to 64 keys each, in order: u8 length, the key (lower case ASCII), varint the
+  Blocks: up to 64 keys each, in byte order: u8 length, the key (key_of below), varint the
     offset of its entry (from the entries' start).
   Entries: varint length + the word as written; u8 flags; flags 0: varint count, the
     offsets of its synsets (from the synsets' start), commonest sense first; flags 1 (a
@@ -33,7 +33,11 @@ read by crates/dict):
     text), varint length + the definition, varint count + the examples, varint count +
     relations: u8 kind (1 kind of, 2 kinds, 3 part of, 4 has part, 5 opposite, 6 similar,
     7 also see), varint length + the word it leads to.
-  Text is ASCII: accents are removed (the device's fonts draw ASCII only).
+  Text is UTF-8 (NFC), as the wordnet has it. A key is the word with "_" and runs of
+  spaces as one space, each Latin letter U+00C0-U+017F written without its accent by the
+  table LATIN1/EXT_A below (the same as webtext::doc::plain_into; ß "ss", æ "ae"), then
+  in lower case by Unicode's rules: "Café" and "cafe" share the key "cafe". crates/dict's
+  key_of makes the same key from what is typed. Keys are at most 255 bytes.
 """
 import argparse
 import struct
@@ -51,21 +55,46 @@ REL_MAX = 12  # of each kind, for a synset
 BLOCK = 64
 
 
-def ascii_text(s):
-    s = unicodedata.normalize("NFKD", s or "")
-    s = "".join(c for c in s if not unicodedata.combining(c))
-    for a, b in (("‘", "'"), ("’", "'"), ("“", '"'), ("”", '"'),
-                 ("–", "-"), ("—", "-"), ("…", "...")):
-        s = s.replace(a, b)
-    return "".join(c if 32 <= ord(c) < 127 else "?" for c in s).strip()
+# Latin letters without accents: as webtext::doc's LATIN1 and EXT_A (crates/webtext).
+LATIN1 = ["A", "A", "A", "A", "A", "A", "AE", "C", "E", "E", "E", "E", "I", "I", "I", "I",
+          "D", "N", "O", "O", "O", "O", "O", "x", "O", "U", "U", "U", "U", "Y", "Th", "ss",
+          "a", "a", "a", "a", "a", "a", "ae", "c", "e", "e", "e", "e", "i", "i", "i", "i",
+          "d", "n", "o", "o", "o", "o", "o", "/", "o", "u", "u", "u", "u", "y", "th", "y"]
+EXT_A = "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIiJjJjKkkLlLlLlLlLlNnNnNnnNnOoOoOoOoRrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs"
+
+
+def clean_text(s):
+    """Text as stored: NFC, control characters as spaces, single spaces, trimmed."""
+    s = unicodedata.normalize("NFC", s or "")
+    s = "".join(" " if unicodedata.category(c).startswith("C") else c for c in s)
+    return " ".join(s.split())
 
 
 def word_of(form):
-    return ascii_text(form.replace("_", " "))
+    return clean_text(form.replace("_", " "))
+
+
+def plain_letter(c):
+    u = ord(c)
+    if 0xC0 <= u <= 0xFF and c.isalpha():
+        return LATIN1[u - 0xC0]
+    if 0x100 <= u <= 0x17F and c.isalpha():
+        i = min(u - 0x100, len(EXT_A) - 1)
+        return EXT_A[i]
+    return c
 
 
 def key_of(word):
-    return word.lower()[:255]
+    """The lookup key (see the format above)."""
+    s = " ".join(word.replace("_", " ").split())
+    k = "".join(plain_letter(c) for c in s).lower()
+    b = k.encode("utf-8")[:255]
+    return b.decode("utf-8", "ignore")
+
+
+def utf8_cut(s, n):
+    b = s.encode("utf-8")[:n]
+    return b.decode("utf-8", "ignore").encode("utf-8")
 
 
 def put_varint(out, v):
@@ -78,7 +107,7 @@ def put_varint(out, v):
 
 
 def put_str(out, s):
-    b = s.encode("ascii")
+    b = s.encode("utf-8")
     put_varint(out, len(b))
     out += b
 
@@ -115,8 +144,8 @@ def read_lmf(path):
             d = el.find("Definition")
             synsets[el.get("id")] = {
                 "pos": el.get("partOfSpeech", "n"),
-                "def": ascii_text(d.text if d is not None else ""),
-                "ex": [ascii_text(e.text) for e in el.findall("Example") if e.text],
+                "def": clean_text(d.text if d is not None else ""),
+                "ex": [clean_text(e.text) for e in el.findall("Example") if e.text],
                 "rels": [(r.get("relType"), r.get("target")) for r in el.findall("SynsetRelation")],
                 "members": [],
             }
@@ -194,7 +223,7 @@ def main():
                 forms_of.setdefault(k, (f, []))
                 if key_of(word) not in forms_of[k][1]:
                     forms_of[k][1].append(key_of(word))
-    keys = sorted(set(by_key) | set(forms_of))
+    keys = sorted(set(by_key) | set(forms_of), key=lambda k: k.encode("utf-8"))
     ent_off, ents = {}, bytearray()
     for k in keys:  # the words first, so a form knows where its words are
         if k in by_key:
@@ -226,11 +255,11 @@ def main():
         chunk = keys[i:i + BLOCK]
         start = len(blocks)
         for k in chunk:
-            kb = k.encode("ascii")
+            kb = k.encode("utf-8")
             blocks.append(len(kb))
             blocks += kb
             put_varint(blocks, ent_off[k])
-        first = chunk[0].encode("ascii")
+        first = chunk[0].encode("utf-8")
         index += struct.pack("<IHB", start, len(blocks) - start, len(first)) + first
         nblocks += 1
 
@@ -242,10 +271,10 @@ def main():
         if url in lic:
             lic = name
     credit = "%s %s (%s)" % (lex.get("label", "WordNet"), lex.get("version", ""), lic)
-    credit = ascii_text(credit.replace(" ()", ""))
+    credit = clean_text(credit.replace(" ()", ""))
     if "en-word.net" in lex.get("url", "") or lex.get("id") == "oewn":
         credit += ". Open English WordNet: en-word.net, based on Princeton WordNet 3.0."
-    credit_b = credit.encode("ascii")
+    credit_b = credit.encode("utf-8")
 
     head_len = 128
     off = head_len
@@ -254,12 +283,12 @@ def main():
     ents_off = blocks_off + len(blocks)
     syn_off_all = ents_off + len(ents)
     credit_off = syn_off_all + len(synset_bytes)
-    head = struct.pack("<6sHI", b"ALDIC\0", 1, 0)
+    head = struct.pack("<6sHI", b"ALDIC\0", 2, 0)
     head += struct.pack("<I3I", len(keys), nblocks, index_off, len(index))
     head += struct.pack("<8I", blocks_off, len(blocks), ents_off, len(ents),
                         syn_off_all, len(synset_bytes), credit_off, len(credit_b))
     head += struct.pack("<I", len(synsets))
-    head += ascii_text(title).encode("ascii")[:39].ljust(40, b"\0")
+    head += utf8_cut(clean_text(title), 39).ljust(40, b"\0")
     head = head.ljust(head_len, b"\0")
     with open(a.out, "wb") as f:
         f.write(head + index + blocks + ents + synset_bytes + credit_b)

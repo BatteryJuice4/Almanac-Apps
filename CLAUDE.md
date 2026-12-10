@@ -56,7 +56,8 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   through a lookup so the app reads them from the card as needed), `gpx.rs`. Used by
   Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
   top of `lib.rs`). The map file is the app's own format: change it with a new version
-  number and keep reading version 1. Test town: `tests/data/maps/` (`mkhedgely.py`).
+  number and keep reading the older ones. Version 2 (2026-12-10) stores names and title
+  in UTF-8 (version 1: ASCII); search ignores case and accents. Test town: `tests/data/maps/` (`mkhedgely.py`).
 - `crates/sowing` (Mancala's rules, no device calls: sowing past the other store, extra
   turns, captures, the end, and a small alpha-beta engine). Used by Mancala
   (`apps/mancala.pda`).
@@ -88,7 +89,8 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   name ("habits"): Cargo refuses two packages of one name in a build.
 - `crates/dict` (dictionaries, no device calls): the file `tools/mkdict.py` makes from a
   WN-LMF WordNet (format at the top of the tool, the only writer; the app's own format:
-  a new version number for changes), looking up (block index in memory, the rest read
+  a new version number for changes; version 2 (2026-12-10) has UTF-8 text and keys made by
+  `key_of`, the same in the tool and the crate, and still reads version 1), looking up (block index in memory, the rest read
   through `Source`), word forms (listed irregular forms, then morphy-style endings),
   entries as text-view Markdown (the text view has no hard line break, so examples are
   quotes and related words bullets). Used by Dictionary (`apps/dictionary.pda`; its

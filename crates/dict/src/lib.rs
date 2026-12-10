@@ -74,8 +74,9 @@ pub struct Header {
 impl Header {
     /// None if it is not a dictionary file (or a newer one).
     pub fn parse(b: &[u8]) -> Option<Header> {
-        if b.len() < HEADER_LEN || &b[..6] != b"ALDIC\0" || u16::from_le_bytes([b[6], b[7]]) != 1 {
-            return None;
+        let version = if b.len() >= 8 { u16::from_le_bytes([b[6], b[7]]) } else { 0 };
+        if b.len() < HEADER_LEN || &b[..6] != b"ALDIC\0" || !(version == 1 || version == 2) {
+            return None; // 2: text and keys in UTF-8, else the same
         }
         let t = &b[64..104];
         let end = t.iter().position(|c| *c == 0).unwrap_or(t.len());
@@ -95,16 +96,31 @@ impl Header {
     }
 }
 
-/// How a typed word is looked up: lower case, single spaces ("_" as a space).
+/// How a word is looked up (tools/mkdict.py's key_of): single spaces ("_" as a space),
+/// Latin letters without their accents, lower case. "Café" and "cafe" are both "cafe".
 pub fn key_of(s: &str) -> String {
     let mut out = String::new();
     for w in s.split(|c: char| c.is_whitespace() || c == '_').filter(|w| !w.is_empty()) {
         if !out.is_empty() {
             out.push(' ');
         }
-        out.push_str(&w.to_ascii_lowercase());
+        for c in w.chars() {
+            if (0xC0..=0x17F).contains(&(c as u32)) && c.is_alphabetic() {
+                webtext::doc::plain_into(&mut out, c);
+            } else {
+                out.push(c);
+            }
+        }
     }
-    out
+    let mut k = out.to_lowercase();
+    if k.len() > 255 {
+        let mut n = 255;
+        while !k.is_char_boundary(n) {
+            n -= 1;
+        }
+        k.truncate(n);
+    }
+    k
 }
 
 /// A word of the list: its key and where its entry is.
@@ -546,7 +562,8 @@ mod tests {
         assert_eq!(d.lookup(&mut src, "dogs").unwrap().typed.as_deref(), Some("dogs"));
         assert_eq!(d.lookup(&mut src, "running").unwrap().word, "run");
         assert_eq!(d.lookup(&mut src, "ran").unwrap().word, "run");
-        assert_eq!(d.lookup(&mut src, "cafe").unwrap().word, "cafe");
+        assert_eq!(d.lookup(&mut src, "cafe").unwrap().word, "café"); // stored as written
+        assert_eq!(d.lookup(&mut src, "CAFÉ").unwrap().word, "café");
         assert_eq!(d.lookup(&mut src, "new_york").unwrap().word, "New York");
         assert!(d.lookup(&mut src, "zebra").is_none());
         assert_eq!(d.lookup(&mut src, "quick").unwrap().senses[0].related, [(5, "slow".to_string())]);
@@ -560,6 +577,13 @@ mod tests {
         assert_eq!(d.nth(&mut src, 0).unwrap().key, "animal");
         assert_eq!(d.nth(&mut src, 19).unwrap().key, "animal");
         assert!(Header::parse(b"nope").is_none());
+        let mut old = f.clone();
+        old[6] = 1; // version 1 files still open
+        assert!(Header::parse(&old).is_some());
+        old[6] = 3;
+        assert!(Header::parse(&old).is_none());
+        assert_eq!(key_of("  Straße_Ærø  Łódź "), "strasse aero lodz");
+        assert_eq!(key_of("ΟΔΟΣ"), "οδος"); // final sigma, by Unicode's rules
     }
 
     #[test]
