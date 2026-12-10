@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A tiny made-up wordnet in WN-LMF for Dictionary's tests: its own definitions, not
+     WordNet's. tools/mkdict.py makes device/english.dict from it. -->
+<LexicalResource xmlns:dc="https://globalwordnet.github.io/schemas/dc/">
+  <Lexicon id="tiny" label="Tiny WordNet" language="en" email="none@example.org"
+           license="https://creativecommons.org/licenses/by/4.0/" version="1.0">
+    <LexicalEntry id="tiny-dog-n">
+      <Lemma writtenForm="dog" partOfSpeech="n"/>
+      <Sense id="tiny-dog-n-1" synset="tiny-dog-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-dog-v">
+      <Lemma writtenForm="dog" partOfSpeech="v"/>
+      <Form writtenForm="dogged"/>
+      <Sense id="tiny-dog-v-1" synset="tiny-follow-v"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-domestic_dog-n">
+      <Lemma writtenForm="domestic dog" partOfSpeech="n"/>
+      <Sense id="tiny-domestic_dog-n-1" synset="tiny-dog-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-hound-n">
+      <Lemma writtenForm="hound" partOfSpeech="n"/>
+      <Sense id="tiny-hound-n-1" synset="tiny-dog-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-follow-v">
+      <Lemma writtenForm="follow" partOfSpeech="v"/>
+      <Sense id="tiny-follow-v-1" synset="tiny-follow-v"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-canine-n">
+      <Lemma writtenForm="canine" partOfSpeech="n"/>
+      <Sense id="tiny-canine-n-1" synset="tiny-canine-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-animal-n">
+      <Lemma writtenForm="animal" partOfSpeech="n"/>
+      <Sense id="tiny-animal-n-1" synset="tiny-animal-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-cat-n">
+      <Lemma writtenForm="cat" partOfSpeech="n"/>
+      <Sense id="tiny-cat-n-1" synset="tiny-cat-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-mouse-n">
+      <Lemma writtenForm="mouse" partOfSpeech="n"/>
+      <Form writtenForm="mice"/>
+      <Sense id="tiny-mouse-n-1" synset="tiny-mouse-n"/>
+      <Sense id="tiny-mouse-n-2" synset="tiny-pointer-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-tail-n">
+      <Lemma writtenForm="tail" partOfSpeech="n"/>
+      <Sense id="tiny-tail-n-1" synset="tiny-tail-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-run-v">
+      <Lemma writtenForm="run" partOfSpeech="v"/>
+      <Form writtenForm="ran"/>
+      <Sense id="tiny-run-v-1" synset="tiny-run-v"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-quick-a">
+      <Lemma writtenForm="quick" partOfSpeech="a"/>
+      <Sense id="tiny-quick-a-1" synset="tiny-fast-a">
+        <SenseRelation relType="antonym" target="tiny-slow-a-1"/>
+      </Sense>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-fast-a">
+      <Lemma writtenForm="fast" partOfSpeech="a"/>
+      <Sense id="tiny-fast-a-1" synset="tiny-fast-a"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-slow-a">
+      <Lemma writtenForm="slow" partOfSpeech="a"/>
+      <Sense id="tiny-slow-a-1" synset="tiny-slow-a">
+        <SenseRelation relType="antonym" target="tiny-quick-a-1"/>
+      </Sense>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-quickly-r">
+      <Lemma writtenForm="quickly" partOfSpeech="r"/>
+      <Sense id="tiny-quickly-r-1" synset="tiny-quickly-r"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-cafe-n">
+      <Lemma writtenForm="café" partOfSpeech="n"/>
+      <Sense id="tiny-cafe-n-1" synset="tiny-cafe-n"/>
+    </LexicalEntry>
+    <LexicalEntry id="tiny-New_York-n">
+      <Lemma writtenForm="New York" partOfSpeech="n"/>
+      <Sense id="tiny-New_York-n-1" synset="tiny-newyork-n"/>
+    </LexicalEntry>
+    <Synset id="tiny-dog-n" partOfSpeech="n">
+      <Definition>a tame animal kept as a pet or for work, descended from wolves</Definition>
+      <Example>the dog barked at the postman</Example>
+      <SynsetRelation relType="hypernym" target="tiny-canine-n"/>
+      <SynsetRelation relType="part_meronym" target="tiny-tail-n"/>
+    </Synset>
+    <Synset id="tiny-follow-v" partOfSpeech="v">
+      <Definition>to go after someone closely and keep at it</Definition>
+      <Example>reporters dogged her every step</Example>
+    </Synset>
+    <Synset id="tiny-canine-n" partOfSpeech="n">
+      <Definition>any of the family of meat-eating animals that includes dogs and foxes</Definition>
+      <SynsetRelation relType="hypernym" target="tiny-animal-n"/>
+      <SynsetRelation relType="hyponym" target="tiny-dog-n"/>
+    </Synset>
+    <Synset id="tiny-animal-n" partOfSpeech="n">
+      <Definition>a living thing that can move and feeds on others</Definition>
+      <SynsetRelation relType="hyponym" target="tiny-canine-n"/>
+      <SynsetRelation relType="hyponym" target="tiny-cat-n"/>
+      <SynsetRelation relType="hyponym" target="tiny-mouse-n"/>
+    </Synset>
+    <Synset id="tiny-cat-n" partOfSpeech="n">
+      <Definition>a small furry animal with whiskers, kept as a pet</Definition>
+      <SynsetRelation relType="hypernym" target="tiny-animal-n"/>
+    </Synset>
+    <Synset id="tiny-mouse-n" partOfSpeech="n">
+      <Definition>a small animal with a long tail and a pointed nose</Definition>
+      <Example>the cat caught two mice</Example>
+      <SynsetRelation relType="hypernym" target="tiny-animal-n"/>
+    </Synset>
+    <Synset id="tiny-pointer-n" partOfSpeech="n">
+      <Definition>a hand-held device moved over a desk to point at things on a screen</Definition>
+    </Synset>
+    <Synset id="tiny-tail-n" partOfSpeech="n">
+      <Definition>the movable end of an animal's back, sticking out behind</Definition>
+      <SynsetRelation relType="part_holonym" target="tiny-dog-n"/>
+    </Synset>
+    <Synset id="tiny-run-v" partOfSpeech="v">
+      <Definition>to move on foot faster than walking</Definition>
+      <Example>she ran to the station</Example>
+    </Synset>
+    <Synset id="tiny-fast-a" partOfSpeech="a">
+      <Definition>moving or able to move at high speed</Definition>
+      <Example>a fast car</Example>
+    </Synset>
+    <Synset id="tiny-slow-a" partOfSpeech="a">
+      <Definition>taking a long time; not quick</Definition>
+    </Synset>
+    <Synset id="tiny-quickly-r" partOfSpeech="r">
+      <Definition>at high speed</Definition>
+    </Synset>
+    <Synset id="tiny-cafe-n" partOfSpeech="n">
+      <Definition>a small place selling coffee, tea and light meals</Definition>
+    </Synset>
+    <Synset id="tiny-newyork-n" partOfSpeech="n">
+      <Definition>the largest city in the United States, at the mouth of the Hudson</Definition>
+    </Synset>
+  </Lexicon>
+</LexicalResource>
