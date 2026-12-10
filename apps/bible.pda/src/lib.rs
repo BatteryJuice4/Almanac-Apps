@@ -31,6 +31,7 @@ use pda::{AlertKind, App, Event, Font, Key};
 use bible::books::Group;
 use bible::markup::{notes, verse_text};
 use bible::marks::{self, Kind as MarkKind, Marks, Place};
+use bible::plans::{self, Day, Progress, Reading};
 use bible::search::{self, Index, Query};
 use bible::convert::{self, Import, Step, Store};
 use bible::{refs, render, Bible, Source};
@@ -57,6 +58,9 @@ const M_ABOUT: u16 = 5;
 const M_MARKS: u16 = 6;
 const M_IMPORT: u16 = 7;
 const M_DELETE: u16 = 8;
+const M_TODAY: u16 = 9;
+const B_PLAN: u16 = 15;
+const B_DONE: u16 = 16;
 const B_IMPORT: u16 = 14;
 /// Heap for the search index's lists while importing (`convert.rs`): the app heap is
 /// 1.5 MB on the smallest device, and an import peaks at about this plus 160 KB.
@@ -93,6 +97,7 @@ enum Screen {
     Note,
     Marks,
     Message,
+    Today,
 }
 
 /// The app's folder as the importer's store (`pda.h` revision 36's calls).
@@ -148,6 +153,12 @@ struct BibleApp {
     note_at: Option<Place>,
     /// Marks listed on the Bookmarks screen, by link number.
     listed: Vec<Place>,
+    /// The reading plan followed, its days, and the day shown on Today.
+    progress: Progress,
+    plan: Vec<Day>,
+    plan_day: u32,
+    /// Readings listed on Today, by link number.
+    readings: Vec<Reading>,
 }
 
 fn today() -> String {
@@ -230,6 +241,7 @@ impl BibleApp {
             Some(bk) => b.chapter(bk, num).unwrap_or(b.books[bk].first as usize),
             None => b.book("JHN").and_then(|bk| b.chapter(bk, 1)).unwrap_or(0),
         };
+        self.load_plan();
         true
     }
 
@@ -587,13 +599,18 @@ impl BibleApp {
 
     /// The verse's words in this translation, cut to about a line.
     fn verse_words(&mut self, p: &Place) -> String {
+        self.verse_cut(p, 60)
+    }
+
+    /// The verse's words, cut at a space to about `max` bytes.
+    fn verse_cut(&mut self, p: &Place, max: usize) -> String {
         let Some(b) = self.bible.as_ref() else { return String::new() };
         let Some(ch) = b.book(&p.book).and_then(|bk| b.chapter(bk, p.chapter)) else { return String::new() };
         let Some(t) = b.text(&mut self.file, ch) else { return String::new() };
         let Some(v) = b.verses(&mut self.file, ch).into_iter().find(|v| v.label.has(p.verse)) else { return String::new() };
         let mut w = verse_text(&t, v.offset as usize);
-        if w.len() > 60 {
-            let mut e = w[..60].rfind(' ').unwrap_or(60);
+        if w.len() > max {
+            let mut e = w[..max].rfind(' ').unwrap_or(max);
             while !w.is_char_boundary(e) {
                 e -= 1;
             }
@@ -660,6 +677,150 @@ impl BibleApp {
         }
         let _ = ctl::set_long_text(VIEW, &md);
         pda::form_draw();
+    }
+
+    // ---- Today: the verse of the day and the reading plan ----
+
+    fn plan_name(id: &str) -> String {
+        match plans::BUILT_IN.iter().find(|(k, _)| *k == id) {
+            Some((_, n)) => n.to_string(),
+            None => plans::title(&fs::read_to_string(id).unwrap_or_default())
+                .unwrap_or_else(|| id.trim_start_matches("plan-").trim_end_matches(".txt").replace(['-', '_'], " ")),
+        }
+    }
+
+    /// The plan's days: a built-in one made from this translation, or the user's file.
+    fn load_plan(&mut self) {
+        self.plan = match (self.progress.plan.as_str(), self.bible.as_ref()) {
+            ("", _) => Vec::new(),
+            (id, Some(b)) if plans::BUILT_IN.iter().any(|(k, _)| *k == id) => plans::built_in(id, b),
+            (id, _) => plans::parse(&fs::read_to_string(id).unwrap_or_default()),
+        };
+    }
+
+    /// Today's verse, or the next in the list this translation has.
+    fn votd(&mut self) -> Place {
+        let date = today();
+        let first = plans::verse_of_the_day(&date, 0);
+        for k in 0..plans::VOTD_LEN {
+            let (book, c, v) = plans::verse_of_the_day(&date, k);
+            let has = self.bible().is_some_and(|b| b.book(&book).and_then(|bk| b.chapter(bk, c)).is_some());
+            if has {
+                return Place::new(&book, c, v);
+            }
+        }
+        Place::new(&first.0, first.1, first.2)
+    }
+
+    fn show_today(&mut self) {
+        self.screen = Screen::Today;
+        ctl::clear();
+        let s = pda::screen();
+        pda::title("Today");
+        let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, s.width, bottom() - 19), "", 0);
+        let mut x = 1;
+        x += button(B_CANCEL, x, "Back") + 3;
+        x += button(B_PLAN, x, "Plan...") + 6;
+        x += button(B_PREV, x, "<") + 2;
+        x += button(B_NEXT, x, ">") + 3;
+        button(B_DONE, x, "Done");
+        let date = today();
+        if !self.progress.plan.is_empty() && self.plan_day == 0 {
+            self.plan_day = self.progress.day_on(&date, self.plan.len() as u32);
+        }
+        self.today_text();
+        pda::form_draw();
+    }
+
+    fn today_text(&mut self) {
+        let mut md = String::from("## Verse of the Day\n\n");
+        let p = self.votd();
+        let words = self.verse_cut(&p, 400);
+        md.push_str("[**");
+        render::escape(&mut md, &self.place_name(&p));
+        md.push_str("**](d:0) ");
+        if words.is_empty() {
+            md.push_str("(not in this translation)");
+        } else {
+            render::escape(&mut md, &words);
+        }
+        md.push_str("\n\n");
+        self.readings.clear();
+        let days = self.plan.len() as u32;
+        if self.progress.plan.is_empty() {
+            md.push_str("## Reading Plan\n\nNo plan yet: tap Plan... to start one.");
+        } else if days == 0 {
+            md.push_str("## Reading Plan\n\nThis translation has none of the plan's books.");
+        } else {
+            let d = self.plan_day.clamp(1, days);
+            md.push_str("## ");
+            render::escape(&mut md, &Self::plan_name(&self.progress.plan));
+            let done = self.progress.done.iter().filter(|&&x| x <= days).count();
+            md.push_str(&format!("\n\nDay {} of {}{} ({} done)\n\n", d, days, if self.progress.is_done(d) { ", read" } else { "" }, done));
+            let readings = self.plan[d as usize - 1].clone();
+            if readings.is_empty() {
+                md.push_str("Nothing to read today.");
+            }
+            for (i, r) in readings.into_iter().enumerate() {
+                if i > 0 {
+                    md.push_str(" \u{b7} ");
+                }
+                let name = match self.bible().and_then(|b| b.book(&r.book).map(|k| b.books[k].short.clone())) {
+                    Some(n) => format!("{} {}", n, if r.to > r.from { format!("{}-{}", r.from, r.to) } else { r.from.to_string() }),
+                    None => r.to_string(),
+                };
+                md.push('[');
+                render::escape(&mut md, &name);
+                md.push_str(&format!("](p:{})", self.readings.len()));
+                self.readings.push(r);
+            }
+        }
+        let _ = ctl::set_long_text(VIEW, &md);
+        let has = !self.plan.is_empty();
+        let _ = ctl::show(B_PREV, has && self.plan_day > 1);
+        let _ = ctl::show(B_NEXT, has && self.plan_day < days);
+        let _ = ctl::show(B_DONE, has);
+        if has {
+            let _ = ctl::set_text(B_DONE, if self.progress.is_done(self.plan_day) { "Undo" } else { "Done" });
+        }
+        pda::form_draw();
+    }
+
+    fn choose_plan(&mut self) {
+        let mut ids: Vec<String> = plans::BUILT_IN.iter().map(|(k, _)| k.to_string()).collect();
+        let mut own: Vec<String> = fs::list().into_iter().filter(|f| f.starts_with("plan-") && f.ends_with(".txt")).collect();
+        own.sort();
+        ids.extend(own);
+        let mut names: Vec<String> = ids.iter().map(|i| Self::plan_name(i)).collect();
+        if !self.progress.plan.is_empty() {
+            names.push("Stop the Plan".to_string());
+        }
+        let cur = ids.iter().position(|i| *i == self.progress.plan);
+        let Some(i) = dialog::choose("Reading Plan", &names, cur) else { return };
+        if !self.progress.done.is_empty()
+            && pda::alert(AlertKind::Confirm, "Reading Plan", "Start again? The days ticked off so far are forgotten.", "Start|Cancel") != Some(0)
+        {
+            return;
+        }
+        if i >= ids.len() {
+            self.progress = Progress::default();
+            let _ = fs::remove("plan.txt");
+        } else {
+            self.progress = Progress { plan: ids[i].clone(), start: today(), done: Vec::new() };
+            let _ = fs::write("plan.txt", self.progress.to_text());
+        }
+        self.load_plan();
+        self.plan_day = if self.plan.is_empty() { 0 } else { 1 };
+        self.today_text();
+    }
+
+    fn open_reading(&mut self, i: usize) {
+        let Some(r) = self.readings.get(i).cloned() else { return };
+        let Some(b) = self.bible.as_ref() else { return };
+        match b.book(&r.book).and_then(|bk| b.chapter(bk, r.from)) {
+            Some(ch) => self.go(ch, None),
+            None => self.status(&format!("{} is not in this translation", r)),
+        }
     }
 
     fn open_place(&mut self, p: &Place) {
@@ -882,6 +1043,15 @@ impl BibleApp {
                     self.go(i, None);
                 }
             }
+            (Screen::Today, "p") => {
+                if let Ok(i) = arg.parse() {
+                    self.open_reading(i);
+                }
+            }
+            (Screen::Today, "d") => {
+                let p = self.votd();
+                self.open_place(&p);
+            }
             (Screen::Search, "r") => {
                 if let Ok(v) = arg.parse() {
                     self.open_result(v);
@@ -921,6 +1091,27 @@ impl BibleApp {
             }
             (Screen::Marks, B_CANCEL) => self.show_read(),
             (Screen::Message, B_IMPORT) => self.import(),
+            (Screen::Today, B_CANCEL) => self.show_read(),
+            (Screen::Today, B_PREV) => {
+                self.plan_day = self.plan_day.saturating_sub(1).max(1);
+                self.today_text();
+            }
+            (Screen::Today, B_NEXT) => {
+                self.plan_day = (self.plan_day + 1).min(self.plan.len() as u32);
+                self.today_text();
+            }
+            (Screen::Today, B_DONE) => {
+                let d = self.plan_day;
+                let on = !self.progress.is_done(d);
+                self.progress.set_done(d, on);
+                let _ = fs::write("plan.txt", self.progress.to_text());
+                // on to the next day not yet read
+                if on && (d as usize) < self.plan.len() && !self.progress.is_done(d + 1) && d < self.progress.day_on(&today(), self.plan.len() as u32) {
+                    self.plan_day = d + 1;
+                }
+                self.today_text();
+            }
+            (Screen::Today, B_PLAN) => self.choose_plan(),
             (Screen::Search, P_SCOPE) if value >= 0 => {
                 self.scope = value as usize;
                 if !ctl::field_text(FIELD).trim().is_empty() {
@@ -956,6 +1147,10 @@ impl BibleApp {
             M_GOTO => self.show_books(),
             M_SEARCH => self.show_search(),
             M_MARKS => self.show_marks(),
+            M_TODAY => {
+                self.plan_day = 0;
+                self.show_today();
+            }
             M_FIND if self.screen == Screen::Read => {
                 let _ = ctl::find_bar(VIEW);
             }
@@ -1015,6 +1210,7 @@ impl App for BibleApp {
             ("Bible", M_GOTO, "Go To...", Some('G')),
             ("Bible", M_SEARCH, "Search...", Some('S')),
             ("Bible", M_MARKS, "Bookmarks...", Some('B')),
+            ("Bible", M_TODAY, "Today...", Some('T')),
             ("Bible", M_FIND, "Find in Chapter...", Some('F')),
             ("Bible", M_COPY, "Copy Chapter", None),
             ("Options", M_IMPORT, "Import Translation...", None),
@@ -1039,6 +1235,10 @@ impl App for BibleApp {
             notes_book: String::new(),
             note_at: None,
             listed: Vec::new(),
+            progress: Progress::parse(&fs::read_to_string("plan.txt").unwrap_or_default()),
+            plan: Vec::new(),
+            plan_day: 0,
+            readings: Vec::new(),
         };
         if pda::api_version().1 < 32 {
             a.message("This system is too old for Bible: update it first.");

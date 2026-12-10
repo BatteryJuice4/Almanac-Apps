@@ -18,6 +18,7 @@ pub mod fold;
 pub mod inflate;
 pub mod markup;
 pub mod marks;
+pub mod plans;
 pub mod refs;
 pub mod render;
 pub mod search;

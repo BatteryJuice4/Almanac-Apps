@@ -5,6 +5,7 @@
 # a typed reference with a verse, another translation at the same place, and a search.
 settime 2026-12-10T09:00
 copydir @HERE@/tests/data/bible/device /sd/PDA/appdata/bible
+copydir @HERE@/tests/data/bible/plans /sd/PDA/appdata/bible
 copydir @BUILT@/bible.pda /sd/PDA/apps/bible.pda
 usb connect
 usb eject
@@ -91,3 +92,23 @@ check bible_bookmarks_$THEME
 tap 30 50                       # Matthew 5:5: opened at the verse
 wait 100
 check bible_opened_$THEME
+key menu                        # Today...: the verse of the day, no plan yet
+wait 100
+tap 40 75
+wait 100
+check bible_today_$THEME
+tap 50 231                      # Plan...: the built-in plans and the user's plan-john.txt
+wait 100
+check bible_plans_$THEME
+tap 40 195                      # John and a Psalm: day 1
+tap 22 219
+wait 100
+check bible_plan_$THEME
+tap 147 231                     # Done: ticked
+wait 100
+check bible_planread_$THEME
+tap 117 231                     # >: day 2
+wait 100
+tap 20 171                      # its John 2-3: John 2 opens
+wait 100
+check bible_reading_$THEME
