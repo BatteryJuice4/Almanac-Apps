@@ -1,0 +1,13 @@
+[package]
+name = "sheetcalc"
+description = "Spreadsheets for Almanac card apps: CSV files, cell references, formulas, inserting, deleting and sorting"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+libm = "0.2"
+
+# Its own workspace: the apps use it by path.
+[workspace]
