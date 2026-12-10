@@ -336,6 +336,26 @@ def sheets():
     return g
 
 
+def recipes():
+    g = new()
+    # A cooking pot with handles and a lid, steam rising.
+    rect(g, 6, 15, 25, 27)             # the pot
+    fill(g, 6, 15, 25, 16)             # its rim
+    hline(g, 3, 5, 18)                 # handles
+    hline(g, 26, 28, 18)
+    hline(g, 7, 24, 13)                # the lid
+    hline(g, 9, 22, 12)
+    fill(g, 14, 10, 17, 11)            # its knob
+    for x0 in (10, 15, 20):            # steam: little S curves
+        px(g, x0, 8)
+        px(g, x0 + 1, 7)
+        px(g, x0 + 1, 6)
+        px(g, x0, 5)
+        px(g, x0, 4)
+        px(g, x0 + 1, 3)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -360,4 +380,5 @@ write(os.path.join(apps, "maps.pda", "icon.pbm"), maps(), "Maps")
 write(os.path.join(apps, "dictionary.pda", "icon.pbm"), dictionary(), "Dictionary")
 write(os.path.join(apps, "habits.pda", "icon.pbm"), habits(), "Habits")
 write(os.path.join(apps, "sheets.pda", "icon.pbm"), sheets(), "Sheets")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets")
+write(os.path.join(apps, "recipes.pda", "icon.pbm"), recipes(), "Recipes")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes")

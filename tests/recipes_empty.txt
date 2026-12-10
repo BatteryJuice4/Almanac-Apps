@@ -1,0 +1,8 @@
+# themes: both
+# Recipes on its first run: no recipes yet.
+copydir @BUILT@/recipes.pda /sd/PDA/apps/recipes.pda
+usb connect
+usb eject
+app recipes
+wait 200
+check recipes_empty_$THEME

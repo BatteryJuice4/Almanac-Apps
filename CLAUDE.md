@@ -56,6 +56,14 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
   top of `lib.rs`). The map file is the app's own format: change it with a new version
   number and keep reading version 1. Test town: `tests/data/maps/` (`mkhedgely.py`).
+- `crates/recipebook` (recipes, no device calls: the Markdown recipe format, quantities
+  scaled for the servings, recipes as text-view Markdown folded to ASCII with
+  `webtext::doc`). Used by Recipes (`apps/recipes.pda`).
+- Card apps' file names: up to 31 letters, digits, `.`, `-`, `_` (`valid_name` in the
+  OS's `pda_api.c`); other files in the app's folder are not listed. Apps make names
+  that way (spaces as `_`).
+- Setting a field's text puts the cursor at the end and scrolls there: a long text in a
+  multi-line field opens at its end (no API to move the cursor).
 - `crates/sheetcalc` (spreadsheets, no device calls: CSV in and out, cell names, the
   formula language and its errors (listed at its top), moving references when rows or
   columns are inserted or deleted, sorting that takes a row's formulas along). Used by
@@ -80,7 +88,7 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - The API has no time-zone offset: `pda::time::now()` is local time, feed dates are UTC,
   so Feeds shows days as UTC, and DAV Sync's DTSTAMP is local time marked Z.
 - Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later
-  Recipes, games; Browser:
+  games; Browser:
   forms and pictures on request.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are

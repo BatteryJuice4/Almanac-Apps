@@ -1,0 +1,51 @@
+# themes: both
+# Recipes (apps/recipes.pda, Rust): three recipes (tests/data/recipes); the list, a
+# search, a recipe, its servings changed, the shopping list into To Do, the editor.
+copydir @HERE@/tests/data/recipes/device /sd/PDA/appdata/recipes
+copydir @BUILT@/recipes.pda /sd/PDA/apps/recipes.pda
+usb connect
+usb eject
+app recipes
+wait 200
+check recipes_list_$THEME
+type lemon
+wait 100
+check recipes_search_$THEME
+tap 60 52                       # Pancakes
+wait 200
+check recipes_pancakes_$THEME
+tap 150 231                     # + : serves 5
+tap 150 231                     # 6
+tap 150 231                     # 7
+tap 150 231                     # 8
+wait 100
+check recipes_eight_$THEME
+tap 190 231                     # Shop...
+wait 100
+check recipes_shop_$THEME
+tap 9 76                        # untick "4 eggs"
+tap 9 92                        # and "a pinch of salt"
+wait 100
+check recipes_unticked_$THEME
+wait 100
+tap 40 231                      # Add to To Do
+wait 200
+check recipes_ask_$THEME
+tap 30 220                      # Allow
+wait 1700
+check recipes_added_$THEME
+app todo
+wait 200
+check recipes_todo_$THEME
+app recipes
+wait 200
+key menu
+tap 20 8
+tap 40 26                       # Recipe: New Recipe...
+wait 200
+check recipes_new_$THEME
+tap 18 231                      # Save (the template as it is)
+wait 200
+check recipes_saved_$THEME
+filehas /sd/PDA/appdata/recipes/New_recipe.md New recipe
+filehas /sd/PDA/appdata/recipes/New_recipe.md Serves: 4

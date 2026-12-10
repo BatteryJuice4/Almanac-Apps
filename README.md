@@ -20,6 +20,7 @@ API, `pda.h` and its Lua bindings.
 | [Maps](apps/maps.pda) | Rust | Offline maps of OpenStreetMap data, made on a computer (below) and read from the card: roads, paths, railways, rivers, water, parks, woods, buildings, places and their names, drawn by the device. Drag to move, + and - (or the up and down buttons) to zoom, tap a spot for its position. Find searches the map's names; GPS shows and follows the GPS module's position; Show Track draws one of the GPS app's tracks with its length; Places keeps marked spots (nearest first); Measure Distance adds up a line of taps. |
 | [Dictionary](apps/dictionary.pda) | Rust | A WordNet on the card, made on a computer (below): type in the search field and the list opens at that place, like a paper dictionary; Look Up (or Return) or a tap shows the word's meanings by part of speech, with examples, its other words and related words ("kind of", "kinds", parts, opposites) as links to follow, and Back. Forms such as "mice" and "running" find their words. Random Word, Find in Entry, several dictionaries. |
 | [Sheets](apps/sheets.pda) | Rust | CSV files as spreadsheets: a grid with column letters and row numbers, a tap to choose a cell, its text in the field above, OK (or Return) to enter it and move down; dragging scrolls. Formulas (`=SUM(B2:B9)`, `=B2*C2`, `IF`, `AVERAGE`, `ROUND` ...) are worked out when shown and saved as typed, so the file stays plain CSV. Insert and delete rows and columns (formulas follow), sort by a column, a headings row kept in view, Go To. Files are `.csv` (`,` or `;`) and `.tsv` in `PDA/appdata/sheets/`: Files copies them in and out. |
+| [Recipes](apps/recipes.pda) | Rust | A cookbook of Markdown files (`# title`, `Serves:`, `Time:`, `Tags:` lines, `## Ingredients`, `## Method`, `## Notes`; the format is at the top of `crates/recipebook`): a list with a search over titles, tags and ingredients; a recipe with a servings stepper that scales the quantities (`1 1/2`, `½`, `2-3`, `1.5 kg`); a shopping list whose ticked lines go to To Do (it asks once to use To Do's records); an editor. Files in `PDA/appdata/recipes/`. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
@@ -51,6 +52,11 @@ or county-sized extract (or cut a big one with `--bbox`). The file's format is d
 at the top of `tools/mkmap.py`. Map data is (c) OpenStreetMap contributors, under the Open
 Database License: a map you share must say so (Maps' About does on the device).
 
+**File names:** card apps' own files are named with up to 31 letters, digits, `.`, `-` and
+`_` (the device's rule for app files): a sheet or recipe copied in with a space or an
+accent in its name isn't seen. Sheets and Recipes name their own files that way (`My
+plan` is saved as `My_plan.csv`, and shown with spaces).
+
 **Making a dictionary for Dictionary:** download a WordNet in the Global WordNet
 Association's XML format (WN-LMF), such as Open English WordNet's release
 (`english-wordnet-2024.xml` from https://en-word.net), turn it into a dictionary file and
@@ -70,7 +76,7 @@ file.
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds, DAV Sync, Maps, Dictionary, Habits and Sheets are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets and Recipes are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh

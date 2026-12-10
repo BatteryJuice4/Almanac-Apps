@@ -1,0 +1,16 @@
+[package]
+name = "recipes"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+recipebook = { path = "../../crates/recipebook" }
+
+# Its own workspace (cargo-pda sets the profiles).
+[workspace]
