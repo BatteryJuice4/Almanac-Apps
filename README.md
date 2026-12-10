@@ -17,6 +17,7 @@ API, `pda.h` and its Lua bindings.
 | [Feeds](apps/feeds.pda) | Rust | RSS and Atom feeds as text: add a feed's address or a web site's (its feed is found from the page), new items counted per feed, an item's text and its own page, Next, mark read or unread (hold a row), Check, Save for Reader, Copy Address. Preferences: check when opened, items kept per feed, hide read items. |
 | [DAV Sync](apps/davsync.pda) | Rust | Date Book, To Do and Address kept in step with a CalDAV and CardDAV server (Nextcloud, Radicale, Fastmail...): Set Up finds the account's calendars, task lists and address books (pick one of each when there are several), Sync Now sends and receives new, changed and deleted records; when a record changed on both sides, both copies are kept. To-dos travel as VTODOs. |
 | [Maps](apps/maps.pda) | Rust | Offline maps of OpenStreetMap data, made on a computer (below) and read from the card: roads, paths, railways, rivers, water, parks, woods, buildings, places and their names, drawn by the device. Drag to move, + and - (or the up and down buttons) to zoom, tap a spot for its position. Find searches the map's names; GPS shows and follows the GPS module's position; Show Track draws one of the GPS app's tracks with its length; Places keeps marked spots (nearest first); Measure Distance adds up a line of taps. |
+| [Dictionary](apps/dictionary.pda) | Rust | A WordNet on the card, made on a computer (below): type in the search field and the list opens at that place, like a paper dictionary; Look Up (or Return) or a tap shows the word's meanings by part of speech, with examples, its other words and related words ("kind of", "kinds", parts, opposites) as links to follow, and Back. Forms such as "mice" and "running" find their words. Random Word, Find in Entry, several dictionaries. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
@@ -24,6 +25,7 @@ Today and Power Log need system revision 20 (the read-only summaries: `pda.agend
 older system; Browser and Feeds need revision 29 (the network) and 30 for Save for Reader;
 DAV Sync needs revision 31 (the built-in apps' records) and asks once before using them;
 Maps needs revision 32 (the card's maps and GPS tracks) and asks once before reading tracks;
+Dictionary needs revision 32 (reading its own files in parts);
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
 
@@ -47,12 +49,26 @@ or county-sized extract (or cut a big one with `--bbox`). The file's format is d
 at the top of `tools/mkmap.py`. Map data is (c) OpenStreetMap contributors, under the Open
 Database License: a map you share must say so (Maps' About does on the device).
 
+**Making a dictionary for Dictionary:** download a WordNet in the Global WordNet
+Association's XML format (WN-LMF), such as Open English WordNet's release
+(`english-wordnet-2024.xml` from https://en-word.net), turn it into a dictionary file and
+copy that to `PDA/appdata/dictionary/` on the card (Dictionary makes the folder when it
+first runs; deleting the app deletes it):
+
+```sh
+python3 tools/mkdict.py english-wordnet-2024.xml english.dict --title English
+```
+
+It needs only Python 3; the file's format is described at the top of `tools/mkdict.py`.
+Open English WordNet is under CC BY 4.0: the app's About shows the credit stored in the
+file.
+
 ## Installing
 
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds, DAV Sync and Maps are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync, Maps and Dictionary are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh
@@ -79,7 +95,8 @@ and, with `# themes: both`, in color as well; the pictures it is compared with a
 `tools/mkicons.py` draws the icons. Maps' test town is made up:
 `tests/data/maps/mkhedgely.py` writes it as `.osm` and `.osm.pbf`, and its map file
 `tests/data/maps/device/maps/hedgely.map` is `tools/mkmap.py`'s output (`crates/omap`'s
-unit test fails if it is stale).
+unit test fails if it is stale). Dictionary's is `tests/data/dict/tiny-wn.xml`, a made-up
+wordnet with our own definitions, made into `device/english.dict` (checked by `crates/dict`).
 
 ## License
 

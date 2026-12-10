@@ -272,6 +272,32 @@ def maps():
     return g
 
 
+def dictionary():
+    g = new()
+    # A thick book: a dark spine, the cover with "Aa" on it, the pages' edge.
+    fill(g, 5, 3, 8, 28)
+    rect(g, 8, 3, 23, 28)
+    vline(g, 25, 5, 29)
+    hline(g, 24, 25, 4)
+    hline(g, 9, 25, 29)
+    for y in range(7, 28, 3):
+        px(g, 24, y)
+    # "A"
+    line(g, 10, 21, 13, 9)
+    line(g, 13, 9, 16, 21)
+    line(g, 11, 21, 13, 12)
+    line(g, 13, 12, 15, 21)
+    hline(g, 12, 15, 17)
+    # "a"
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 19.5, y - 19)
+            if 1.1 < d <= 2.4:
+                px(g, x, y)
+    vline(g, 21, 16, 21)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -293,4 +319,5 @@ write(os.path.join(apps, "browser.pda", "icon.pbm"), browser(), "Browser")
 write(os.path.join(apps, "feeds.pda", "icon.pbm"), feeds(), "Feeds")
 write(os.path.join(apps, "davsync.pda", "icon.pbm"), davsync(), "DAV Sync")
 write(os.path.join(apps, "maps.pda", "icon.pbm"), maps(), "Maps")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps")
+write(os.path.join(apps, "dictionary.pda", "icon.pbm"), dictionary(), "Dictionary")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary")

@@ -56,12 +56,22 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
   top of `lib.rs`). The map file is the app's own format: change it with a new version
   number and keep reading version 1. Test town: `tests/data/maps/` (`mkhedgely.py`).
+- `crates/dict` (dictionaries, no device calls): the file `tools/mkdict.py` makes from a
+  WN-LMF WordNet (format at the top of the tool, the only writer; the app's own format:
+  a new version number for changes), looking up (block index in memory, the rest read
+  through `Source`), word forms (listed irregular forms, then morphy-style endings),
+  entries as text-view Markdown (the text view has no hard line break, so examples are
+  quotes and related words bullets). Used by Dictionary (`apps/dictionary.pda`; its
+  dictionaries are its own files, read with `fs::read_at`). Test wordnet:
+  `tests/data/dict/tiny-wn.xml`, our own definitions (never copy WordNet's into tests).
+- A field with focus adds the system's Edit menu between the app's menus: tests tap the
+  menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a
   track (`2026-12-09_090002.gpx`): tests plug it in first, then open their app.
 - The API has no time-zone offset: `pda::time::now()` is local time, feed dates are UTC,
   so Feeds shows days as UTC, and DAV Sync's DTSTAMP is local time marked Z.
 - Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later
-  Dictionary, Habits, Sheets, Recipes, games; Browser:
+  Habits, Sheets, Recipes, games; Browser:
   forms and pictures on request.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are

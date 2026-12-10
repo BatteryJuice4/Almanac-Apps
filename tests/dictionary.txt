@@ -1,0 +1,39 @@
+# themes: both
+# Dictionary (apps/dictionary.pda, Rust): a tiny made-up wordnet (tests/data/dict/
+# tiny-wn.xml, made into device/english.dict by tools/mkdict.py): the list opening where
+# the typed text is, an entry with two parts of speech, a link, Back, a word form
+# ("mice"), and a word that isn't there.
+settime 2026-12-09T09:00
+copydir @HERE@/tests/data/dict/device /sd/PDA/appdata/dictionary
+copydir @BUILT@/dictionary.pda /sd/PDA/apps/dictionary.pda
+usb connect
+usb eject
+app dictionary
+wait 200
+check dictionary_list_$THEME
+type do
+wait 100
+check dictionary_typed_$THEME
+type \n                         # Look Up: "do" isn't a word, so the row it opened at
+wait 100
+check dictionary_dog_$THEME
+tap 80 146                      # the link "canine"
+wait 100
+check dictionary_canine_$THEME
+tap 18 231                      # Back: dog
+wait 100
+tap 70 231                      # Search: a new word
+wait 100
+type mice\n
+wait 100
+check dictionary_mice_$THEME
+tap 70 231                      # Search
+wait 100
+type zebra\n
+wait 100
+check dictionary_missing_$THEME
+key menu
+tap 120 8                       # Options (after the system's Edit menu)
+tap 140 42                      # About Dictionary
+wait 100
+check dictionary_about_$THEME

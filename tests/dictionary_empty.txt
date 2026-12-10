@@ -1,0 +1,8 @@
+# themes: both
+# Dictionary with no dictionary file: it says how to get one.
+copydir @BUILT@/dictionary.pda /sd/PDA/apps/dictionary.pda
+usb connect
+usb eject
+app dictionary
+wait 200
+check dictionary_empty_$THEME
