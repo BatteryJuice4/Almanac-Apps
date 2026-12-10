@@ -1,0 +1,10 @@
+[package]
+name = "habitbook"
+description = "Habits for Almanac card apps: habits due on days of the week, what was done, streaks and counts, the app's files"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Its own workspace: the apps use it by path.
+[workspace]
