@@ -1,0 +1,157 @@
+# Bible: design
+
+User's request (2026-12-10): a Bible app in Rust with its texts on the card; the King James
+Version, the World English Bible and the Berean Standard Bible to start with, and able to
+keep **any other translation a user copies to the device, including ones we have never
+seen**.
+
+## What it does
+
+- **Read** a chapter at a time: headings, paragraphs, poetry indents, verse numbers,
+  footnotes as links, the words of Jesus in red on colour screens (plain on mono). Prev/Next
+  chapter buttons, the up/down buttons scroll, and the place is remembered.
+- **Go to** by tapping the title: a list of books (Old Testament, the Deuterocanon when
+  the translation has it, New Testament), then a grid of chapters, then optionally a verse.
+  A typed reference also works: "jn 3:16", "1 Cor 13", "Ps 23".
+- **Translations:** a popup in the title row switches translation and keeps the place.
+  **Side by side** shows two translations (the two-sided screen of `pda.h` revision 27;
+  one at a time with a toggle on the 240-pixel screen).
+- **Search** for words or a "quoted phrase" across the whole Bible, a testament or a book;
+  results show the reference and the verse, newest search kept; accents and case ignored.
+- **Tap a verse number** for its menu: Bookmark, Highlight (three marks: in mono an
+  underline, a box and a dotted underline; on colour screens yellow, green and blue),
+  Note, Copy, Compare (this verse in every translation on the card), Cross-references.
+- **Notes, bookmarks and highlights** are plain text files (below), so they survive
+  changing translation and could be synced by Desktop later.
+- **Reading plans:** the whole Bible in a year, the New Testament in 90 days, Psalms and
+  Proverbs in a month; today's reading, ticked off by day. A user's own plan is a text
+  file. A verse of the day, from a list in the app.
+- **Cross-references** from the Treasury of Scripture Knowledge (public domain).
+- **The app's own text** in the user's language through the OS's string files (`pda.h`
+  revision 33, `os/docs/unicode.md`); English first.
+
+## The translations
+
+Shipped with the app, all public domain:
+
+| Translation | Source | Notes |
+|---|---|---|
+| King James Version (1769) | eBible.org USFM (`eng-kjv`), with Strong's numbers | Public domain except in the **United Kingdom**, where the Crown's letters patent still apply (Cambridge University Press holds them). Selling devices there with it preloaded needs care: tracked in `os/docs/licensing.md` |
+| World English Bible | eBible.org USFM (`engwebp`) | Public domain; "World English Bible" is eBible.org's trademark, so only unchanged copies may use the name. We don't change the text |
+| Berean Standard Bible | berean.bible / eBible.org USFM (`engbsb`) | Public domain since 2023 |
+
+The source files are not kept in this repo (each is several MB and the project drive is
+short of space): `tools/getbibles.sh` downloads them and checks their SHA-256 sums, and
+`tools/mkbible` (below) converts them. The tests use a few chapters cut from each, in
+`tests/data/bible/`.
+
+### Any other translation
+
+A user copies a translation file into the card's `PDA/appdata/bible/import/`. On the next
+start the app offers to add it, converts it on the device with a progress bar (once:
+about half a minute for a whole Bible), and moves the original into `import/done/`.
+Formats read:
+
+- **USFM**: a folder of `.usfm`/`.sfm` files or the `.zip` eBible.org gives out. The most
+  common source format, used by translators and by eBible.org for over 1,000
+  translations.
+- **OSIS XML** (CrossWire and many Bible societies).
+- **Zefania XML**, a common download format.
+- **USX** (the XML form of USFM; Digital Bible Library).
+- **VPL**, one verse a line: `GEN 1:1 In the beginning...` (eBible.org), and simple
+  tab-separated files (`Book<TAB>Chapter<TAB>Verse<TAB>Text`) such as a spreadsheet makes.
+
+Nothing about a translation is assumed:
+
+- **Books** are identified by the USFM book codes (`GEN`, `TOB`, `1MA`, `REV`, ...); a book
+  the app has never heard of is kept, with the name the file gives it, after the books it
+  knows. The names shown are the file's own (`\h`, `\toc2`, OSIS's titles), so a German
+  Bible's list says "1. Mose". If a file has no names, the app uses English ones.
+- **Verse numbers** are labels, not just numbers: verse ranges (`4-5`), parts (`12a`) and
+  missing verses are kept as the file has them. Translations that number verses
+  differently (the Psalms' titles, Malachi 4, the Septuagint's Psalms) still line up
+  side by side wherever their labels agree; a mapping between versification systems can
+  come later.
+- **Language and script:** the text is stored as UTF-8 whatever the language, with the
+  language tag from the file (or asked on import) and the writing direction. What the
+  screen can draw depends on the OS's fonts (Latin now, Greek and Cyrillic next,
+  right-to-left later); letters not drawn yet show without their accents or as boxes,
+  and get better with each OS update without converting the file again.
+- **Title, abbreviation, copyright and source** come from the file when given, and can be
+  edited on import. A translation's copyright line is shown under its name. Whether a
+  user may copy a copyrighted translation is the user's business; the app ships only
+  public-domain ones.
+
+## Files
+
+The card's `PDA/appdata/bible/`:
+
+- `*.bible`: converted translations (below).
+- `import/`: files waiting to be added; `import/done/` the originals once added.
+- `marks.txt`: bookmarks and highlights, one a line, by book code and verse label, so
+  they work in every translation:
+  `2026-12-10 JHN 3:16 bookmark` · `2026-12-10 PSA 23:1-6 highlight 1`.
+- `notes/<BOOK>.md`: notes as Markdown, a heading per verse (`## 3:16`), readable and
+  editable on a computer.
+- `plans/*.txt`: reading plans, a day a line (`1 GEN 1-3; MAT 1`); `plans/progress.txt`.
+- `state.txt`: the translations shown, the place, the last search.
+- `xref.bin`: the cross-references; `votd.txt`: the verse-of-the-day list.
+
+### The `.bible` file ("ALBIB", version 1)
+
+One translation, read in parts with `fs::read_at` like the Dictionary's file. All numbers
+are little-endian; varint is 7 bits a byte, low first.
+
+- **Header** (128 bytes): `ALBIB\0`, u16 version, u32 flags (bit 0 Strong's numbers, bit 1
+  red letters, bit 2 right-to-left), and offsets and lengths of the sections below.
+- **About:** `key=value` lines in UTF-8: `title`, `abbr`, `lang`, `copyright`, `source`,
+  `converted` (date and app version).
+- **Books:** per book: the USFM code, its names (long, short, abbreviation), its chapter
+  count and the index of its first chapter.
+- **Chapters:** per chapter: the offset and length of its text, its verse count and the
+  index of its first verse.
+- **Verses:** per verse: its label (most are just numbers, stored as one byte) and its
+  offset in the chapter's text, so a verse is found without reading the whole chapter.
+- **Text:** each chapter in a small markup of its own: paragraph, poetry level, heading,
+  verse start, red-letter start/end, footnote marks (the notes in their own section), and
+  Strong's numbers as a parallel list where the source has them. Uncompressed (a whole
+  Bible is about 4.5 MB; cards are measured in GB), so a chapter is one read.
+- **Search index:** every word, lower-cased and without accents, in order, with the
+  verses it is in (varint differences of verse numbers across the whole book list),
+  in blocks of 64 words found by a small index, as in the Dictionary. A phrase is
+  found by the rarest of its words and checked against the verse text.
+
+The format is the app's own: a change needs a new version number, and version 1 keeps
+being read.
+
+## Code
+
+- `crates/bible` (no device calls, tested on the PC): the format's reader and **writer**,
+  the source parsers (USFM, OSIS, Zefania, USX, VPL/tab), the reference parser ("1 Cor
+  13:4-7" in English and in the translation's own book names), search, the marks and
+  notes files, plans. A small inflate for zipped imports (our own, or `miniz_oxide`,
+  MIT/Apache, if it fits better).
+- `tools/mkbible`: a PC program built from the same crate, so the PC and the device write
+  identical files: `mkbible eng-kjv_usfm.zip kjv.bible --abbr KJV`.
+- `apps/bible.pda`: the app.
+- **Converting on the device** within the app heap (1.5 MB on the 8 MB build): the
+  text is written as it is parsed; the search index is built in passes over the alphabet,
+  each kept under about 256 KB, then joined.
+
+## Build order
+
+1. `crates/bible`: the format, USFM, the writer; `tools/mkbible`; the three translations
+   converted and checked (verse counts against eBible.org's).
+2. The app: reading, Go to, translations, the remembered place.
+3. Search.
+4. Verse menu: bookmarks, highlights, notes, copy, compare.
+5. Importing on the device: USFM folders and zips, then OSIS, Zefania, USX, VPL/tab.
+6. Side by side, cross-references, reading plans, verse of the day.
+7. Later: Strong's numbers with a Hebrew and Greek lexicon (needs the OS's Greek fonts
+   and Hebrew right-to-left), audio Bibles, a mapping between versification systems.
+
+## Open questions for later
+
+- Whether reading plans should show in Today (needs a way for card apps to give Today a
+  line; not in `pda.h` yet).
+- Whether Desktop should sync `marks.txt` and `notes/` (they are plain files, so it can).
