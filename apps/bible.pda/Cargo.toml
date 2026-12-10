@@ -1,0 +1,16 @@
+[package]
+name = "bibleapp"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+bible = { path = "../../crates/bible" }
+
+# Its own workspace (cargo-pda sets the profiles).
+[workspace]

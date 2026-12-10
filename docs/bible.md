@@ -150,6 +150,42 @@ being read.
 7. Later: Strong's numbers with a Hebrew and Greek lexicon (needs the OS's Greek fonts
    and Hebrew right-to-left), audio Bibles, a mapping between versification systems.
 
+## Built so far (2026-12-10)
+
+Steps 1 to 3 and part of 4 are done in the simulator (untested on hardware):
+
+- `crates/bible`: the format (reader and writer, `file.rs`), USFM (`usfm.rs`), the search
+  index (`search.rs`), typed references (`refs.rs`), chapters as text-view Markdown
+  (`render.rs`); `tools/mkbible` and `tools/getbibles.sh`. All three translations
+  convert with every `\v` of the sources kept: KJV with the Apocrypha 80 books, 1,362
+  chapters, 36,822 verses; WEB 66 / 1,189 / 31,103; BSB 66 / 1,189 / 31,086 (BSB leaves
+  out the verses modern texts bracket). Files are 5.2 to 6.5 MB, of which the index is
+  0.8 to 1 MB; the longest chapter shown, Psalm 119, is about 16 KB of a text view's 32.
+- The app (`apps/bible.pda`): reading with Prev/Next and the buttons, footnotes on a tap,
+  Go To (typed, or books then chapters), the translation popup keeping the place, the
+  place and last search kept in `state.txt`, Search with a scope, a verse number's menu
+  with Copy and Compare, Copy Chapter, Find in Chapter, About. Test `tests/bible.txt`.
+
+Where it differs from the plan above, and why:
+
+- **Red letters and poetry indents are not shown yet.** The file keeps them (`RED_ON`,
+  three poetry levels), but the OS's text view has no colour and no indents: each poetry
+  line is its own paragraph. Showing them needs a text-view addition in `pda.h` (a
+  colour role for a span, indented paragraphs, a line break inside a paragraph): to ask
+  about. Verse numbers are links in the text rather than small raised numbers, for the
+  same reason.
+- **Book names on screen are the short ones** (`\toc2`): the KJV's long names are like
+  "THE GOSPEL ACCORDING TO ST. JOHN".
+- **The header** stores counts for books, chapters and verses and lengths for the rest;
+  books' names follow their records in the books section. **Search** splits words at
+  apostrophes ("LORD's" is found by "lord").
+- **Strong's numbers** are dropped (flag bit 0 stays clear) until step 7.
+- **Converting on the device (step 5) needs a file API addition**: `pda.h` writes a file
+  whole (`pda_file_write`), so a 6 MB translation can't be written from the 1.5 MB app
+  heap. It needs appending (or writing at an offset) to a file in the app's folder: a
+  `pda.h` revision, to ask about before step 5.
+- Verse ranges longer than 255 verses lose their end (no translation has one).
+
 ## Open questions for later
 
 - Whether reading plans should show in Today (needs a way for card apps to give Today a

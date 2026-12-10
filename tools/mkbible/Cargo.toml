@@ -1,0 +1,12 @@
+[package]
+name = "mkbible"
+description = "Makes .bible files for the Almanac Bible app from USFM, on a computer"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+bible = { path = "../../crates/bible" }
+
+[workspace]

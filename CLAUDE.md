@@ -73,6 +73,17 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - `crates/recipebook` (recipes, no device calls: the Markdown recipe format, quantities
   scaled for the servings, recipes as text-view Markdown with
   `webtext::doc`; `search_key` for searching and sorting, `plain` for file names). Used by Recipes (`apps/recipes.pda`).
+- `crates/bible` (Bibles, no device calls): `books.rs` (USFM book codes in listing order,
+  English names), `usfm.rs` (one book a file into chapters in `markup.rs`'s form: control
+  bytes for blocks, verses, red letters and footnotes), `file.rs` (the `.bible` file,
+  "ALBIB" version 1: reader and writer; format at its top), `search.rs` (the index at
+  the file's end: folded words, verse lists; phrases checked against the text), `refs.rs`
+  (typed references), `render.rs` (text-view Markdown: links `v:`, `n:`, `b:`, `c:`,
+  `r:`), `fold.rs`. Used by Bible (`apps/bible.pda`; the package is named `bibleapp`, as
+  the crate takes `bible`) and by `tools/mkbible` (a PC program on the same crate);
+  `tools/getbibles.sh` downloads and converts the KJV, WEB and BSB (`--test-data` remakes
+  `tests/data/bible/`: cut chapters as USFM and their `.bible` files). The file is the
+  app's own format: change it with a new version number and keep reading version 1.
 - Card apps' file names: up to 31 letters, digits, `.`, `-`, `_` (`valid_name` in the
   OS's `pda_api.c`); other files in the app's folder are not listed. Apps make names
   that way (spaces as `_`).

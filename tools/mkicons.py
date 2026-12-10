@@ -426,6 +426,24 @@ def mancala():
     return g
 
 
+def bible():
+    g = new()
+    # A closed book, its cover dark with a light cross on it, the pages' edge at the
+    # right and a ribbon hanging out at the bottom.
+    fill(g, 6, 2, 22, 27)
+    fill(g, 8, 2, 8, 27, 0)  # the spine's fold, light
+    fill(g, 15, 7, 16, 22, 0)
+    fill(g, 11, 11, 20, 12, 0)
+    vline(g, 25, 4, 29)
+    hline(g, 23, 25, 3)
+    for y in range(6, 28, 3):
+        px(g, 24, y)
+    hline(g, 8, 25, 29)
+    fill(g, 18, 28, 19, 31)
+    g[31][19] = 0
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -454,4 +472,5 @@ write(os.path.join(apps, "recipes.pda", "icon.pbm"), recipes(), "Recipes")
 write(os.path.join(apps, "chess.pda", "icon.pbm"), chess(), "Chess")
 write(os.path.join(apps, "mines.pda", "icon.pbm"), mines(), "Mines")
 write(os.path.join(apps, "mancala.pda", "icon.pbm"), mancala(), "Mancala")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala")
+write(os.path.join(apps, "bible.pda", "icon.pbm"), bible(), "Bible")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible")

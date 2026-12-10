@@ -1,0 +1,9 @@
+{
+  "name": "Bible",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Reading"],
+  "screen": "any",
+  "native": "app.bin"
+}

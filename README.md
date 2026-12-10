@@ -24,6 +24,7 @@ API, `pda.h` and its Lua bindings.
 | [Dictionary](apps/dictionary.pda) | Rust | A WordNet on the card, made on a computer (below): type in the search field and the list opens at that place, like a paper dictionary; Look Up (or Return) or a tap shows the word's meanings by part of speech, with examples, its other words and related words ("kind of", "kinds", parts, opposites) as links to follow, and Back. Forms such as "mice" and "running" find their words. Random Word, Find in Entry, several dictionaries. |
 | [Sheets](apps/sheets.pda) | Rust | CSV files as spreadsheets: a grid with column letters and row numbers, a tap to choose a cell, its text in the field above, OK (or Return) to enter it and move down; dragging scrolls. Formulas (`=SUM(B2:B9)`, `=B2*C2`, `IF`, `AVERAGE`, `ROUND` ...) are worked out when shown and saved as typed, so the file stays plain CSV. Insert and delete rows and columns (formulas follow), sort by a column, a headings row kept in view, Go To. Files are `.csv` (`,` or `;`) and `.tsv` in `PDA/appdata/sheets/`: Files copies them in and out. |
 | [Recipes](apps/recipes.pda) | Rust | A cookbook of Markdown files (`# title`, `Serves:`, `Time:`, `Tags:` lines, `## Ingredients`, `## Method`, `## Notes`; the format is at the top of `crates/recipebook`): a list with a search over titles, tags and ingredients; a recipe with a servings stepper that scales the quantities (`1 1/2`, `½`, `2-3`, `1.5 kg`); a shopping list whose ticked lines go to To Do (it asks once to use To Do's records); an editor. Files in `PDA/appdata/recipes/`. |
+| [Bible](apps/bible.pda) | Rust | Translations on the card, read a chapter at a time: headings, paragraphs, poetry, verse numbers and footnotes (tap a mark for its note); Prev and Next (or the left and right buttons), the up and down buttons scroll, the place is kept. Go To by a typed reference ("jn 3:16", "1 Cor 13", "Ps 23") or by a book and its chapters; the translation's popup switches at the same place; tap a verse number to copy it or compare it in every translation on the card. Search for words or a "quoted phrase" in the whole Bible, a testament or the book being read (case and accents ignored). The KJV, WEB and BSB are made on a computer (below). |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
@@ -31,7 +32,7 @@ Today and Power Log need system revision 20 (the read-only summaries: `pda.agend
 older system; Browser and Feeds need revision 29 (the network) and 30 for Save for Reader;
 DAV Sync needs revision 31 (the built-in apps' records) and asks once before using them;
 Maps needs revision 32 (the card's maps and GPS tracks) and asks once before reading tracks;
-Dictionary needs revision 32 (reading its own files in parts);
+Dictionary and Bible need revision 32 (reading their own files in parts);
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
 
@@ -40,6 +41,18 @@ described at the top of `apps/passwords.pda/main.lua`. `tools/vault.py` opens it
 computer (`python3 tools/vault.py vault.bin`, `--csv` to export; needs Python's
 `cryptography` package). Deleting the app deletes the vault: keep it in your backups.
 If the master password is forgotten, nothing can recover the vault.
+
+**Making Bibles for Bible:** `tools/getbibles.sh` downloads the King James Version, the
+World English Bible and the Berean Standard Bible (eBible.org's USFM, all public domain),
+checks their SHA-256 sums and makes `build/bibles/{kjv,web,bsb}.bible` (5 to 6.5 MB each,
+with their search index); copy them to `PDA/appdata/bible/` on the card. Any other
+translation in USFM (a folder of `.usfm` files, one a book) becomes a `.bible` file with
+`tools/mkbible` (`cargo build --release --manifest-path tools/mkbible/Cargo.toml`, then
+`mkbible SRC_DIR out.bible --title "..." --abbr XYZ --lang xx --copyright "..."`;
+`mkbible --show FILE "John 3"` and `--find FILE 'words'` check a file). The format is
+described at the top of `crates/bible/src/file.rs`. The KJV is under the Crown's letters
+patent in the United Kingdom; "World English Bible" is eBible.org's trademark, for
+unchanged copies only.
 
 **Making a map for Maps:** download an OpenStreetMap extract of a town or county (an
 `.osm` or `.osm.pbf` file, for example a city from BBBike's extracts or a region from
