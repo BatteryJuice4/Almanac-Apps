@@ -16,12 +16,14 @@ API, `pda.h` and its Lua bindings.
 | [Browser](apps/browser.pda) | Rust | Web pages as text, and Gemini capsules: headings, paragraphs, lists, quotes, bold, links, tables a row a line, no pictures, styles or scripts (our own converter). Back and Forward, a start page with bookmarks and recent pages, long pages in parts, Find, Save for Reader (a book on the card), a home page. Gemini capsules' certificates are trusted the first time; their questions are asked. |
 | [Feeds](apps/feeds.pda) | Rust | RSS and Atom feeds as text: add a feed's address or a web site's (its feed is found from the page), new items counted per feed, an item's text and its own page, Next, mark read or unread (hold a row), Check, Save for Reader, Copy Address. Preferences: check when opened, items kept per feed, hide read items. |
 | [DAV Sync](apps/davsync.pda) | Rust | Date Book, To Do and Address kept in step with a CalDAV and CardDAV server (Nextcloud, Radicale, Fastmail...): Set Up finds the account's calendars, task lists and address books (pick one of each when there are several), Sync Now sends and receives new, changed and deleted records; when a record changed on both sides, both copies are kept. To-dos travel as VTODOs. |
+| [Maps](apps/maps.pda) | Rust | Offline maps of OpenStreetMap data, made on a computer (below) and read from the card: roads, paths, railways, rivers, water, parks, woods, buildings, places and their names, drawn by the device. Drag to move, + and - (or the up and down buttons) to zoom, tap a spot for its position. Find searches the map's names; GPS shows and follows the GPS module's position; Show Track draws one of the GPS app's tracks with its length; Places keeps marked spots (nearest first); Measure Distance adds up a line of taps. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
 older system; Browser and Feeds need revision 29 (the network) and 30 for Save for Reader;
 DAV Sync needs revision 31 (the built-in apps' records) and asks once before using them;
+Maps needs revision 32 (the card's maps and GPS tracks) and asks once before reading tracks;
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
 
@@ -31,12 +33,26 @@ computer (`python3 tools/vault.py vault.bin`, `--csv` to export; needs Python's
 `cryptography` package). Deleting the app deletes the vault: keep it in your backups.
 If the master password is forgotten, nothing can recover the vault.
 
+**Making a map for Maps:** download an OpenStreetMap extract of a town or county (an
+`.osm` or `.osm.pbf` file, for example a city from BBBike's extracts or a region from
+Geofabrik), turn it into a map file and copy that to `PDA/maps/` on the card:
+
+```sh
+python3 tools/mkmap.py town.osm.pbf town.map --title "Town"
+python3 tools/mkmap.py county.osm.pbf part.map --bbox 51.70,-1.35,51.80,-1.15  # S,W,N,E
+```
+
+It needs only Python 3. Every point is held in memory while it works, so keep to a city-
+or county-sized extract (or cut a big one with `--bbox`). The file's format is described
+at the top of `tools/mkmap.py`. Map data is (c) OpenStreetMap contributors, under the Open
+Database License: a map you share must say so (Maps' About does on the device).
+
 ## Installing
 
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds and DAV Sync are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync and Maps are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh
@@ -60,7 +76,10 @@ crates in `crates/` run their own unit tests (`cargo test`).
 Each `tests/NAME.txt` is a simulator script, run on the device's black-and-white panel
 and, with `# themes: both`, in color as well; the pictures it is compared with are in
 `tests/ref/`. `tests/data/mkpowerlog.py` makes Power Log's week of test history and
-`tools/mkicons.py` draws the icons.
+`tools/mkicons.py` draws the icons. Maps' test town is made up:
+`tests/data/maps/mkhedgely.py` writes it as `.osm` and `.osm.pbf`, and its map file
+`tests/data/maps/device/maps/hedgely.map` is `tools/mkmap.py`'s output (`crates/omap`'s
+unit test fails if it is stale).
 
 ## License
 

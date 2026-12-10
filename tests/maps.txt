@@ -1,0 +1,71 @@
+# themes: both
+# Maps (apps/maps.pda, Rust): the test town Hedgely (tests/data/maps/hedgely.osm made into
+# a map by tools/mkmap.py: device/maps/hedgely.map) and a GPS track of a walk through it.
+settime 2026-12-09T09:00
+exp insert gps                  # the GPS module (its app opens and sets the clock)
+gps at 51.7605 -1.2340
+gps fix 3d
+gps sats 9
+wait 2000
+tap 32 221                      # OK
+copydir @HERE@/tests/data/maps/device /sd/PDA
+copydir @BUILT@/maps.pda /sd/PDA/apps/maps.pda
+usb connect
+usb eject
+app maps
+wait 300
+check maps_open_$THEME
+tap 10 231                      # +
+wait 100
+stroke 120 120 110 115 100 110 90 105
+wait 100
+tap 160 150                     # a spot: marked, its position below
+wait 100
+check maps_tap_$THEME
+tap 60 231                      # Find
+wait 100
+type hedg\n
+wait 100
+check maps_found_$THEME
+tap 110 179                     # Hedgely Station
+tap 32 221                      # OK
+wait 100
+check maps_station_$THEME
+tap 100 231                     # GPS: follows the position
+wait 2500
+check maps_gps_$THEME
+key menu
+tap 20 8                        # Map
+tap 60 74                       # Show Track...
+wait 100
+check maps_trackask_$THEME
+tap 33 221                      # Allow
+wait 100
+check maps_tracks_$THEME
+tap 100 194                     # the walk
+tap 32 221                      # OK
+wait 200
+check maps_track_$THEME
+key menu                        # opens on Map, the menu used last
+tap 60 58                       # Measure Distance
+wait 100
+tap 60 60
+tap 120 60
+wait 600
+tap 120 160
+wait 100
+check maps_measure_$THEME
+tap 60 231                      # Done
+wait 100
+tap 150 100                     # a spot
+wait 100
+key menu
+tap 70 8                        # Places
+tap 70 26                       # Mark Place...
+wait 100
+type Bench\n
+wait 100
+key menu
+tap 70 42                       # Places...
+wait 100
+check maps_places_$THEME

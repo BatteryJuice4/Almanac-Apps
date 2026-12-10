@@ -233,6 +233,45 @@ def davsync():
     return g
 
 
+def line(g, x0, y0, x1, y1):
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(n + 1):
+        px(g, round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n))
+
+
+def maps():
+    g = new()
+    # A folded paper map (three panels, the middle one lower), a dotted route across it
+    # and a pin at its end.
+    top = [(2, 8), (11, 5), (20, 8), (29, 5)]
+    bot = [(2, 28), (11, 25), (20, 28), (29, 25)]
+    for i in range(3):
+        line(g, *top[i], *top[i + 1])
+        line(g, *bot[i], *bot[i + 1])
+    for (x0, y0), (x1, y1) in zip(top, bot):
+        line(g, x0, y0, x1, y1)
+    for i, x in enumerate(range(5, 19)):
+        if i % 2 == 0:
+            px(g, x, 22 - (x - 5) // 2)
+    # the pin: a round head with a hole and its point, with paper round it
+    cx, cy = 22, 11
+    point = [(cy + 4 + i, w) for i, w in enumerate((3, 2, 2, 1, 1, 0))]
+    for y in range(32):
+        for x in range(32):
+            if math.hypot(x - cx, y - cy) <= 6.2:
+                g[y][x] = 0
+    for y, w in point:
+        fill(g, cx - w - 1, y, cx + w + 1, y, 0)
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - cx, y - cy)
+            if 1.6 < d <= 4.6:
+                g[y][x] = 1
+    for y, w in point:
+        hline(g, cx - w, cx + w, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -253,4 +292,5 @@ write(os.path.join(apps, "tens.pda", "icon.pbm"), tens(), "Tens")
 write(os.path.join(apps, "browser.pda", "icon.pbm"), browser(), "Browser")
 write(os.path.join(apps, "feeds.pda", "icon.pbm"), feeds(), "Feeds")
 write(os.path.join(apps, "davsync.pda", "icon.pbm"), davsync(), "DAV Sync")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync")
+write(os.path.join(apps, "maps.pda", "icon.pbm"), maps(), "Maps")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps")

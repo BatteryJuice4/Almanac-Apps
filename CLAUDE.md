@@ -46,10 +46,22 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   PROPFIND and `records::list`, so the state holds the ETags and sums as they are after
   the sync's own writes; a both-sides change puts the server's copy on the device as a new
   record and sends it up in the same sync.
+- `crates/omap` (offline maps, no device calls): `geo.rs` (Web Mercator "world units",
+  2^30 for the world, as `tools/mkmap.py` writes them; distances), `file.rs` (the map
+  file: header, tile index, features, names, search; format at the top of
+  `tools/mkmap.py`, which is the only writer), `canvas.rs` (1-bit drawing: bands, filled
+  polygons with patterns; every line is clipped to one box so a road's edge and middle
+  stay parallel), `render.rs` (a view drawn into a canvas, labels kept apart; names come
+  through a lookup so the app reads them from the card as needed), `gpx.rs`. Used by
+  Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
+  top of `lib.rs`). The map file is the app's own format: change it with a new version
+  number and keep reading version 1. Test town: `tests/data/maps/` (`mkhedgely.py`).
+- Plugging in the simulator's GPS module opens the GPS app and starts it recording a
+  track (`2026-12-09_090002.gpx`): tests plug it in first, then open their app.
 - The API has no time-zone offset: `pda::time::now()` is local time, feed dates are UTC,
   so Feeds shows days as UTC, and DAV Sync's DTSTAMP is local time marked Z.
 - Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later
-  Offline Maps, Dictionary, Habits, Sheets, Recipes, games; Browser:
+  Dictionary, Habits, Sheets, Recipes, games; Browser:
   forms and pictures on request.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are
