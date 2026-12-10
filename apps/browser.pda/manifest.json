@@ -1,0 +1,9 @@
+{
+  "name": "Browser",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Communication"],
+  "net": true,
+  "native": "app.bin"
+}

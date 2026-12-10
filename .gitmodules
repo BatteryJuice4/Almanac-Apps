@@ -1,3 +1,6 @@
 [submodule "os"]
 	path = os
 	url = https://github.com/BatteryJuice4/Almanac.git
+[submodule "rust"]
+	path = rust
+	url = https://github.com/BatteryJuice4/Almanac-Rust.git

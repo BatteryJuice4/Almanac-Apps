@@ -5,8 +5,10 @@
 # device's own panel (ls044, or "# panel: ..." in its first three lines) in mono and, when
 # its first lines say "# themes: both", also in color on the 8-color 2.7" panel (jdi027:
 # the ls044 is black and white), comparing each `check` with
-# tests/ref/. In the scripts @APPS@ is this repo's apps/ folder and @OS@ the os/ submodule
-# (whose test data some scripts share). --update-refs writes the pictures instead: look
+# tests/ref/. In the scripts @APPS@ is this repo's apps/ folder, @OS@ the os/ submodule
+# (whose test data some scripts share) and @BUILT@ the folder of built native apps:
+# each apps/NAME.pda with a Cargo.toml is built for the simulator with the Rust SDK
+# (rust/, its cargo-pda) into build/pkg/NAME.pda, with its manifest and icon. --update-refs writes the pictures instead: look
 # at every one before committing it.
 #
 # The simulator is built from os/ into build/os-sim, or taken from $PDA_SIM_BUILD (an OS
@@ -35,6 +37,32 @@ if [ -z "$sim" ]; then
     cmake --build "$sim" --target pda-sim
 fi
 
+# Native apps (Rust): cargo-pda from the rust/ submodule, which needs only its os/'s
+# sdk/native (a sparse checkout, made once from this repo's os/ objects).
+pkg="$here/build/pkg"
+natives=$(ls -d apps/*.pda/Cargo.toml 2>/dev/null | sed 's#/Cargo.toml##')
+if [ -n "$natives" ]; then
+    [ -d "$HOME/.cargo/bin" ] && PATH="$HOME/.cargo/bin:$PATH"
+    export CARGO_TARGET_DIR="$here/build/rust" CARGO_INCREMENTAL=0
+    if [ ! -f rust/os/sdk/native/pda_app.ld ]; then
+        git -c protocol.file.allow=always submodule update --init -q rust
+        rm -rf rust/os
+        git clone -q --no-checkout --reference "$here/os" \
+            "$(git -C rust config -f .gitmodules submodule.os.url)" rust/os
+        git -C rust/os sparse-checkout set --no-cone /sdk/native/
+        git -C rust/os checkout -q "$(git -C rust ls-tree HEAD os | awk '{print $3}')"
+    fi
+    (cd rust && cargo build -q -p cargo-pda)
+    for app in $natives; do
+        n=$(basename "$app")
+        mkdir -p "$pkg/$n"
+        "$CARGO_TARGET_DIR/debug/cargo-pda" build --sim --manifest-path "$here/$app/Cargo.toml" \
+            --out "$pkg/$n" > /dev/null
+        cp "$app/manifest.json" "$pkg/$n/"
+        [ -f "$app/icon.pbm" ] && cp "$app/icon.pbm" "$pkg/$n/"
+    done
+fi
+
 names="$*"
 [ -n "$names" ] || names=$(cd tests && ls *.txt | sed 's/\.txt$//')
 fail=0
@@ -43,7 +71,8 @@ for name in $names; do
     panel=$(head -3 "$s" | sed -n 's/^# panel: \([a-z0-9]*\).*/\1/p')
     [ -n "$panel" ] || panel=ls044
     themes="mono"; head -3 "$s" | grep -q "^# themes: both" && themes="mono color"
-    sed "s#@APPS@#$here/apps#g; s#@OS@#$here/os#g; s#@HERE@#$here#g" "$s" > "$out/$name.txt"
+    sed "s#@APPS@#$here/apps#g; s#@OS@#$here/os#g; s#@HERE@#$here#g; s#@BUILT@#$pkg#g" "$s" \
+        > "$out/$name.txt"
     for t in $themes; do
         flag=""; p=$panel
         if [ "$t" = color ]; then

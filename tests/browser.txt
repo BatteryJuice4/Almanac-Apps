@@ -1,0 +1,127 @@
+# themes: both
+# Browser (apps/browser.pda, Rust): the start page, a web page made text (headings,
+# lists, a quote, a table, preformatted lines, entities and accents folded to ASCII, a
+# script and styles left out), a link, Back and Forward, a bookmark and the recent pages
+# on the start page, a long page in parts, a Gemini capsule asking for input, Save for
+# Reader, and a refused certificate. Pages from tests/data/browser via `web serve`.
+settime 2026-12-09T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /article.html @HERE@/tests/data/browser/article.html
+web serve www.test /page2.html @HERE@/tests/data/browser/page2.html
+web serve www.test /long.html @HERE@/tests/data/browser/long.html
+wait 100
+app browser
+wait 100
+check browser_start_$THEME
+tap 200 24
+type www.test/article.html
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 100
+check browser_article_$THEME
+down 120 200                    # drag the page up
+move 120 120
+move 120 40
+up 120 40
+wait 50
+check browser_article2_$THEME
+down 120 200
+move 120 120
+move 120 40
+up 120 40
+wait 50
+check browser_article3_$THEME
+tap 135 200                     # "Say hello": a plain text page
+wait 100
+check browser_plain_$THEME
+tap 70 230                      # Back: the article again, from its top
+wait 600
+tap 70 43                       # "Next page", a relative link
+wait 100
+check browser_page2_$THEME
+wait 600
+tap 70 230                      # Back
+wait 100
+check browser_back_$THEME
+wait 600
+tap 160 230                     # Forward
+wait 100
+key menu
+wait 50
+check browser_menu_$THEME
+tap 30 74                       # Add Bookmark
+wait 50
+tap 26 230                      # Home: the start page, with the bookmark and recent pages
+wait 100
+check browser_home_$THEME
+wait 600
+tap 200 24
+type www.test/long.html
+tap 218 24
+wait 100
+check browser_long_$THEME
+key menu
+tap 30 58                       # Find...
+wait 50
+type Paragraph 250
+wait 50
+check browser_find_$THEME
+tap 218 229                     # Done
+wait 50
+key menu                        # Find again: the link to the next part
+tap 30 58
+wait 50
+type \b\b\b\b\b\b\b\b\b\b\b\b\b\bNext part
+wait 50
+check browser_findnext_$THEME
+tap 218 229                     # Done
+wait 600
+tap 30 207                      # "Next part (2 of 2)"
+wait 50
+check browser_part2_$THEME
+tap 60 43                       # "Previous part"
+wait 50
+check browser_long_$THEME
+
+# A Gemini capsule (its certificate trusted on first use), and one that asks for input.
+wait 600
+tap 200 24
+key menu
+tap 56 8                        # Edit
+tap 70 106                      # Select All: what is typed replaces the address
+type gemini://gemini.test/
+tap 218 24
+wait 100
+check browser_gemini_$THEME
+wait 600
+tap 200 24
+type search
+tap 218 24
+wait 100
+check browser_input_$THEME
+type winter wrens\n
+wait 100
+check browser_results_$THEME
+
+# Save for Reader: the page as text in the card's PDA/books/.
+key menu
+tap 15 8                        # Page (the menu opens on the last one used)
+tap 30 90                       # Save for Reader
+wait 50
+check browser_saved_$THEME
+filehas /sd/PDA/books/Results.md You searched for: winter%20wrens
+
+# A certificate no authority vouches for.
+wait 600
+tap 200 24
+key menu
+tap 56 8                        # Edit
+tap 70 106                      # Select All: what is typed replaces the address
+type https://self.test/
+tap 218 24
+wait 100
+check browser_cert_$THEME

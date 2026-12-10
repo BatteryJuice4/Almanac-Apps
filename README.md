@@ -13,11 +13,13 @@ API, `pda.h` and its Lua bindings.
 | [Flashcards](apps/flashcards.pda) | Lua | Decks of question-and-answer cards studied with Leitner boxes (a known card comes back after 1, 2, 4, 8, then 16 days; a missed one today). A few new cards a day (Preferences), cards made on the device, decks copied in as `.tsv` files (Anki's plain-text export works), an example deck to start. |
 | [Journal](apps/journal.pda) | Lua | A page for every day with a mood (stars): back and forward a day, a calendar marking the days with pages, Find across all pages. Each page is a Markdown file, `PDA/appdata/journal/2026-12-09.md`, readable on a computer. |
 | [Passwords](apps/passwords.pda) | Lua | A password keeper: titles, user names, passwords, web sites and notes in one vault encrypted with AES-256-GCM under a master password (PBKDF2). Search, copy (a password leaves the clipboard after a minute), a password generator, Change Password. Leaving the app locks it. |
+| [Browser](apps/browser.pda) | Rust | Web pages as text, and Gemini capsules: headings, paragraphs, lists, quotes, bold, links, tables a row a line, no pictures, styles or scripts (our own converter). Back and Forward, a start page with bookmarks and recent pages, long pages in parts, Find, Save for Reader (a book on the card), a home page. Gemini capsules' certificates are trusted the first time; their questions are asked. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
-older system; Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
+older system; Browser needs revision 29 (the network) and 30 for Save for Reader;
+Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
 
 **Passwords' vault** is `PDA/appdata/passwords/vault.bin` on the card; its format is
@@ -31,6 +33,15 @@ If the master password is forgotten, nothing can recover the vault.
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
+Browser is native (Rust): build it first with the Almanac Rust SDK (in `rust/`, with its
+`cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
+
+```sh
+git submodule update --init rust
+(cd rust && cargo build -p cargo-pda)  # needs rust/os's sdk/native: tests/run.sh sets it up
+rust/target/debug/cargo-pda build --device --manifest-path apps/browser.pda/Cargo.toml
+```
+
 ## Tests
 
 ```sh
@@ -40,6 +51,8 @@ PDA_SIM_BUILD=../Pico-PDA/build-sim tests/run.sh   # or use an OS checkout's sim
 tests/run.sh --update-refs today      # write a test's pictures again; look at each one
 ```
 
+Native apps (`apps/*.pda` with a `Cargo.toml`) are built for the simulator first, with
+the Rust toolchain (rustup's, in `~/.cargo/bin`, is used when it is there).
 Each `tests/NAME.txt` is a simulator script, run on the device's black-and-white panel
 and, with `# themes: both`, in color as well; the pictures it is compared with are in
 `tests/ref/`. `tests/data/mkpowerlog.py` makes Power Log's week of test history and

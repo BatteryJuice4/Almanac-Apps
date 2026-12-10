@@ -1,0 +1,17 @@
+[package]
+name = "browser"
+description = "Browser: web pages as text and Gemini capsules, for the Almanac"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+
+# Its own workspace, wherever the folder is.
+[workspace]
+

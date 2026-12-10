@@ -182,6 +182,21 @@ def tens():
     return g
 
 
+def browser():
+    g = new()
+    # A globe: its outline, three meridians and three lines of latitude.
+    cx, cy, r = 15.5, 16.5, 12.5
+    for k in range(360):
+        a = math.radians(k)
+        px(g, round(cx + r * math.cos(a)), round(cy + r * math.sin(a)))
+        px(g, round(cx + r * 0.45 * math.cos(a)), round(cy + r * math.sin(a)))
+    vline(g, 15, 4, 29)
+    vline(g, 16, 4, 29)
+    for y, w in ((10, 10), (16, 12), (23, 10)):
+        hline(g, round(cx - w), round(cx + w), y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -199,4 +214,5 @@ write(os.path.join(apps, "flashcards.pda", "icon.pbm"), flashcards(), "Flashcard
 write(os.path.join(apps, "sky.pda", "icon.pbm"), sky(), "Sky")
 write(os.path.join(apps, "cards.pda", "icon.pbm"), cards(), "Cards")
 write(os.path.join(apps, "tens.pda", "icon.pbm"), tens(), "Tens")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens")
+write(os.path.join(apps, "browser.pda", "icon.pbm"), browser(), "Browser")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser")

@@ -22,8 +22,18 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   version line, and keep reading the old one.
 - The script language reads `#` as a comment: fixture files with one go in `tests/data/`
   and arrive by `copydir @HERE@/tests/data/...`.
-- Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later Browser
-  (Rust), Feeds, CalDAV/CardDAV, Offline Maps, Dictionary, Habits, Sheets, Recipes, games.
+- Native (Rust) apps use the Almanac Rust SDK, the submodule `rust/` (pinned like `os/`;
+  move it after an SDK change). `tests/run.sh` builds them for the simulator into
+  `build/pkg/` (`@BUILT@` in scripts), with `CARGO_TARGET_DIR=build/rust`; `rust/os` is a
+  sparse checkout of only `sdk/native` (cargo-pda's linker script), to save space.
+  Build with `CARGO_INCREMENTAL=0`; the drive is short of space.
+- Browser (`apps/browser.pda`, Rust): `html.rs` (our own HTML to text-view Markdown),
+  `gem.rs` (Gemtext), `doc.rs` (the page: blocks, links as `l:N`, parts of 30 KB, ASCII
+  folding: the device's fonts draw ASCII only), `url.rs` (RFC 3986 resolving). Test pages
+  in `tests/data/browser/`, served by the simulator's `web serve`.
+- Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later Feeds,
+  CalDAV/CardDAV, Offline Maps, Dictionary, Habits, Sheets, Recipes, games; Browser:
+  forms and pictures on request.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are
   `deck.save` text (read back without running code). A new card game adds a module and an
