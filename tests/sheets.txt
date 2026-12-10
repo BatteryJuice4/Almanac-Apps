@@ -1,0 +1,53 @@
+# themes: both
+# Sheets (apps/sheets.pda, Rust): two sheets (tests/data/sheets); the list, a budget with
+# formulas, editing a cell, a formula of the user's, rows inserted, sorting, headings.
+copydir @HERE@/tests/data/sheets/device /sd/PDA/appdata/sheets
+copydir @BUILT@/sheets.pda /sd/PDA/apps/sheets.pda
+usb connect
+usb eject
+app sheets
+wait 200
+check sheets_files_$THEME
+tap 40 22                       # budget
+wait 200
+check sheets_budget_$THEME
+tap 150 158                     # D6, a formula
+wait 100
+check sheets_formula_$THEME
+tap 190 82                      # E2
+wait 100
+type =D2*1.2
+tap 225 29                      # OK: in, and down to E3
+wait 100
+check sheets_typed_$THEME
+key menu
+tap 100 8                       # Cells (after the system's Edit menu)
+wait 100
+check sheets_menu_$THEME
+tap 170 8                       # Options
+tap 190 26                      # Row 1 Holds Headings
+wait 100
+tap 80 82                       # B2
+key menu
+tap 115 8
+tap 130 122                     # Sort Z to A
+wait 100
+check sheets_sorted_$THEME
+tap 80 101                      # B3
+key menu
+tap 115 8
+tap 130 42                      # Insert Row
+wait 100
+check sheets_inserted_$THEME
+filehas /sd/PDA/appdata/sheets/budget.csv Total,,=SUM(C2:C6),=SUM(D2:D6)
+filehas /sd/PDA/appdata/sheets/budget.csv Pens,1.5,4,=B5*C5,=D5*1.2
+key menu
+tap 20 8
+tap 40 42                       # Sheet: Open Sheet...
+wait 100
+tap 40 38                       # people
+wait 200
+check sheets_people_$THEME
+stroke 200 150 150 130 100 110  # drag up and left: rows 3.. and columns B.. in view
+wait 100
+check sheets_scrolled_$THEME

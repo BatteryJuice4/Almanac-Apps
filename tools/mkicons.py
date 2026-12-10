@@ -318,6 +318,24 @@ def habits():
     return g
 
 
+def sheets():
+    g = new()
+    # A grid of cells: a dark heading row, a row-number column, a total under a line.
+    rect(g, 3, 4, 28, 27)
+    fill(g, 3, 4, 28, 8)
+    for x in (8, 18):
+        vline(g, x, 4, 27)
+    for y in (13, 18, 23):
+        hline(g, 3, 28, y)
+    hline(g, 9, 28, 22)               # the total's double line
+    # little bars of "text" and right-aligned "numbers"
+    for y in (10, 15, 20):
+        hline(g, 10, 15, y + 1)
+        hline(g, 22, 26, y + 1)
+    hline(g, 21, 26, 25)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -341,4 +359,5 @@ write(os.path.join(apps, "davsync.pda", "icon.pbm"), davsync(), "DAV Sync")
 write(os.path.join(apps, "maps.pda", "icon.pbm"), maps(), "Maps")
 write(os.path.join(apps, "dictionary.pda", "icon.pbm"), dictionary(), "Dictionary")
 write(os.path.join(apps, "habits.pda", "icon.pbm"), habits(), "Habits")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits")
+write(os.path.join(apps, "sheets.pda", "icon.pbm"), sheets(), "Sheets")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets")

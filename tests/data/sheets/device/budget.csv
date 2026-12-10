@@ -1,0 +1,6 @@
+Item,Cost,Qty,Total
+Pens,1.5,4,=B2*C2
+Paper,3,2,=B3*C3
+Ink,12.25,1,=B4*C4
+Stamps,0.85,10,=B5*C5
+Total,,=SUM(C2:C5),=SUM(D2:D5)
