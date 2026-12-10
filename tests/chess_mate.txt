@@ -1,0 +1,15 @@
+# themes: both
+# Chess, two players (tests/data/chess/mate: 1. f3 e5 2. g4): Black's queen mates.
+copydir @HERE@/tests/data/chess/mate /sd/PDA/appdata/chess
+copydir @BUILT@/chess.pda /sd/PDA/apps/chess.pda
+usb connect
+usb eject
+app chess
+wait 200
+tap 107 30                      # the queen on d8
+tap 207 130                     # to h4
+wait 100
+check chess_mate_$THEME
+tap 30 220                      # OK
+wait 100
+check chess_over_$THEME

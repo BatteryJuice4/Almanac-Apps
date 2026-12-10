@@ -56,6 +56,11 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
   top of `lib.rs`). The map file is the app's own format: change it with a new version
   number and keep reading version 1. Test town: `tests/data/maps/` (`mkhedgely.py`).
+- `crates/chessrules` (chess, no device calls: the rules, SAN, FEN, the outcome, and an
+  engine with a node budget so a move takes bounded time; perft counts in its tests run
+  slowly in a debug build, a few seconds). Used by Chess (`apps/chess.pda`, its pieces
+  drawn as text art in its source, also the icon's knight in `tools/mkicons.py`).
+  Chess tests use the Hard level (no randomness) so the device's replies don't change.
 - `crates/recipebook` (recipes, no device calls: the Markdown recipe format, quantities
   scaled for the servings, recipes as text-view Markdown folded to ASCII with
   `webtext::doc`). Used by Recipes (`apps/recipes.pda`).

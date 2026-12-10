@@ -356,6 +356,41 @@ def recipes():
     return g
 
 
+KNIGHT = [
+        "...................",
+        "...................",
+        "........#.#........",
+        ".......#####.......",
+        "......########.....",
+        ".....##########....",
+        "....#####.######...",
+        "...#############...",
+        "..######.#######...",
+        "..####..########...",
+        "...##..########....",
+        "......########.....",
+        ".....#########.....",
+        "....##########.....",
+        "...###########.....",
+        "..#############....",
+        "..#############....",
+        "...................",
+        "...................",
+]
+
+
+def chess():
+    g = new()
+    # The Chess app's own knight (apps/chess.pda's drawing), as an outline, on a base.
+    on = {(x, y) for y, r in enumerate(KNIGHT) for x, c in enumerate(r) if c == "#"}
+    for (x, y) in on:
+        inner = all((x + a, y + b) in on for a in (-1, 0, 1) for b in (-1, 0, 1))
+        if not inner:
+            px(g, x + 6, y + 8)
+    fill(g, 7, 25, 24, 26)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -381,4 +416,5 @@ write(os.path.join(apps, "dictionary.pda", "icon.pbm"), dictionary(), "Dictionar
 write(os.path.join(apps, "habits.pda", "icon.pbm"), habits(), "Habits")
 write(os.path.join(apps, "sheets.pda", "icon.pbm"), sheets(), "Sheets")
 write(os.path.join(apps, "recipes.pda", "icon.pbm"), recipes(), "Recipes")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes")
+write(os.path.join(apps, "chess.pda", "icon.pbm"), chess(), "Chess")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess")

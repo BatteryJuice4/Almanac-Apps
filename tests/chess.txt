@@ -1,0 +1,26 @@
+# themes: both
+# Chess (apps/chess.pda, Rust): against the Almanac at Hard (tests/data/chess/hard):
+# the board, a pawn's moves shown, the move and the device's reply, Undo, the move list.
+copydir @HERE@/tests/data/chess/hard /sd/PDA/appdata/chess
+copydir @BUILT@/chess.pda /sd/PDA/apps/chess.pda
+usb connect
+usb eject
+app chess
+wait 200
+check chess_start_$THEME
+tap 132 180                     # the e2 pawn
+wait 100
+check chess_pawn_$THEME
+tap 132 130                     # to e4; the Almanac answers
+wait 1500
+check chess_reply_$THEME
+key menu
+tap 20 8
+tap 40 58                       # Game: Moves
+wait 100
+check chess_moves_$THEME
+tap 18 231                      # Done
+tap 60 231                      # Undo: both moves
+wait 100
+check chess_undone_$THEME
+filehas /sd/PDA/appdata/chess/game.txt white 2 0
