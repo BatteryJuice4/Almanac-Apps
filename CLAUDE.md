@@ -56,6 +56,10 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
   top of `lib.rs`). The map file is the app's own format: change it with a new version
   number and keep reading version 1. Test town: `tests/data/maps/` (`mkhedgely.py`).
+- `crates/habitbook` (habits, no device calls: days since 1970 in local time, weekday
+  masks, streaks and counts, the app's two text files; the format at its top). Used by
+  Habits (`apps/habits.pda`). Named so because a crate may not share the app's package
+  name ("habits"): Cargo refuses two packages of one name in a build.
 - `crates/dict` (dictionaries, no device calls): the file `tools/mkdict.py` makes from a
   WN-LMF WordNet (format at the top of the tool, the only writer; the app's own format:
   a new version number for changes), looking up (block index in memory, the rest read
@@ -71,7 +75,7 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - The API has no time-zone offset: `pda::time::now()` is local time, feed dates are UTC,
   so Feeds shows days as UTC, and DAV Sync's DTSTAMP is local time marked Z.
 - Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later
-  Habits, Sheets, Recipes, games; Browser:
+  Sheets, Recipes, games; Browser:
   forms and pictures on request.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are

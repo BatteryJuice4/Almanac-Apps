@@ -1,0 +1,37 @@
+# themes: both
+# Habits (apps/habits.pda, Rust): three habits (tests/data/habits) on Thursday
+# 2026-12-10: today's list with streaks, ticking one, the week strip to another day,
+# a habit's details with its month, the editor for a new habit (weekdays only).
+settime 2026-12-10T09:00
+copydir @HERE@/tests/data/habits/device /sd/PDA/appdata/habits
+copydir @BUILT@/habits.pda /sd/PDA/apps/habits.pda
+usb connect
+usb eject
+app habits
+wait 200
+check habits_today_$THEME
+tap 9 93                        # tick Walk 30 minutes
+wait 100
+check habits_ticked_$THEME
+tap 85 52                       # Tuesday in the week strip
+wait 100
+check habits_tuesday_$THEME
+down 60 93                      # hold Walk for its menu
+wait 600
+up 60 93
+wait 100
+check habits_rowmenu_$THEME
+tap 75 112                      # Details
+wait 100
+check habits_details_$THEME
+tap 18 231                      # Done
+wait 100
+tap 18 231                      # New
+wait 100
+type Stretch
+tap 160 122                     # Weekdays
+wait 100
+check habits_new_$THEME
+tap 14 231                      # OK
+wait 100
+check habits_added_$THEME

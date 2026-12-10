@@ -298,6 +298,26 @@ def dictionary():
     return g
 
 
+def habits():
+    g = new()
+    # A calendar page, its days ticked off: a run of checks, one day still empty.
+    rect(g, 3, 4, 28, 28)
+    fill(g, 3, 4, 28, 9)               # the top bar
+    vline(g, 9, 2, 6)                  # the rings
+    vline(g, 22, 2, 6)
+    done = [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (0, 2), (1, 2)]
+    for r in range(3):
+        for c in range(3):
+            x, y = 6 + c * 7, 12 + r * 5
+            if (c, r) in done:         # a tick
+                px(g, x + 1, y + 2)
+                px(g, x + 2, y + 3)
+                line(g, x + 3, y + 2, x + 5, y)
+            else:
+                rect(g, x, y, x + 4, y + 3)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -320,4 +340,5 @@ write(os.path.join(apps, "feeds.pda", "icon.pbm"), feeds(), "Feeds")
 write(os.path.join(apps, "davsync.pda", "icon.pbm"), davsync(), "DAV Sync")
 write(os.path.join(apps, "maps.pda", "icon.pbm"), maps(), "Maps")
 write(os.path.join(apps, "dictionary.pda", "icon.pbm"), dictionary(), "Dictionary")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary")
+write(os.path.join(apps, "habits.pda", "icon.pbm"), habits(), "Habits")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits")

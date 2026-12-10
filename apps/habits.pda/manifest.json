@@ -1,0 +1,9 @@
+{
+  "name": "Habits",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "screen": "any",
+  "native": "app.bin"
+}

@@ -11,6 +11,7 @@ API, `pda.h` and its Lua bindings.
 | [Cards](apps/cards.pda) | Lua | Patience games played with the stylus: Solitaire (turn one or three) and Spider (one, two or four suits). Tap a card, then where it goes; tap it again to send it home. Numbered deals (play a deal again), undo, the game kept when you leave, won/played counts. Our own card faces. |
 | [Tens](apps/tens.pda) | Lua | An original number puzzle: drag through neighbouring digits that add up to ten to clear them; the cells above fall. A path of n cells scores n x n, clearing the board doubles the score. Numbered deals, undo, hint, best score. |
 | [Flashcards](apps/flashcards.pda) | Lua | Decks of question-and-answer cards studied with Leitner boxes (a known card comes back after 1, 2, 4, 8, then 16 days; a missed one today). A few new cards a day (Preferences), cards made on the device, decks copied in as `.tsv` files (Anki's plain-text export works), an example deck to start. |
+| [Habits](apps/habits.pda) | Rust | Things to do every day or on some days of the week, ticked off each day: a week strip to choose the day (days with everything done are marked), each habit's streak, and hold a row for its details (a month of the days it was done, streak, best run, the month's share) or to edit or delete it. Days a habit isn't due don't break its streak. Plain-text files in `PDA/appdata/habits/`. |
 | [Journal](apps/journal.pda) | Lua | A page for every day with a mood (stars): back and forward a day, a calendar marking the days with pages, Find across all pages. Each page is a Markdown file, `PDA/appdata/journal/2026-12-09.md`, readable on a computer. |
 | [Passwords](apps/passwords.pda) | Lua | A password keeper: titles, user names, passwords, web sites and notes in one vault encrypted with AES-256-GCM under a master password (PBKDF2). Search, copy (a password leaves the clipboard after a minute), a password generator, Change Password. Leaving the app locks it. |
 | [Browser](apps/browser.pda) | Rust | Web pages as text, and Gemini capsules: headings, paragraphs, lists, quotes, bold, links, tables a row a line, no pictures, styles or scripts (our own converter). Back and Forward, a start page with bookmarks and recent pages, long pages in parts, Find, Save for Reader (a book on the card), a home page. Gemini capsules' certificates are trusted the first time; their questions are asked. |
@@ -68,7 +69,7 @@ file.
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds, DAV Sync, Maps and Dictionary are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync, Maps, Dictionary and Habits are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh

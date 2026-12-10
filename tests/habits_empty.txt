@@ -1,0 +1,9 @@
+# themes: both
+# Habits on its first run: no habits yet.
+settime 2026-12-10T09:00
+copydir @BUILT@/habits.pda /sd/PDA/apps/habits.pda
+usb connect
+usb eject
+app habits
+wait 200
+check habits_empty_$THEME
