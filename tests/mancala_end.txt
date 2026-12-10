@@ -1,0 +1,19 @@
+# themes: both
+# Mancala, two players: Player 1's last seed (tests/data/mancala/end) empties their side;
+# Player 2 keeps their three seeds, and Player 1 wins 21 to 13.
+copydir @HERE@/tests/data/mancala/end /sd/PDA/appdata/mancala
+copydir @BUILT@/mancala.pda /sd/PDA/apps/mancala.pda
+usb connect
+usb eject
+app mancala
+wait 200
+tap 50 60                       # the other side: refused
+wait 50
+check mancala_notyours_$THEME
+tap 190 150                     # pit 6
+wait 100
+check mancala_over_$THEME
+tap 30 220                      # OK
+wait 100
+check mancala_final_$THEME
+filehas /sd/PDA/appdata/mancala/game.txt two 1 4

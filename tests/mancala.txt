@@ -1,0 +1,20 @@
+# themes: both
+# Mancala (apps/mancala.pda, Rust): a fresh game against the Almanac at Medium
+# (tests/data/mancala); pit 3's four seeds end in the store (another turn), then pit 6
+# passes the turn and the Almanac answers.
+copydir @HERE@/tests/data/mancala/fresh /sd/PDA/appdata/mancala
+copydir @BUILT@/mancala.pda /sd/PDA/apps/mancala.pda
+usb connect
+usb eject
+app mancala
+wait 200
+check mancala_start_$THEME
+tap 106 150                     # pit 3: the last seed in the store
+wait 100
+check mancala_again_$THEME
+tap 190 150                     # pit 6: four seeds on the Almanac's side
+wait 50
+check mancala_thinking_$THEME
+wait 800
+check mancala_reply_$THEME
+filehas /sd/PDA/appdata/mancala/game.txt almanac 1 4

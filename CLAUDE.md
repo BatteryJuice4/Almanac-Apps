@@ -56,6 +56,9 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
   top of `lib.rs`). The map file is the app's own format: change it with a new version
   number and keep reading version 1. Test town: `tests/data/maps/` (`mkhedgely.py`).
+- `crates/sowing` (Mancala's rules, no device calls: sowing past the other store, extra
+  turns, captures, the end, and a small alpha-beta engine). Used by Mancala
+  (`apps/mancala.pda`).
 - `crates/minefield` (the Mines puzzle, no device calls: numbered deals laid after the
   first tap and clear of it, opening, flags, opening round a number, the saved game).
   Used by Mines (`apps/mines.pda`); tests lay deal 42 (its layout is in the test's

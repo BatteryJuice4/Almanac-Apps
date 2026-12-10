@@ -408,6 +408,24 @@ def mines():
     return g
 
 
+def mancala():
+    g = new()
+    # A sowing board: a store at each end, two rows of three pits, seeds in some.
+    def frame(x0, y0, x1, y1):
+        for x in range(x0 + 1, x1):
+            px(g, x, y0); px(g, x, y1)
+        for y in range(y0 + 1, y1):
+            px(g, x0, y); px(g, x1, y)
+    frame(0, 6, 31, 25)                       # the board
+    frame(2, 9, 6, 22); frame(25, 9, 29, 22)  # the stores
+    for i in range(3):
+        x = 9 + i * 5
+        frame(x, 9, x + 3, 14); frame(x, 17, x + 3, 22)
+    for (x, y) in [(10, 11), (15, 19), (20, 11), (21, 19), (4, 15), (4, 18), (27, 12)]:
+        px(g, x, y); px(g, x, y + 1)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -435,4 +453,5 @@ write(os.path.join(apps, "sheets.pda", "icon.pbm"), sheets(), "Sheets")
 write(os.path.join(apps, "recipes.pda", "icon.pbm"), recipes(), "Recipes")
 write(os.path.join(apps, "chess.pda", "icon.pbm"), chess(), "Chess")
 write(os.path.join(apps, "mines.pda", "icon.pbm"), mines(), "Mines")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines")
+write(os.path.join(apps, "mancala.pda", "icon.pbm"), mancala(), "Mancala")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala")
