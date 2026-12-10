@@ -5,13 +5,16 @@
 //!   ASCII folding (the device's fonts draw ASCII only)
 //! - `html`, `gem`: HTML and Gemtext to a `Doc`
 //! - `url`: addresses typed and resolved (RFC 3986)
+//! - `feed`, `date`: RSS and Atom feeds, their dates
 #![no_std]
 
 extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+pub mod date;
 pub mod doc;
+pub mod feed;
 pub mod gem;
 pub mod html;
 pub mod url;

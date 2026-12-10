@@ -1,0 +1,17 @@
+{
+  "name": "Feeds",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Communication"],
+  "net": true,
+  "settings": [
+    {"type": "heading", "label": "Checking"},
+    {"key": "check_open", "label": "Check when opened", "type": "switch", "default": false},
+    {"type": "heading", "label": "Reading"},
+    {"key": "keep", "label": "Keep per feed", "type": "choice",
+     "items": ["25 items", "50 items", "100 items"], "default": 1},
+    {"key": "hide_read", "label": "Hide read items", "type": "switch", "default": false}
+  ],
+  "native": "app.bin"
+}

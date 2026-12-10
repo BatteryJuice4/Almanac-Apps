@@ -27,11 +27,18 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `build/pkg/` (`@BUILT@` in scripts), with `CARGO_TARGET_DIR=build/rust`; `rust/os` is a
   sparse checkout of only `sdk/native` (cargo-pda's linker script), to save space.
   Build with `CARGO_INCREMENTAL=0`; the drive is short of space.
-- Browser (`apps/browser.pda`, Rust): `html.rs` (our own HTML to text-view Markdown),
-  `gem.rs` (Gemtext), `doc.rs` (the page: blocks, links as `l:N`, parts of 30 KB, ASCII
-  folding: the device's fonts draw ASCII only), `url.rs` (RFC 3986 resolving). Test pages
-  in `tests/data/browser/`, served by the simulator's `web serve`.
-- Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later Feeds,
+- New card apps are written in Rust (user, 2026-12-09), not Lua; the Lua apps stay Lua.
+  Code shared by apps goes in a crate in `crates/` (no device calls, unit-tested on the
+  PC by `tests/run.sh`), used by path.
+- `crates/webtext`: `html.rs` (our own HTML to text-view Markdown), `gem.rs` (Gemtext),
+  `doc.rs` (a page: blocks, links as `l:N`, parts of 30 KB, ASCII folding: the device's
+  fonts draw ASCII only), `url.rs` (RFC 3986 resolving), `feed.rs` (RSS 2.0, RSS 1.0,
+  Atom; finding a page's feed), `date.rs` (RFC 822 and ISO 8601 dates). Used by Browser
+  and Feeds (`apps/feeds.pda`; its file formats at the top of its `lib.rs`). Test pages
+  in `tests/data/browser/` and `tests/data/feeds/`, served by the simulator's `web serve`.
+- The API has no time-zone offset: `pda::time::now()` is local time, feed dates are UTC,
+  so Feeds shows days as UTC.
+- Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later
   CalDAV/CardDAV, Offline Maps, Dictionary, Habits, Sheets, Recipes, games; Browser:
   forms and pictures on request.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,

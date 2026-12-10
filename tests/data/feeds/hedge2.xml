@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>Hedge Notes</title>
+<link>https://www.test/</link>
+<description>A hedge through the year</description>
+<item>
+<title>First frost</title>
+<link>https://www.test/frost.html</link>
+<pubDate>Wed, 09 Dec 2026 07:00:00 GMT</pubDate>
+<description>&lt;p&gt;White rime on every twig this morning.&lt;/p&gt;</description>
+</item>
+<item>
+<title>Winter wrens</title>
+<link>https://www.test/wrens.html</link>
+<guid>https://www.test/wrens.html</guid>
+<pubDate>Tue, 08 Dec 2026 18:00:00 GMT</pubDate>
+<description>Wrens in the hedge.</description>
+<content:encoded><![CDATA[<p>Small, round and <b>loud</b>: wrens are singing in the hedge's depths even in December.</p>
+<ul><li>Listen at dawn</li><li>Look low, near the roots</li></ul>
+<p>More on <a href="https://www.test/wrens.html">the wren page</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Hips &amp; haws</title>
+<link>https://www.test/haws.html</link>
+<pubDate>Sun, 06 Dec 2026 09:30:00 GMT</pubDate>
+<description>&lt;p&gt;The last hips hang on the briars; fieldfares strip the haws.&lt;/p&gt;</description>
+</item>
+<item>
+<title>Laying a hedge</title>
+<link>https://www.test/laying.html</link>
+<pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+<description>&lt;p&gt;Cut, bend and weave: a hedge laid in November thickens by spring.&lt;/p&gt;</description>
+</item>
+</channel>
+</rss>

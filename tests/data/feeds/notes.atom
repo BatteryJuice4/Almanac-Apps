@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Field Diary</title>
+<link href="https://www.test/diary/"/>
+<id>tag:www.test,2026:diary</id>
+<updated>2026-12-07T10:00:00Z</updated>
+<entry>
+<title>Rookery</title>
+<link href="https://www.test/diary/rooks.html"/>
+<id>tag:www.test,2026:rooks</id>
+<updated>2026-12-07T10:00:00Z</updated>
+<content type="html">&lt;p&gt;Hundreds of rooks went over to the wood &amp;mdash; a long, noisy river of birds.&lt;/p&gt;</content>
+</entry>
+<entry>
+<title>A quiet week</title>
+<link href="https://www.test/diary/quiet.html"/>
+<id>tag:www.test,2026:quiet</id>
+<updated>2026-12-01T10:00:00Z</updated>
+<summary>Rain, mostly.</summary>
+</entry>
+</feed>

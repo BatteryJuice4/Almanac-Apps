@@ -197,6 +197,19 @@ def browser():
     return g
 
 
+def feeds():
+    g = new()
+    # The usual feed sign: a dot in the corner and two quarter rings round it.
+    cx, cy = 7, 25
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - cx, y - cy)
+            ring = x >= cx - 2 and y <= cy + 2 and (9.0 <= d <= 12.5 or 17.0 <= d <= 20.5)
+            if d <= 3.3 or ring:
+                px(g, x, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -215,4 +228,5 @@ write(os.path.join(apps, "sky.pda", "icon.pbm"), sky(), "Sky")
 write(os.path.join(apps, "cards.pda", "icon.pbm"), cards(), "Cards")
 write(os.path.join(apps, "tens.pda", "icon.pbm"), tens(), "Tens")
 write(os.path.join(apps, "browser.pda", "icon.pbm"), browser(), "Browser")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser")
+write(os.path.join(apps, "feeds.pda", "icon.pbm"), feeds(), "Feeds")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds")

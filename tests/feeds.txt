@@ -1,0 +1,76 @@
+# themes: both
+# Feeds (apps/feeds.pda, Rust): adding an RSS feed by its address and an Atom feed found
+# from a web site's page, the feeds with their new items, a feed's items, an item as
+# text, its own page, the next item, row menus (mark unread, rename), checking for new
+# items, and Save for Reader. Feeds from tests/data/feeds via `web serve`.
+settime 2026-12-09T09:00
+copydir @BUILT@/feeds.pda /sd/PDA/apps/feeds.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /hedge.xml @HERE@/tests/data/feeds/hedge.xml application/rss+xml
+web serve www.test /diary/ @HERE@/tests/data/feeds/diary.html
+web serve www.test /diary/feed.atom @HERE@/tests/data/feeds/notes.atom application/atom+xml
+web serve www.test /wrens.html @HERE@/tests/data/feeds/wrens.html
+wait 100
+app feeds
+wait 100
+check feeds_empty_$THEME
+tap 25 229                      # Add...
+wait 100
+type www.test/hedge.xml\n
+wait 100
+tap 30 220                      # Allow the network, the first time
+wait 300
+check feeds_added_$THEME
+tap 25 229
+wait 100
+type www.test/diary/\n          # a web site: its page names the feed
+wait 300
+check feeds_two_$THEME
+tap 60 25                       # Hedge Notes
+wait 100
+check feeds_items_$THEME
+tap 60 25                       # Winter wrens
+wait 100
+check feeds_item_$THEME
+tap 90 229                      # Open Page
+wait 300
+check feeds_page_$THEME
+wait 600
+tap 90 229                      # Back: the item's text again
+wait 100
+wait 600
+tap 160 229                     # Next
+wait 100
+check feeds_next_$THEME
+tap 20 229                      # Done
+wait 100
+check feeds_read_$THEME
+down 60 25                      # hold Winter wrens...
+wait 600
+check feeds_rowmenu_$THEME      # ...its menu
+up 60 25
+tap 80 76                       # Mark Unread
+wait 50
+check feeds_unread_$THEME
+web serve www.test /hedge.xml @HERE@/tests/data/feeds/hedge2.xml application/rss+xml
+tap 75 229                      # Check: the feed has a new item
+wait 300
+check feeds_checked_$THEME
+tap 20 229                      # Done
+wait 100
+check feeds_list_$THEME
+tap 60 43                       # Field Diary
+wait 100
+tap 60 25                       # Rookery
+wait 100
+key menu
+wait 50
+tap 77 8                        # Item
+wait 50
+check feeds_menu_$THEME
+tap 90 58                       # Save for Reader
+wait 100
+check feeds_saved_$THEME
+filehas /sd/PDA/books/Rookery.md Hundreds of rooks went over
