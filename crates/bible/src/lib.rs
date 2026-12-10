@@ -1,7 +1,8 @@
 //! Bibles for Almanac card apps (no device calls; tested on the PC): the `.bible` file
 //! (`file.rs`: reader and writer), the sources it is made from (`usfm.rs`), a chapter's
 //! markup (`markup.rs`), references as typed (`refs.rs`), the search index
-//! (`search.rs`) and folding text for comparing (`fold.rs`). The app's design is in the
+//! (`search.rs`), folding text for comparing (`fold.rs`) and the reader's bookmarks,
+//! highlights and notes (`marks.rs`). The app's design is in the
 //! repo's `docs/bible.md`.
 #![no_std]
 
@@ -13,6 +14,7 @@ pub mod books;
 pub mod file;
 pub mod fold;
 pub mod markup;
+pub mod marks;
 pub mod refs;
 pub mod render;
 pub mod search;

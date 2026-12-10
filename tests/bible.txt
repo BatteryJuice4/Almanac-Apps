@@ -41,3 +41,53 @@ check bible_search_$THEME
 tap 25 73                       # John 1:14 in the results
 wait 100
 check bible_result_$THEME
+tap 18 231                      # Go To Psalm 23: poetry
+wait 100
+type ps 23\n
+wait 100
+check bible_psalm_$THEME
+tap 220 231                     # WEB, then Matthew 5: the words of Jesus
+wait 100
+tap 218 227
+wait 100
+tap 18 231
+wait 100
+type mt 5:3\n
+wait 100
+check bible_red_$THEME
+tap 16 112                      # verse 3's number: its menu
+wait 100
+check bible_menu_$THEME
+tap 40 146                      # Highlight...
+tap 22 219                      # OK
+wait 100
+check bible_hlmenu_$THEME
+tap 40 163                      # Green (a box in mono)
+tap 22 219                      # OK
+wait 100
+check bible_highlight_$THEME
+tap 16 160                      # verse 4: Note...
+wait 100
+tap 40 162
+tap 22 219
+wait 100
+type Comfort for those who grieve.
+wait 100
+check bible_note_$THEME
+tap 18 231                      # Save: a small "note" link after the number
+wait 100
+check bible_noted_$THEME
+tap 16 208                      # verse 5: Bookmark
+wait 100
+tap 40 130
+tap 22 219
+wait 100
+key menu
+wait 100
+check bible_menubar_$THEME
+tap 40 59                       # Bookmarks...: the bookmark, the highlight and the note
+wait 100
+check bible_bookmarks_$THEME
+tap 30 50                       # Matthew 5:5: opened at the verse
+wait 100
+check bible_opened_$THEME

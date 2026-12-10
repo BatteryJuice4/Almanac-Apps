@@ -455,7 +455,7 @@ fn rel_name(k: u8) -> &'static str {
 pub fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
-        if matches!(c, '\\' | '*' | '[' | ']') {
+        if matches!(c, '\\' | '*' | '[' | ']' | '{' | '}') { // braces: the OS's spans (revision 35)
             out.push('\\');
         }
         out.push(c);

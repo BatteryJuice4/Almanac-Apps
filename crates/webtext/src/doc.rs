@@ -118,7 +118,7 @@ pub fn plain_into(out: &mut String, c: char) {
 /// as they are.
 pub fn escape_into(out: &mut String, text: &str) {
     for c in text.chars() {
-        if matches!(c, '\\' | '*' | '[' | ']') {
+        if matches!(c, '\\' | '*' | '[' | ']' | '{' | '}') { // braces: the OS's spans (revision 35)
             out.push('\\');
         }
         fold_into(out, c);
@@ -141,10 +141,10 @@ pub fn escape(text: &str) -> String {
 }
 
 /// A block whose text could be read as a mark at its start ("# ", "- ", "1. ", "> ",
-/// "---") gets a backslash before it.
+/// "---", and revision 35's ": ") gets a backslash before it.
 pub fn guard_start(block: &str) -> String {
     match block.chars().next() {
-        Some(c) if matches!(c, '#' | '>' | '-' | '+') || c.is_ascii_digit() => format!("\\{}", block),
+        Some(c) if matches!(c, '#' | '>' | '-' | '+' | ':') || c.is_ascii_digit() => format!("\\{}", block),
         _ => String::from(block),
     }
 }

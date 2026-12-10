@@ -461,6 +461,15 @@ mod tests {
     }
 
     #[test]
+    fn snippets() {
+        let b = parse("\\id MAT\n\\c 5\n\\p\n\\v 3 \\wj Blessed are the poor,\n\\q1 for theirs\\wj*\n\\v 4 Blessed are\\f + \\ft Or\\f* those\n").unwrap();
+        let c = &b.chapters[0];
+        assert_eq!(verse_snippet(&c.text, c.verses[0].offset as usize, 40), ("Blessed are the poor,".to_string(), 0));
+        assert_eq!(verse_snippet(&c.text, c.verses[1].offset as usize, 40), ("Blessed are".to_string(), 1));
+        assert_eq!(verse_snippet(&c.text, c.verses[0].offset as usize, 12), ("Blessed are".to_string(), 0));
+    }
+
+    #[test]
     fn labels() {
         assert_eq!(Label::parse("16"), Some(Label { num: 16, to: 0, part: 0 }));
         assert_eq!(Label::parse("4-5"), Some(Label { num: 4, to: 5, part: 0 }));

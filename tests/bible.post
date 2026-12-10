@@ -1,0 +1,10 @@
+#!/bin/sh
+# After tests/bible.txt: the marks and the note are in their files (crates/bible/src/marks.rs).
+d="$1/sd/PDA/appdata/bible"
+m=$(sed 's/^[0-9-]* //' "$d/marks.txt")
+[ "$m" = "MAT 5:3 highlight 2
+MAT 5:5 bookmark" ] || { echo "bible.post: marks.txt is: $m"; exit 1; }
+[ "$(cat "$d/notes-MAT.md")" = "## 5:4
+
+Comfort for those who grieve." ] || { echo "bible.post: notes-MAT.md is: $(cat "$d/notes-MAT.md")"; exit 1; }
+grep -q '^place=MAT 5$' "$d/state.txt" || { echo "bible.post: state.txt: $(cat "$d/state.txt")"; exit 1; }

@@ -161,6 +161,65 @@ pub fn verse_text(text: &[u8], offset: usize) -> String {
     s.trim().to_string()
 }
 
+/// The chapter's body as the reader sees it without marks: each block on its own line,
+/// footnote marks and verse numbers left out. `upto` stops at that offset.
+fn plain(text: &[u8], upto: usize) -> String {
+    let body = body(text);
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < body.len().min(upto) {
+        let b = body[i];
+        if b == VERSE || b == NOTE {
+            i = skip_to_end(body, i + 1);
+            continue;
+        }
+        if is_block(b) {
+            out.push(b'\n');
+        } else if b >= 0x20 {
+            out.push(b);
+        }
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// What to search a text view for to find a verse: its first words up to the end of its
+/// first line (a block's end or a footnote), at most about `max` bytes, and how many
+/// times those words come earlier in the chapter (so the search goes on to the right one).
+pub fn verse_snippet(text: &[u8], offset: usize, max: usize) -> (String, usize) {
+    let body = body(text);
+    let mut i = offset;
+    if i < body.len() && body[i] == VERSE {
+        i = skip_to_end(body, i + 1);
+    }
+    let mut run = Vec::new();
+    while i < body.len() {
+        let b = body[i];
+        if is_block(b) || b == VERSE || b == NOTE {
+            if !run.iter().all(|c: &u8| *c == b' ') {
+                break;
+            }
+            if b == VERSE || b == NOTE {
+                break;
+            }
+        } else if b >= 0x20 {
+            run.push(b);
+        }
+        i += 1;
+    }
+    let s = String::from_utf8_lossy(&run).trim().to_string();
+    let mut end = s.len();
+    if end > max {
+        end = s[..max].rfind(' ').unwrap_or(max);
+        while !s.is_char_boundary(end) {
+            end -= 1;
+        }
+    }
+    let snip = s[..end].trim_end().to_string();
+    let before = if snip.is_empty() { 0 } else { plain(text, offset).to_lowercase().matches(&snip.to_lowercase()).count() };
+    (snip, before)
+}
+
 pub(crate) fn skip_to_end(b: &[u8], mut i: usize) -> usize {
     while i < b.len() && b[i] != END {
         i += 1;

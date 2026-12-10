@@ -152,7 +152,7 @@ being read.
 
 ## Built so far (2026-12-10)
 
-Steps 1 to 3 and part of 4 are done in the simulator (untested on hardware):
+Steps 1 to 4 are done in the simulator (untested on hardware):
 
 - `crates/bible`: the format (reader and writer, `file.rs`), USFM (`usfm.rs`), the search
   index (`search.rs`), typed references (`refs.rs`), chapters as text-view Markdown
@@ -164,26 +164,30 @@ Steps 1 to 3 and part of 4 are done in the simulator (untested on hardware):
 - The app (`apps/bible.pda`): reading with Prev/Next and the buttons, footnotes on a tap,
   Go To (typed, or books then chapters), the translation popup keeping the place, the
   place and last search kept in `state.txt`, Search with a scope, a verse number's menu
-  with Copy and Compare, Copy Chapter, Find in Chapter, About. Test `tests/bible.txt`.
+  (Bookmark, Highlight, Note, Copy, Compare), the Bookmarks screen (bookmarks,
+  highlights and notes; a tap opens the verse), Copy Chapter, Find in Chapter, About.
+  From `pda.h` revision 35 (2026-12-10, asked for and approved): verse numbers small and
+  raised, poetry indented with its wrapped lines hanging and stanzas apart, the words of
+  Jesus red on colour screens, highlights as yellow/green/blue (underline/box/dotted in
+  mono), a small "note" link after a verse with a note. Test `tests/bible.txt` (and
+  `tests/bible.post` for the files).
 
 Where it differs from the plan above, and why:
 
-- **Red letters and poetry indents are not shown yet.** The file keeps them (`RED_ON`,
-  three poetry levels), but the OS's text view has no colour and no indents: each poetry
-  line is its own paragraph. Showing them needs a text-view addition in `pda.h` (a
-  colour role for a span, indented paragraphs, a line break inside a paragraph): to ask
-  about. Verse numbers are links in the text rather than small raised numbers, for the
-  same reason.
+- **Notes are `notes-BOOK.md`** in the app's folder, not `notes/BOOK.md`: card apps'
+  folders have no subfolders. A highlighted verse's words are black on its colour (red
+  on green or blue is hard to read).
+- On systems before revision 35 chapters are shown as before: verse numbers as plain
+  links, poetry lines as paragraphs, no colour or highlights.
 - **Book names on screen are the short ones** (`\toc2`): the KJV's long names are like
   "THE GOSPEL ACCORDING TO ST. JOHN".
 - **The header** stores counts for books, chapters and verses and lengths for the rest;
   books' names follow their records in the books section. **Search** splits words at
   apostrophes ("LORD's" is found by "lord").
 - **Strong's numbers** are dropped (flag bit 0 stays clear) until step 7.
-- **Converting on the device (step 5) needs a file API addition**: `pda.h` writes a file
-  whole (`pda_file_write`), so a 6 MB translation can't be written from the 1.5 MB app
-  heap. It needs appending (or writing at an offset) to a file in the app's folder: a
-  `pda.h` revision, to ask about before step 5.
+- **Converting on the device (step 5)** uses revision 36's `pda_file_append`,
+  `pda_file_write_at` and `pda_file_rename` (approved 2026-12-10): a 6 MB translation is
+  written in parts from the 1.5 MB app heap.
 - Verse ranges longer than 255 verses lose their end (no translation has one).
 
 ## Open questions for later

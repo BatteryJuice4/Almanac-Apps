@@ -5,12 +5,17 @@
 //! KJV, WEB and BSB). The app reads them in parts with `fs::read_at` (revision 32).
 //!
 //! Screens: the chapter (Prev/Next, Go To, Search, the translation's popup), Go To (a
-//! typed reference, or the books, then a book's chapters) and Search (words or a "quoted
-//! phrase" in the whole Bible, a testament or the book being read).
+//! typed reference, or the books, then a book's chapters), Search (words or a "quoted
+//! phrase" in the whole Bible, a testament or the book being read), a note, and
+//! Bookmarks (bookmarks, highlights and notes). A tap on a verse number opens its menu:
+//! Bookmark, Highlight, Note, Copy, Compare. On systems from revision 35 verse numbers are
+//! small and raised, poetry is indented, the words of Jesus are red on colour screens and
+//! highlights show (`render::chapter_styled`).
 //!
 //! The app's files: `*.bible` (translations, copied in), `state.txt` (`key=value` lines:
 //! `bible` the file in use, `place` a book's code and a chapter, `search` the last
-//! search, `scope` its scope).
+//! search, `scope` its scope), `marks.txt` (bookmarks and highlights) and `notes-BOOK.md`
+//! (notes), both in `crates/bible/src/marks.rs`'s formats.
 #![no_std]
 
 extern crate alloc;
@@ -25,6 +30,7 @@ use pda::{AlertKind, App, Event, Font, Key};
 
 use bible::books::Group;
 use bible::markup::{notes, verse_text};
+use bible::marks::{self, Kind as MarkKind, Marks, Place};
 use bible::search::{self, Index, Query};
 use bible::{refs, render, Bible, Source};
 
@@ -40,12 +46,14 @@ const B_CANCEL: u16 = 9;
 const P_SCOPE: u16 = 10;
 const STATUS: u16 = 11;
 const INFO: u16 = 12;
+const B_DELETE: u16 = 13;
 
 const M_GOTO: u16 = 1;
 const M_SEARCH: u16 = 2;
 const M_FIND: u16 = 3;
 const M_COPY: u16 = 4;
 const M_ABOUT: u16 = 5;
+const M_MARKS: u16 = 6;
 
 const RESULTS: usize = 100;
 const GROUPS: [&str; 4] = ["Old Testament", "Deuterocanon", "New Testament", "Other Books"];
@@ -75,6 +83,8 @@ enum Screen {
     Books,
     Chapters,
     Search,
+    Note,
+    Marks,
 }
 
 struct BibleApp {
@@ -91,6 +101,19 @@ struct BibleApp {
     results: Vec<u32>,
     last_search: String,
     scope: usize,
+    marks: Marks,
+    /// The notes of the book being read: (chapter, verse, text).
+    notes: Vec<(u16, u16, String)>,
+    notes_book: String,
+    /// The verse a note is being written for.
+    note_at: Option<Place>,
+    /// Marks listed on the Bookmarks screen, by link number.
+    listed: Vec<Place>,
+}
+
+fn today() -> String {
+    let d = pda::time::datetime(pda::time::now());
+    format!("{:04}-{:02}-{:02}", d.year, d.month, d.day)
 }
 
 fn bottom() -> i32 {
@@ -217,14 +240,53 @@ impl BibleApp {
     fn load_chapter(&mut self) {
         let Some(b) = self.bible.as_ref() else { return };
         self.text = b.text(&mut self.file, self.chapter).unwrap_or_default();
+        let last = b.chapters.len() - 1;
         let title = self.reference(self.chapter, None);
         pda::title(&title);
-        let md = render::chapter(&self.text, "");
+        let md = self.chapter_markdown();
         let _ = ctl::set_long_text(VIEW, &md);
-        let last = b.chapters.len() - 1;
         let _ = ctl::show(B_PREV, self.chapter > 0);
         let _ = ctl::show(B_NEXT, self.chapter < last);
         self.save();
+    }
+
+    /// The book code and chapter number of the chapter shown.
+    fn here(&self) -> (String, u16) {
+        match self.bible() {
+            Some(b) => (b.books[b.book_of(self.chapter)].code.clone(), b.chapters[self.chapter].number),
+            None => (String::new(), 0),
+        }
+    }
+
+    fn load_notes(&mut self, book: &str) {
+        if self.notes_book != book {
+            self.notes = marks::parse_notes(&fs::read_to_string(&marks::notes_file(book)).unwrap_or_default());
+            self.notes_book = book.to_string();
+        }
+    }
+
+    fn chapter_markdown(&mut self) -> String {
+        if pda::api_version().1 < 35 {
+            return render::chapter(&self.text, "");
+        }
+        let (book, ch) = self.here();
+        self.load_notes(&book);
+        let hl = self.marks.chapter_marks(&book, ch);
+        let noted: Vec<u16> = self.notes.iter().filter(|n| n.0 == ch).map(|n| n.1).collect();
+        render::chapter_styled(&self.text, "", render::Style { red: true, marks: &hl, notes: &noted })
+    }
+
+    /// Shows the chapter again (marks or notes changed), keeping the scroll.
+    fn refresh(&mut self) {
+        let top = ctl::value(VIEW).unwrap_or(0);
+        let md = self.chapter_markdown();
+        let _ = ctl::set_long_text(VIEW, &md);
+        let _ = ctl::set_value(VIEW, top);
+        ctl::draw(VIEW);
+    }
+
+    fn save_marks(&self) {
+        let _ = fs::write("marks.txt", self.marks.to_text());
     }
 
     fn go(&mut self, chapter: usize, verse: Option<u16>) {
@@ -245,19 +307,16 @@ impl BibleApp {
         let Some(b) = self.bible.as_ref() else { return };
         let vs = b.verses(&mut self.file, self.chapter);
         let Some(v) = vs.iter().find(|v| v.label.has(n)) else { return };
-        let t = verse_text(&self.text, v.offset as usize);
-        // its first words: enough to be found, a whole word at the end
-        let mut end = t.len();
-        if end > 40 {
-            end = t[..40].rfind(' ').unwrap_or(40);
-            while !t.is_char_boundary(end) {
-                end -= 1;
+        let (snip, before) = bible::markup::verse_snippet(&self.text, v.offset as usize, 40);
+        if snip.is_empty() {
+            return;
+        }
+        if ctl::find(VIEW, &snip, ctl::Find::Here).is_some() {
+            for _ in 0..before {
+                let _ = ctl::find(VIEW, &snip, ctl::Find::Next);
             }
         }
-        if end > 0 {
-            let _ = ctl::find(VIEW, &t[..end], ctl::Find::Here);
-            ctl::draw(VIEW);
-        }
+        ctl::draw(VIEW);
     }
 
     fn step(&mut self, d: i32) {
@@ -278,19 +337,178 @@ impl BibleApp {
     fn verse_link(&mut self, label: &str) {
         let r = self.reference(self.chapter, Some(label));
         let Some(n) = bible::markup::Label::parse(label) else { return };
-        let Some(b) = self.bible.as_ref() else { return };
-        let vs = b.verses(&mut self.file, self.chapter);
-        let Some(v) = vs.iter().find(|v| v.label == n) else { return };
-        let text = verse_text(&self.text, v.offset as usize);
-        let items = ["Copy", "Compare"];
+        let (book, ch) = self.here();
+        let place = Place::new(&book, ch, n.num);
+        let marked = self.marks.is_bookmarked(&place);
+        let items = [if marked { "Remove Bookmark" } else { "Bookmark" }, "Highlight...", "Note...", "Copy", "Compare"];
         match dialog::choose(&r, &items, None) {
             Some(0) => {
+                self.marks.set_bookmark(&place, !marked, &today());
+                self.save_marks();
+                dialog::status(Some(if marked { "Bookmark removed" } else { "Bookmarked" }), 0);
+            }
+            Some(1) => {
+                let names = if pda::color_mode() { ["Yellow", "Green", "Blue", "None"] } else { ["Underline", "Box", "Dotted", "None"] };
+                let cur = self.marks.highlight(&place);
+                let sel = if cur > 0 { Some(cur as usize - 1) } else { None };
+                if let Some(i) = dialog::choose("Highlight", &names, sel) {
+                    self.marks.set_highlight(&place, if i < 3 { i as u8 + 1 } else { 0 }, &today());
+                    self.save_marks();
+                    self.refresh();
+                }
+            }
+            Some(2) => self.show_note(place),
+            Some(3) => {
+                let Some(b) = self.bible.as_ref() else { return };
+                let vs = b.verses(&mut self.file, self.chapter);
+                let Some(v) = vs.iter().find(|v| v.label == n) else { return };
+                let text = verse_text(&self.text, v.offset as usize);
                 let abbr = self.abbr(&self.file.0);
                 dialog::clipboard_set(&format!("{} {} ({})", text, r, abbr));
                 dialog::status(Some("Verse copied"), 0);
             }
-            Some(1) => self.compare(n.num),
+            Some(4) => self.compare(n.num),
             _ => {}
+        }
+    }
+
+    // ---- notes ----
+
+    fn show_note(&mut self, place: Place) {
+        self.load_notes(&place.book);
+        let text = self.notes.iter().find(|n| n.0 == place.chapter && n.1 == place.verse).map(|n| n.2.clone()).unwrap_or_default();
+        let title = self.place_name(&place);
+        self.note_at = Some(place);
+        self.screen = Screen::Note;
+        ctl::clear();
+        let s = pda::screen();
+        pda::title(&format!("Note: {}", title));
+        let _ = ctl::field(FIELD, Rect::new(4, 22, s.width - 8, bottom() - 26), 4000, &text, ctl::flags::MULTILINE);
+        let mut x = 1;
+        x += button(B_GO, x, "Save") + 3;
+        x += button(B_CANCEL, x, "Cancel") + 3;
+        button(B_DELETE, x, "Delete");
+        let _ = ctl::show(B_DELETE, !text.is_empty());
+        let _ = ctl::focus(FIELD);
+        pda::form_draw();
+    }
+
+    fn save_note(&mut self, text: &str) {
+        let Some(p) = self.note_at.take() else { return };
+        self.load_notes(&p.book);
+        marks::set_note(&mut self.notes, p.chapter, p.verse, text);
+        let name = marks::notes_file(&p.book);
+        if self.notes.is_empty() {
+            let _ = fs::remove(&name);
+        } else {
+            let _ = fs::write(&name, marks::notes_text(&self.notes));
+        }
+    }
+
+    fn note_link(&mut self, n: &str) {
+        let Ok(v) = n.parse::<u16>() else { return };
+        let (book, ch) = self.here();
+        self.load_notes(&book);
+        if let Some(t) = self.notes.iter().find(|x| x.0 == ch && x.1 == v).map(|x| x.2.clone()) {
+            let r = self.reference(self.chapter, Some(n));
+            if pda::alert(AlertKind::Info, &r, &t, "OK|Edit") == Some(1) {
+                self.show_note(Place::new(&book, ch, v));
+            }
+        }
+    }
+
+    /// "John 3:16" in this translation, or "JHN 3:16" for a book it hasn't.
+    fn place_name(&self, p: &Place) -> String {
+        match self.bible().and_then(|b| b.book(&p.book).map(|i| b.books[i].short.clone())) {
+            Some(name) => format!("{} {}:{}", name, p.chapter, p.verse),
+            None => p.to_string(),
+        }
+    }
+
+    // ---- Bookmarks ----
+
+    /// The verse's words in this translation, cut to about a line.
+    fn verse_words(&mut self, p: &Place) -> String {
+        let Some(b) = self.bible.as_ref() else { return String::new() };
+        let Some(ch) = b.book(&p.book).and_then(|bk| b.chapter(bk, p.chapter)) else { return String::new() };
+        let Some(t) = b.text(&mut self.file, ch) else { return String::new() };
+        let Some(v) = b.verses(&mut self.file, ch).into_iter().find(|v| v.label.has(p.verse)) else { return String::new() };
+        let mut w = verse_text(&t, v.offset as usize);
+        if w.len() > 60 {
+            let mut e = w[..60].rfind(' ').unwrap_or(60);
+            while !w.is_char_boundary(e) {
+                e -= 1;
+            }
+            w.truncate(e);
+            w.push_str("...");
+        }
+        w
+    }
+
+    fn show_marks(&mut self) {
+        self.screen = Screen::Marks;
+        ctl::clear();
+        let s = pda::screen();
+        pda::title("Bookmarks");
+        let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, s.width, bottom() - 19), "", 0);
+        let x = 1 + button(B_CANCEL, 1, "Back") + 4;
+        self.status_label(x);
+        self.listed.clear();
+        let mut md = String::new();
+        let mut entries: Vec<(&str, Vec<(Place, String)>)> = Vec::new();
+        // bookmarks and highlights, newest first
+        let mut bm = Vec::new();
+        let mut hl = Vec::new();
+        for m in self.marks.list.iter().rev() {
+            match m.kind {
+                MarkKind::Bookmark => bm.push((m.place.clone(), String::new())),
+                MarkKind::Highlight(_) => hl.push((m.place.clone(), String::new())),
+            }
+        }
+        // notes, in the books' order
+        let mut nt = Vec::new();
+        let mut files: Vec<String> = fs::list().into_iter().filter(|f| f.starts_with("notes-") && f.ends_with(".md")).collect();
+        files.sort_by_key(|f| bible::books::order(f.trim_start_matches("notes-").trim_end_matches(".md")));
+        for f in files {
+            let code = f.trim_start_matches("notes-").trim_end_matches(".md").to_string();
+            for (c, v, t) in marks::parse_notes(&fs::read_to_string(&f).unwrap_or_default()) {
+                let first = t.lines().next().unwrap_or("").to_string();
+                nt.push((Place::new(&code, c, v), first));
+            }
+        }
+        entries.push(("Bookmarks", bm));
+        entries.push(("Highlights", hl));
+        entries.push(("Notes", nt));
+        let mut count = 0;
+        for (head, list) in entries {
+            if list.is_empty() {
+                continue;
+            }
+            md.push_str(&format!("## {}\n\n", head));
+            for (p, note) in list.into_iter().take(100) {
+                let words = if note.is_empty() { self.verse_words(&p) } else { note };
+                self.listed.push(p.clone());
+                let name = self.place_name(&p);
+                md.push_str("[**");
+                render::escape(&mut md, &name);
+                md.push_str(&format!("**](k:{}) ", self.listed.len() - 1));
+                render::escape(&mut md, &words);
+                md.push_str("\n\n");
+                count += 1;
+            }
+        }
+        if count == 0 {
+            md.push_str("No bookmarks, highlights or notes yet. Tap a verse number for its menu.");
+        }
+        let _ = ctl::set_long_text(VIEW, &md);
+        pda::form_draw();
+    }
+
+    fn open_place(&mut self, p: &Place) {
+        let Some(b) = self.bible.as_ref() else { return };
+        match b.book(&p.book).and_then(|bk| b.chapter(bk, p.chapter)) {
+            Some(ch) => self.go(ch, Some(p.verse)),
+            None => self.status(&format!("{} is not in this translation", p)),
         }
     }
 
@@ -318,7 +536,7 @@ impl BibleApp {
         pda::alert(AlertKind::Info, &r, &strip_marks(&out), "OK");
     }
 
-    fn note_link(&mut self, n: &str) {
+    fn note_link_foot(&mut self, n: &str) {
         let Ok(i) = n.parse::<usize>() else { return };
         let ns = notes(&self.text);
         if let Some(t) = ns.get(i.wrapping_sub(1)) {
@@ -371,7 +589,7 @@ impl BibleApp {
             return self.status("No such book");
         };
         let Some(ch) = b.chapter(r.book, r.chapter) else {
-            return self.status(&format!("{} has {} chapters", b.books[r.book].short, b.books[r.book].chapters));
+            return self.status(&format!("No {} {} here", b.books[r.book].short, r.chapter));
         };
         self.go(ch, (r.verse > 0).then_some(r.verse));
     }
@@ -489,7 +707,13 @@ impl BibleApp {
         let arg = arg.to_string();
         match (self.screen, kind) {
             (Screen::Read, "v") => self.verse_link(&arg),
-            (Screen::Read, "n") => self.note_link(&arg),
+            (Screen::Read, "n") => self.note_link_foot(&arg),
+            (Screen::Read, "m") => self.note_link(&arg),
+            (Screen::Marks, "k") => {
+                if let Some(p) = arg.parse::<usize>().ok().and_then(|i| self.listed.get(i).cloned()) {
+                    self.open_place(&p);
+                }
+            }
             (Screen::Books, "b") => {
                 if let Ok(i) = arg.parse() {
                     self.show_chapters(i);
@@ -522,6 +746,22 @@ impl BibleApp {
             (Screen::Chapters, B_CANCEL) => self.show_books(),
             (Screen::Search, B_GO) => self.run_search(),
             (Screen::Search, B_CANCEL) => self.show_read(),
+            (Screen::Note, B_GO) => {
+                let t = ctl::field_text(FIELD);
+                self.save_note(&t);
+                self.show_read();
+            }
+            (Screen::Note, B_CANCEL) => {
+                self.note_at = None;
+                self.show_read();
+            }
+            (Screen::Note, B_DELETE) => {
+                if pda::alert(AlertKind::Confirm, "Delete Note", "Delete this note?", "Delete|Cancel") == Some(0) {
+                    self.save_note("");
+                    self.show_read();
+                }
+            }
+            (Screen::Marks, B_CANCEL) => self.show_read(),
             (Screen::Search, P_SCOPE) if value >= 0 => {
                 self.scope = value as usize;
                 if !ctl::field_text(FIELD).trim().is_empty() {
@@ -554,6 +794,7 @@ impl BibleApp {
         match id {
             M_GOTO => self.show_books(),
             M_SEARCH => self.show_search(),
+            M_MARKS => self.show_marks(),
             M_FIND if self.screen == Screen::Read => {
                 let _ = ctl::find_bar(VIEW);
             }
@@ -612,6 +853,7 @@ impl App for BibleApp {
         for (m, id, label, key) in [
             ("Bible", M_GOTO, "Go To...", Some('G')),
             ("Bible", M_SEARCH, "Search...", Some('S')),
+            ("Bible", M_MARKS, "Bookmarks...", Some('B')),
             ("Bible", M_FIND, "Find in Chapter...", Some('F')),
             ("Bible", M_COPY, "Copy Chapter", None),
             ("Options", M_ABOUT, "About Bible", None),
@@ -629,6 +871,11 @@ impl App for BibleApp {
             results: Vec::new(),
             last_search: String::new(),
             scope: 0,
+            marks: Marks::parse(&fs::read_to_string("marks.txt").unwrap_or_default()),
+            notes: Vec::new(),
+            notes_book: String::new(),
+            note_at: None,
+            listed: Vec::new(),
         };
         if pda::api_version().1 < 32 {
             a.message("This system is too old for Bible: update it first.");

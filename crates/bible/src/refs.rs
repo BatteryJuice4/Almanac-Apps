@@ -110,7 +110,11 @@ pub fn parse(books: &[BookInfo], typed: &str) -> Option<Ref> {
     let book = find_book(books, name)?;
     let n: Vec<u16> = nums.split(|c: char| !c.is_ascii_digit()).filter(|s| !s.is_empty()).filter_map(|s| s.parse().ok()).collect();
     let has_colon = nums.contains(':') || nums.contains('.') || nums.contains(',');
-    let one_chapter = books[book].chapters == 1;
+    // "Jude 5" is a verse: books of one chapter by their codes (a file holding only part
+    // of a book, Psalm 23 say, is not one)
+    let code = books[book].code.as_str();
+    let known = KNOWN.iter().any(|k| k.code == code);
+    let one_chapter = matches!(code, "OBA" | "PHM" | "2JN" | "3JN" | "JUD") || (!known && books[book].chapters == 1);
     let mut r = Ref { book, chapter: 1, verse: 0, to: 0 };
     match n.as_slice() {
         [] => {}
@@ -171,5 +175,7 @@ mod tests {
         assert_eq!(r("judg 4"), Some(Ref { book: 1, chapter: 4, verse: 0, to: 0 }));
         assert_eq!(r("xyz 1"), None);
         assert_eq!(r("john"), Some(Ref { book: 4, chapter: 1, verse: 0, to: 0 }));
+        let one = [bk("PSA", "Psalms", 1)]; // a file with only Psalm 23
+        assert_eq!(parse(&one, "ps 23"), Some(Ref { book: 0, chapter: 23, verse: 0, to: 0 }));
     }
 }
