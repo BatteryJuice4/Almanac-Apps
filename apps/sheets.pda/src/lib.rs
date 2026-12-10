@@ -93,8 +93,21 @@ fn button(id: u16, x: i32, y: i32, text: &str) -> i32 {
     w
 }
 
-fn title_of(file: &str) -> &str {
-    file.rsplit_once('.').map_or(file, |(t, _)| t)
+/// A sheet's name as shown: its file name without the ending, `_` as spaces.
+fn title_of(file: &str) -> String {
+    file.rsplit_once('.').map_or(file, |(t, _)| t).replace('_', " ")
+}
+
+/// A file name for a sheet's name. Card apps' file names are up to 31 letters, digits,
+/// `.`, `-` and `_`: other characters become `_`.
+fn file_name(name: &str, ext: &str) -> String {
+    let base: String = name.trim().chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '_' }).take(26).collect();
+    let base = base.trim_matches('_');
+    if base.is_empty() {
+        String::new()
+    } else {
+        format!("{}.{}", base, ext)
+    }
 }
 
 fn plural(n: usize, one: &str) -> String {
@@ -301,7 +314,7 @@ impl Sheets {
         let s = pda::screen();
         pda::title("Sheets");
         let _ = ctl::add(LIST, Kind::List, Rect::new(0, 18, s.width, bottom() - 20), "", 0);
-        let items: Vec<&str> = self.files.iter().map(|f| title_of(f)).collect();
+        let items: Vec<String> = self.files.iter().map(|f| title_of(f)).collect();
         let _ = ctl::set_items(LIST, &items);
         if let Some(i) = self.files.iter().position(|f| *f == self.name) {
             let _ = ctl::set_value(LIST, i as i32);
@@ -313,7 +326,7 @@ impl Sheets {
         if empty {
             let _ = ctl::set_long_text(
                 INFO,
-                "**No sheets yet.**\n\nTap New to start one, or copy CSV files into the card's PDA/appdata/sheets folder (with Files, or on a computer).",
+                "**No sheets yet.**\n\nTap New to start one, or copy CSV files (named with letters, digits, - and _) into the card's PDA/appdata/sheets folder.",
             );
         }
         if empty {
@@ -365,7 +378,7 @@ impl Sheets {
         self.screen = Screen::Sheet;
         ctl::clear();
         let s = pda::screen();
-        pda::title(title_of(&self.name));
+        pda::title(&title_of(&self.name));
         let cw = pda::text_width(Font::Bold, "AA999") + 4;
         let fy = 19;
         let _ = ctl::add(CELL, Kind::Label, Rect::new(2, fy + 2, cw, Font::Std.height() + 2), "", 0);
@@ -500,12 +513,11 @@ impl Sheets {
     // ---- Commands ----
 
     fn new_sheet(&mut self) {
-        let Some(name) = dialog::prompt("New Sheet", "Name:", "", Input::Text, 40) else { return };
-        let name: String = name.trim().chars().filter(|c| !"/\\:*?\"<>|".contains(*c)).collect();
-        if name.is_empty() {
+        let Some(name) = dialog::prompt("New Sheet", "Name:", "", Input::Text, 26) else { return };
+        let file = file_name(&name, "csv");
+        if file.is_empty() {
             return;
         }
-        let file = format!("{}.csv", name);
         if fs::size(&file).is_ok() {
             return dialog::status(Some("There's a sheet of that name already."), 0);
         }
@@ -528,11 +540,10 @@ impl Sheets {
 
     fn rename(&mut self) {
         let old = self.name.clone();
-        let Some(name) = dialog::prompt("Rename Sheet", "Name:", title_of(&old), Input::Text, 40) else { return };
-        let name: String = name.trim().chars().filter(|c| !"/\\:*?\"<>|".contains(*c)).collect();
+        let Some(name) = dialog::prompt("Rename Sheet", "Name:", &title_of(&old), Input::Text, 26) else { return };
         let ext = if old.ends_with(".tsv") { "tsv" } else { "csv" };
-        let file = format!("{}.{}", name, ext);
-        if name.is_empty() || file == old {
+        let file = file_name(&name, ext);
+        if file.is_empty() || file == old {
             return;
         }
         if fs::size(&file).is_ok() {
@@ -546,7 +557,7 @@ impl Sheets {
             self.set_headings(true, Some(&old));
         }
         let _ = fs::write("state.txt", &file);
-        pda::title(title_of(&file));
+        pda::title(&title_of(&file));
     }
 
     fn delete(&mut self) {

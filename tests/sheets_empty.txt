@@ -8,11 +8,11 @@ wait 200
 check sheets_empty_$THEME
 tap 18 231                      # New
 wait 100
-type Plan
+type My plan
 tap 32 221                      # OK
 wait 200
 type 42
 tap 225 29                      # OK
 wait 100
 check sheets_new_$THEME
-filehas /sd/PDA/appdata/sheets/Plan.csv 42
+filehas /sd/PDA/appdata/sheets/My_plan.csv 42
