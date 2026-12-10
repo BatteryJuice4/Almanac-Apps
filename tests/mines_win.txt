@@ -1,0 +1,13 @@
+# themes: both
+# Mines: one safe cell left (tests/data/mines/nearly, 75 seconds played): opening it wins,
+# the mines are flagged, and the time is the best for the size.
+copydir @HERE@/tests/data/mines/nearly /sd/PDA/appdata/mines
+copydir @BUILT@/mines.pda /sd/PDA/apps/mines.pda
+usb connect
+usb eject
+app mines
+wait 200
+tap 208 207                     # the last safe cell
+wait 100
+check mines_won_$THEME
+filehas /sd/PDA/appdata/mines/best.txt 75 0 0

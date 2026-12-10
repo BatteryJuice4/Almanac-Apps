@@ -391,6 +391,23 @@ def chess():
     return g
 
 
+def mines():
+    g = new()
+    # A mine: a round body with eight spikes and a glint, on a cell's corner.
+    cx, cy = 15.5, 15.5
+    for y in range(32):
+        for x in range(32):
+            if math.hypot(x - cx, y - cy) <= 7.2:
+                px(g, x, y)
+    for (dx, dy) in [(1, 0), (0, 1), (1, 1), (1, -1)]:
+        for t in range(-11, 12):
+            if abs(t) > 6:
+                px(g, int(cx + 0.5 + dx * t), int(cy + 0.5 + dy * t))
+    for (x, y) in [(12, 12), (13, 12), (12, 13), (13, 13)]:
+        g[y][x] = 0
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -417,4 +434,5 @@ write(os.path.join(apps, "habits.pda", "icon.pbm"), habits(), "Habits")
 write(os.path.join(apps, "sheets.pda", "icon.pbm"), sheets(), "Sheets")
 write(os.path.join(apps, "recipes.pda", "icon.pbm"), recipes(), "Recipes")
 write(os.path.join(apps, "chess.pda", "icon.pbm"), chess(), "Chess")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess")
+write(os.path.join(apps, "mines.pda", "icon.pbm"), mines(), "Mines")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines")

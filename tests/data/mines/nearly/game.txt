@@ -1,0 +1,11 @@
+0 75
+9 9 10 42 playing
+oooooo*oo
+ooooooo*o
+*oooo*ooo
+*o*oooooo
+ooooooooo
+o*ooooooo
+ooooooooo
+oo**ooooo
+*ooooooo.

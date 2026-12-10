@@ -1,0 +1,16 @@
+[package]
+name = "mines"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+minefield = { path = "../../crates/minefield" }
+
+# Its own workspace (cargo-pda sets the profiles).
+[workspace]

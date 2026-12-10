@@ -1,0 +1,29 @@
+# themes: both
+# Mines (apps/mines.pda, Rust): a small field, deal 42 (tests/data/mines); the first tap
+# opens an area, a hold flags a mine, a tap on a number with its flag opens round it.
+copydir @HERE@/tests/data/mines/device /sd/PDA/appdata/mines
+copydir @BUILT@/mines.pda /sd/PDA/apps/mines.pda
+usb connect
+usb eject
+app mines
+wait 200
+check mines_fresh_$THEME
+tap 120 119                     # the middle cell
+wait 100
+check mines_opened_$THEME
+down 142 75                     # hold the mine at f3 (column 6, row 3)
+wait 600
+up 142 75
+wait 100
+check mines_flagged_$THEME
+tap 142 97                      # its 1 below: opens the cells round it
+wait 100
+check mines_chord_$THEME
+tap 50 231                      # Flag on
+tap 186 53                      # flag the mine at h2
+tap 50 231                      # Flag off
+wait 100
+check mines_flagmode_$THEME
+tap 32 75                       # a mine at a3: lost
+wait 100
+check mines_lost_$THEME

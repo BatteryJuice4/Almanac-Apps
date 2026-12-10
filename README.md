@@ -9,6 +9,7 @@ API, `pda.h` and its Lua bindings.
 | [Today](apps/today.pda) | Lua | The day at a glance: the weather from Weather's last forecast (with any alert), the day's events, to-dos that are due, unread messages and the battery. Preferences: the weather on or off, 1 to 3 days of agenda, undated to-dos, the footer. |
 | [Sky](apps/sky.pda) | Lua | The sun and the moon for a day at the home city or the GPS module's position: sunrise, sunset, dawn, dusk, daylight and its change, a bar of the day's light, the moon's phase (drawn), rise and set, and the next full and new moons. Low-precision Astronomical Almanac formulas (`astro.lua`): the sun within a minute or two, the moon a few minutes. |
 | [Chess](apps/chess.pda) | Rust | Chess against the Almanac (Easy to Hardest) or two players on one device: tap a piece to see where it can go, then the square; castling, en passant, promotion, check, mate and the draws (stalemate, repetition, fifty moves, too little material). Undo, a numbered move list, the board turned round, the game kept between runs. Our own engine (`crates/chessrules`, alpha-beta with a budget of positions per level) and our own pieces. |
+| [Mines](apps/mines.pda) | Rust | Find the mines in a field of hidden cells: a tap opens a cell (the first always opens an area), a hold or a tap with Flag ticked marks a mine, a tap on a number with its flags placed opens round it. Small, Medium and Large, a clock, best times, numbered deals (play one again), the game kept between runs. Our own drawings. |
 | [Cards](apps/cards.pda) | Lua | Patience games played with the stylus: Solitaire (turn one or three) and Spider (one, two or four suits). Tap a card, then where it goes; tap it again to send it home. Numbered deals (play a deal again), undo, the game kept when you leave, won/played counts. Our own card faces. |
 | [Tens](apps/tens.pda) | Lua | An original number puzzle: drag through neighbouring digits that add up to ten to clear them; the cells above fall. A path of n cells scores n x n, clearing the board doubles the score. Numbered deals, undo, hint, best score. |
 | [Flashcards](apps/flashcards.pda) | Lua | Decks of question-and-answer cards studied with Leitner boxes (a known card comes back after 1, 2, 4, 8, then 16 days; a missed one today). A few new cards a day (Preferences), cards made on the device, decks copied in as `.tsv` files (Anki's plain-text export works), an example deck to start. |
@@ -77,7 +78,7 @@ file.
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes and Chess are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes, Chess and Mines are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh
