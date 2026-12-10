@@ -53,6 +53,13 @@ if [ -n "$natives" ]; then
         git -C rust/os checkout -q "$(git -C rust ls-tree HEAD os | awk '{print $3}')"
     fi
     (cd rust && cargo build -q -p cargo-pda)
+    for crate in crates/*/Cargo.toml; do  # the apps' shared crates: their own unit tests
+        [ -f "$crate" ] || continue
+        if ! cargo test -q --manifest-path "$crate" > "$here/build/crate-test.log" 2>&1; then
+            echo "tests: $(dirname "$crate") unit tests FAILED (log: build/crate-test.log)"
+            exit 1
+        fi
+    done
     for app in $natives; do
         n=$(basename "$app")
         mkdir -p "$pkg/$n"

@@ -1,7 +1,7 @@
 //! Browser: web pages as text and Gemini capsules (pda.h revisions 29 and 30).
 //!
 //! Pages are made into the text view's light Markdown by our own converters (`html`,
-//! `gem`): headings, paragraphs, lists, quotes, bold, links, tables as lines. No CSS,
+//! `gem`, in the Apps repo's `crates/webtext`): headings, paragraphs, lists, quotes, bold, links, tables as lines. No CSS,
 //! scripts or pictures. Long pages come a part at a time. Back and Forward, a start page
 //! with the bookmarks and recent pages, Find, Save for Reader (a book in PDA/books/).
 //!
@@ -11,10 +11,7 @@
 
 extern crate alloc;
 
-mod doc;
-mod gem;
-mod html;
-mod url;
+use webtext::{doc, gem, html, url};
 
 use alloc::format;
 use alloc::string::{String, ToString};

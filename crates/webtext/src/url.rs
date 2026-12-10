@@ -180,3 +180,41 @@ pub fn with_query(u: &str, q: &str) -> String {
 pub fn short(u: &str) -> &str {
     u.split_once("://").map_or(u, |p| p.1).trim_end_matches('/')
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolving() {
+        // RFC 3986 section 5.4's examples
+        let b = "http://a/b/c/d;p?q";
+        for (r, want) in [
+            ("g", "http://a/b/c/g"),
+            ("./g", "http://a/b/c/g"),
+            ("g/", "http://a/b/c/g/"),
+            ("/g", "http://a/g"),
+            ("//g", "http://g/"),
+            ("?y", "http://a/b/c/d;p?y"),
+            ("g?y", "http://a/b/c/g?y"),
+            ("#s", "http://a/b/c/d;p?q"),
+            ("", "http://a/b/c/d;p?q"),
+            (".", "http://a/b/c/"),
+            ("..", "http://a/b/"),
+            ("../g", "http://a/b/g"),
+            ("../..", "http://a/"),
+            ("../../g", "http://a/g"),
+            ("../../../g", "http://a/g"),
+            ("g;x=1/../y", "http://a/b/c/y"),
+            ("gemini://x/y", "gemini://x/y"),
+        ] {
+            assert_eq!(resolve(b, r), want, "{}", r);
+        }
+        assert_eq!(resolve("https://www.test", "a.html"), "https://www.test/a.html");
+        assert_eq!(from_typed("example.org").as_deref(), Some("https://example.org"));
+        assert_eq!(from_typed("two words"), None);
+        assert_eq!(host_port("gemini://g.test/x"), Some((String::from("g.test"), 1965)));
+        assert_eq!(host_port("https://u@H.test:8443/"), Some((String::from("h.test"), 8443)));
+        assert_eq!(with_query("gemini://g/s?old", "a b&"), "gemini://g/s?a%20b%26");
+    }
+}

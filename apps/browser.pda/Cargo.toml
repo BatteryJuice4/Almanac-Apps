@@ -11,6 +11,7 @@ path = "src/lib.rs"
 
 [dependencies]
 pda = { path = "../../rust/pda" }
+webtext = { path = "../../crates/webtext" }
 
 # Its own workspace, wherever the folder is.
 [workspace]

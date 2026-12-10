@@ -426,7 +426,7 @@ impl Conv {
     }
 }
 
-fn parse_attrs(s: &str) -> Vec<(String, String)> {
+pub fn parse_attrs(s: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let b = s.as_bytes();
     let mut i = 0;
@@ -588,4 +588,27 @@ pub fn to_doc(base: &str, html: &str) -> Doc {
         }
     }
     c.d
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn converting() {
+        assert_eq!(entities("a &amp; b &lt;c&gt; &#x41;&#66; &eacute; &bogus; &"), "a & b <c> AB \u{E9} &bogus; &");
+        let d = to_doc(
+            "https://www.test/a/",
+            "<title>T&ndash;1</title><script>x()</script><h1>Head</h1><p>One  <b>two</b>\n<a href='b.html'>link</a></p>\
+             <ul><li>i [1]</li></ul><ol start=4><li>four</li></ol><table><tr><th>A</th><td>b</td></tr></table>\
+             <p># not a heading</p><p><a href='#top'>top</a> <a href='mailto:x'>m</a></p>",
+        );
+        assert_eq!(d.title, "T-1");
+        assert_eq!(d.links, ["https://www.test/a/b.html"]);
+        assert_eq!(
+            d.blocks,
+            ["# Head", "One **two** [link](l:0)", "- i \\[1\\]", "4. four", "**A** | b", "\\# not a heading", "top m"]
+        );
+        assert_eq!(decode(b"caf\xe9", "text/html; charset=ISO-8859-1"), "caf\u{E9}");
+    }
 }

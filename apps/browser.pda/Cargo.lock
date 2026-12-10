@@ -7,6 +7,7 @@ name = "browser"
 version = "1.0.0"
 dependencies = [
  "pda",
+ "webtext",
 ]
 
 [[package]]
@@ -19,3 +20,7 @@ dependencies = [
 [[package]]
 name = "pda-sys"
 version = "0.1.0"
+
+[[package]]
+name = "webtext"
+version = "1.0.0"
