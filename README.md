@@ -15,11 +15,13 @@ API, `pda.h` and its Lua bindings.
 | [Passwords](apps/passwords.pda) | Lua | A password keeper: titles, user names, passwords, web sites and notes in one vault encrypted with AES-256-GCM under a master password (PBKDF2). Search, copy (a password leaves the clipboard after a minute), a password generator, Change Password. Leaving the app locks it. |
 | [Browser](apps/browser.pda) | Rust | Web pages as text, and Gemini capsules: headings, paragraphs, lists, quotes, bold, links, tables a row a line, no pictures, styles or scripts (our own converter). Back and Forward, a start page with bookmarks and recent pages, long pages in parts, Find, Save for Reader (a book on the card), a home page. Gemini capsules' certificates are trusted the first time; their questions are asked. |
 | [Feeds](apps/feeds.pda) | Rust | RSS and Atom feeds as text: add a feed's address or a web site's (its feed is found from the page), new items counted per feed, an item's text and its own page, Next, mark read or unread (hold a row), Check, Save for Reader, Copy Address. Preferences: check when opened, items kept per feed, hide read items. |
+| [DAV Sync](apps/davsync.pda) | Rust | Date Book, To Do and Address kept in step with a CalDAV and CardDAV server (Nextcloud, Radicale, Fastmail...): Set Up finds the account's calendars, task lists and address books (pick one of each when there are several), Sync Now sends and receives new, changed and deleted records; when a record changed on both sides, both copies are kept. To-dos travel as VTODOs. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
 older system; Browser and Feeds need revision 29 (the network) and 30 for Save for Reader;
+DAV Sync needs revision 31 (the built-in apps' records) and asks once before using them;
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
 
@@ -34,7 +36,7 @@ If the master password is forgotten, nothing can recover the vault.
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser and Feeds are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds and DAV Sync are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh

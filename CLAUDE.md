@@ -36,10 +36,20 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Atom; finding a page's feed), `date.rs` (RFC 822 and ISO 8601 dates). Used by Browser
   and Feeds (`apps/feeds.pda`; its file formats at the top of its `lib.rs`). Test pages
   in `tests/data/browser/` and `tests/data/feeds/`, served by the simulator's `web serve`.
+- `crates/dav` (CalDAV/CardDAV, no device calls): `xml.rs` (a small XML reader), `ms.rs`
+  (WebDAV multistatus, the PROPFIND bodies), `ical.rs` (iCalendar/vCard lines, to-dos as
+  VTODOs and back), `plan.rs` (what a sync does from the last state, the device's records
+  and the server's resources; the state file format), `b64.rs`. Used by DAV Sync
+  (`apps/davsync.pda`, `pda::records` of revision 31; its files at the top of `lib.rs`),
+  tested against the simulator's fake server `dav.test` (`dav put/delete/has/missing/
+  count/password` in scripts; user sam, password secret). A sync ends with a second
+  PROPFIND and `records::list`, so the state holds the ETags and sums as they are after
+  the sync's own writes; a both-sides change puts the server's copy on the device as a new
+  record and sends it up in the same sync.
 - The API has no time-zone offset: `pda::time::now()` is local time, feed dates are UTC,
-  so Feeds shows days as UTC.
+  so Feeds shows days as UTC, and DAV Sync's DTSTAMP is local time marked Z.
 - Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later
-  CalDAV/CardDAV, Offline Maps, Dictionary, Habits, Sheets, Recipes, games; Browser:
+  Offline Maps, Dictionary, Habits, Sheets, Recipes, games; Browser:
   forms and pictures on request.
 - Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are

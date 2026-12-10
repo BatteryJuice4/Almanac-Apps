@@ -1,0 +1,10 @@
+{
+  "name": "DAV Sync",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "net": true,
+  "records": true,
+  "native": "app.bin"
+}

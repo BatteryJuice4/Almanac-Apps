@@ -1,0 +1,79 @@
+# themes: both
+# DAV Sync (apps/davsync.pda, Rust): setting up an account on the simulator's CalDAV /
+# CardDAV server (dav.test, sim/dav_fake.c), the first sync both ways, then changes on
+# both sides (an event and a task received, a task deleted by the server, a contact
+# deleted here and one changed on both sides, so both copies are kept), a third sync with
+# nothing to do, and a wrong password. Data in tests/data/davsync.
+settime 2026-12-09T09:00
+copydir @HERE@/tests/data/davsync/device /sd/PDA
+copydir @BUILT@/davsync.pda /sd/PDA/apps/davsync.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+dav put /dav/cal/sam/home/s1.ics @HERE@/tests/data/davsync/server/s1.ics
+dav put /dav/cal/sam/tasks/k1.ics @HERE@/tests/data/davsync/server/k1.ics
+wait 100
+app davsync
+wait 100
+check davsync_empty_$THEME
+tap 95 229                      # Set Up...
+wait 100
+type dav.test\n
+wait 100
+type sam\n
+wait 100
+type secret\n
+wait 100
+tap 30 220                      # Allow the network, the first time
+wait 1000
+check davsync_setup_$THEME
+tap 30 229                      # Sync Now
+wait 100
+check davsync_ask_$THEME
+tap 30 220                      # Allow the records
+wait 2000
+check davsync_synced_$THEME
+dav count /dav/cal/sam/home/ 3
+dav has /dav/cal/sam/home/e1.ics SUMMARY:Dentist
+dav has /dav/cal/sam/tasks/t1.ics SUMMARY:Buy stamps
+dav has /dav/cal/sam/tasks/t1.ics PRIORITY:1
+dav has /dav/card/sam/contacts/u-bob.vcf FN:Bob Ross
+filehas /sd/PDA/datebook.ics SUMMARY:Tea with Ana
+filehas /sd/PDA/todo.json Mend the fence
+# changes on both sides
+dav put /dav/cal/sam/home/s1.ics @HERE@/tests/data/davsync/later/s1.ics
+dav put /dav/cal/sam/tasks/k2.ics @HERE@/tests/data/davsync/later/k2.ics
+dav delete /dav/cal/sam/tasks/k1.ics
+dav put /dav/card/sam/contacts/u-ann.vcf @HERE@/tests/data/davsync/later/u-ann.vcf
+key home
+wait 100
+copydir @HERE@/tests/data/davsync/edited /sd/PDA
+usb connect
+usb eject
+wait 100
+app davsync
+wait 100
+tap 30 229                      # Sync Now
+wait 2000
+check davsync_second_$THEME
+filehas /sd/PDA/datebook.ics SUMMARY:Tea with Ana and Jo
+filehas /sd/PDA/todo.json Paint the shed
+filehas /sd/PDA/contacts.vcf 555-0199
+dav missing /dav/card/sam/contacts/u-bob.vcf
+dav has /dav/card/sam/contacts/u-ann.vcf 555-0111
+dav count /dav/card/sam/contacts/ 2   # Ann as changed here, and the server's copy under a new ID
+tap 30 229                      # Sync Now again: nothing to do
+wait 2000
+check davsync_third_$THEME
+dav password changed
+tap 30 229
+wait 1000
+check davsync_refused_$THEME
+tap 120 220                     # OK
+wait 100
+app todo                        # Mend the fence gone, Paint the shed come
+wait 100
+check davsync_todo_$THEME
+app address                     # Ann twice: both copies kept
+wait 100
+check davsync_address_$THEME

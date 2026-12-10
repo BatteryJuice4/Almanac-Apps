@@ -1,0 +1,10 @@
+[package]
+name = "dav"
+description = "CalDAV and CardDAV for Almanac card apps: WebDAV answers, to-dos as VTODOs, the sync plan"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Its own workspace: the apps use it by path.
+[workspace]

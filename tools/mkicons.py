@@ -210,6 +210,29 @@ def feeds():
     return g
 
 
+def davsync():
+    g = new()
+    # A calendar page inside two arrows going round: syncing.
+    rect(g, 10, 10, 21, 21)
+    fill(g, 10, 10, 21, 13)
+    for x in (13, 16, 19):
+        for y in (16, 19):
+            px(g, x, y)
+    cx = cy = 15.5
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - cx, y - cy)
+            a = math.degrees(math.atan2(y - cy, x - cx)) % 360
+            # the top arc runs left to right, the bottom one right to left
+            if 12.0 <= d <= 14.2 and (205 <= a <= 340 or 25 <= a <= 160):
+                px(g, x, y)
+    # their heads: at the top arc's right end pointing down, the bottom's left end up
+    for i in range(4):
+        hline(g, 24 + i, 30 - i, 12 + i)
+        hline(g, 1 + i, 7 - i, 19 - i)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -229,4 +252,5 @@ write(os.path.join(apps, "cards.pda", "icon.pbm"), cards(), "Cards")
 write(os.path.join(apps, "tens.pda", "icon.pbm"), tens(), "Tens")
 write(os.path.join(apps, "browser.pda", "icon.pbm"), browser(), "Browser")
 write(os.path.join(apps, "feeds.pda", "icon.pbm"), feeds(), "Feeds")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds")
+write(os.path.join(apps, "davsync.pda", "icon.pbm"), davsync(), "DAV Sync")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync")
