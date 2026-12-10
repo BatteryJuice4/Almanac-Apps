@@ -19,7 +19,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
-use pda::ctl::{self, style, Kind, Rect};
+use pda::ctl::{self, Kind, Rect};
 use pda::dialog;
 use pda::fs::{self, DocKind};
 use pda::{AlertKind, App, Color, Event, Font, Key, Location};
@@ -190,8 +190,7 @@ impl Maps {
         x += button(B_GPS, x, y, 0, "GPS") + 4;
         let _ = ctl::add(STATUS, Kind::Label, Rect::new(x, y + 2, s.width - x - 1, Font::Small.height()), "", 0);
         let _ = ctl::set_font(STATUS, Font::Small);
-        let _ = ctl::add(INFO, Kind::Label, Rect::new(12, 60, s.width - 24, 120), "", 0);
-        let _ = ctl::set_style(INFO, style::LABEL_WRAP);
+        let _ = ctl::add(INFO, Kind::TextView, Rect::new(8, 40, s.width - 16, self.bottom() - 44), "", 0);
         let _ = ctl::show(INFO, false);
         self.top = 18;
         let h = self.bottom() - self.top - 1;
@@ -219,8 +218,7 @@ impl Maps {
     fn draw_map(&mut self) {
         let (w, h, top) = (self.canvas.w, self.canvas.h, self.top);
         let Some(m) = self.map.as_mut() else {
-            pda::fill_rect(0, top, w, h, Color::BG);
-            return;
+            return; // the form shows why (no_maps)
         };
         let mut labels = {
             let names = &mut m.names;
@@ -278,9 +276,12 @@ impl Maps {
     fn no_maps(&mut self, msg: &str) {
         self.map = None;
         self.show_all();
-        let _ = ctl::set_text(INFO, msg);
+        let _ = ctl::set_long_text(INFO, msg); // longer than a label holds
         let _ = ctl::show(INFO, true);
-        ctl::draw(INFO);
+        for b in [B_IN, B_OUT, B_FIND, B_GPS] {
+            let _ = ctl::show(b, false);
+        }
+        pda::form_draw();
     }
 
     /// Opens a map file of PDA/maps/; false (after saying why) if it can't be read.
@@ -318,11 +319,12 @@ impl Maps {
             Err(_) => return self.no_maps("This system is too old for Maps: update it first."),
         };
         if list.is_empty() {
-            return self.no_maps("No maps on the card yet. Make one on a computer from OpenStreetMap data (see the Maps guide) and copy it to the card's PDA/maps folder.");
+            return self.no_maps("**No maps on the card yet.**\n\nMake one on a computer from OpenStreetMap data with the Almanac Apps' mkmap tool, and copy it to the card's PDA/maps folder.");
         }
         let cur = self.map.as_ref().and_then(|m| list.iter().position(|n| *n == m.file));
         if let Some(i) = dialog::choose("Open Map", &list, cur) {
             if self.open(&list[i]) {
+                self.layout(); // the buttons back, after "no maps"
                 self.save_state();
             }
         }
@@ -684,7 +686,7 @@ impl App for Maps {
                 return m;
             }
             Ok(list) if list.is_empty() => {
-                m.no_maps("No maps on the card yet. Make one on a computer from OpenStreetMap data (see the Maps guide) and copy it to the card's PDA/maps folder.");
+                m.no_maps("**No maps on the card yet.**\n\nMake one on a computer from OpenStreetMap data with the Almanac Apps' mkmap tool, and copy it to the card's PDA/maps folder.");
                 return m;
             }
             Ok(list) => {

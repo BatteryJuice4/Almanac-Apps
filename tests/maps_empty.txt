@@ -1,0 +1,8 @@
+# themes: both
+# Maps with no map files on the card: it says how to get one.
+copydir @BUILT@/maps.pda /sd/PDA/apps/maps.pda
+usb connect
+usb eject
+app maps
+wait 200
+check maps_empty_$THEME
