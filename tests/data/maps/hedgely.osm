@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="mkhedgely">
+ <node id="1" lat="51.7600000" lon="-1.2500000"/>
+ <node id="2" lat="51.7600000" lon="-1.2404000"/>
+ <node id="3" lat="51.7610000" lon="-1.2340000"/>
+ <node id="4" lat="51.7610000" lon="-1.2276000"/>
+ <node id="5" lat="51.7600000" lon="-1.2180000"/>
+ <node id="6" lat="51.7500000" lon="-1.2340000"/>
+ <node id="7" lat="51.7560000" lon="-1.2340000"/>
+ <node id="8" lat="51.7610000" lon="-1.2340000"/>
+ <node id="9" lat="51.7660000" lon="-1.2356000"/>
+ <node id="10" lat="51.7700000" lon="-1.2356000"/>
+ <node id="11" lat="51.7560000" lon="-1.2340000"/>
+ <node id="12" lat="51.7560000" lon="-1.2276000"/>
+ <node id="13" lat="51.7540000" lon="-1.2244000"/>
+ <node id="14" lat="51.7600000" lon="-1.2436000"/>
+ <node id="15" lat="51.7640000" lon="-1.2436000"/>
+ <node id="16" lat="51.7650000" lon="-1.2404000"/>
+ <node id="17" lat="51.7610000" lon="-1.2276000"/>
+ <node id="18" lat="51.7650000" lon="-1.2260000"/>
+ <node id="19" lat="51.7680000" lon="-1.2292000"/>
+ <node id="20" lat="51.7650000" lon="-1.2404000"/>
+ <node id="21" lat="51.7660000" lon="-1.2356000"/>
+ <node id="22" lat="51.7520000" lon="-1.2500000"/>
+ <node id="23" lat="51.7530000" lon="-1.2180000"/>
+ <node id="24" lat="51.7570000" lon="-1.2500000"/>
+ <node id="25" lat="51.7575000" lon="-1.2420000"/>
+ <node id="26" lat="51.7570000" lon="-1.2372000"/>
+ <node id="27" lat="51.7580000" lon="-1.2308000"/>
+ <node id="28" lat="51.7575000" lon="-1.2244000"/>
+ <node id="29" lat="51.7580000" lon="-1.2180000"/>
+ <node id="30" lat="51.7580000" lon="-1.2308000"/>
+ <node id="31" lat="51.7565000" lon="-1.2324000"/>
+ <node id="32" lat="51.7566000" lon="-1.2292000"/>
+ <node id="33" lat="51.7576000" lon="-1.2276000"/>
+ <node id="34" lat="51.7610000" lon="-1.2484000"/>
+ <node id="35" lat="51.7610000" lon="-1.2444000"/>
+ <node id="36" lat="51.7640000" lon="-1.2444000"/>
+ <node id="37" lat="51.7640000" lon="-1.2484000"/>
+ <node id="38" lat="51.7620000" lon="-1.2260000"/>
+ <node id="39" lat="51.7620000" lon="-1.2180000"/>
+ <node id="40" lat="51.7680000" lon="-1.2180000"/>
+ <node id="41" lat="51.7680000" lon="-1.2244000"/>
+ <node id="42" lat="51.7606000" lon="-1.2388000"/>
+ <node id="43" lat="51.7606000" lon="-1.2378400"/>
+ <node id="44" lat="51.7609000" lon="-1.2378400"/>
+ <node id="45" lat="51.7609000" lon="-1.2388000"/>
+ <node id="46" lat="51.7606000" lon="-1.2372000"/>
+ <node id="47" lat="51.7606000" lon="-1.2362400"/>
+ <node id="48" lat="51.7609000" lon="-1.2362400"/>
+ <node id="49" lat="51.7609000" lon="-1.2372000"/>
+ <node id="50" lat="51.7616000" lon="-1.2324000"/>
+ <node id="51" lat="51.7616000" lon="-1.2314400"/>
+ <node id="52" lat="51.7619000" lon="-1.2314400"/>
+ <node id="53" lat="51.7619000" lon="-1.2324000"/>
+ <node id="54" lat="51.7616000" lon="-1.2308000"/>
+ <node id="55" lat="51.7616000" lon="-1.2298400"/>
+ <node id="56" lat="51.7619000" lon="-1.2298400"/>
+ <node id="57" lat="51.7619000" lon="-1.2308000"/>
+ <node id="58" lat="51.7596000" lon="-1.2324000"/>
+ <node id="59" lat="51.7596000" lon="-1.2314400"/>
+ <node id="60" lat="51.7599000" lon="-1.2314400"/>
+ <node id="61" lat="51.7599000" lon="-1.2324000"/>
+ <node id="62" lat="51.7594000" lon="-1.2388000"/>
+ <node id="63" lat="51.7594000" lon="-1.2378400"/>
+ <node id="64" lat="51.7597000" lon="-1.2378400"/>
+ <node id="65" lat="51.7597000" lon="-1.2388000"/>
+ <node id="66" lat="51.7605000" lon="-1.2340000">
+  <tag k="place" v="town"/>
+  <tag k="name" v="Hedgely"/>
+ </node>
+ <node id="67" lat="51.7690000" lon="-1.2356000">
+  <tag k="place" v="village"/>
+  <tag k="name" v="Upper Hedgely"/>
+ </node>
+ <node id="68" lat="51.7603000" lon="-1.2365600">
+  <tag k="amenity" v="pub"/>
+  <tag k="name" v="The Plough"/>
+ </node>
+ <node id="69" lat="51.7625000" lon="-1.2333600">
+  <tag k="amenity" v="place_of_worship"/>
+  <tag k="name" v="St Anne's Church"/>
+ </node>
+ <node id="70" lat="51.7526000" lon="-1.2340000">
+  <tag k="railway" v="station"/>
+  <tag k="name" v="Hedgely Station"/>
+ </node>
+ <node id="71" lat="51.7620000" lon="-1.2452000">
+  <tag k="amenity" v="cafe"/>
+  <tag k="name" v="Café Béa"/>
+ </node>
+ <way id="1">
+  <nd ref="1"/>
+  <nd ref="2"/>
+  <nd ref="3"/>
+  <nd ref="4"/>
+  <nd ref="5"/>
+  <tag k="highway" v="primary"/>
+  <tag k="name" v="High Street"/>
+ </way>
+ <way id="2">
+  <nd ref="6"/>
+  <nd ref="7"/>
+  <nd ref="8"/>
+  <nd ref="9"/>
+  <nd ref="10"/>
+  <tag k="highway" v="tertiary"/>
+  <tag k="name" v="Church Road"/>
+ </way>
+ <way id="3">
+  <nd ref="11"/>
+  <nd ref="12"/>
+  <nd ref="13"/>
+  <tag k="highway" v="residential"/>
+  <tag k="name" v="Mill Lane"/>
+ </way>
+ <way id="4">
+  <nd ref="14"/>
+  <nd ref="15"/>
+  <nd ref="16"/>
+  <tag k="highway" v="residential"/>
+  <tag k="name" v="Orchard Close"/>
+ </way>
+ <way id="5">
+  <nd ref="17"/>
+  <nd ref="18"/>
+  <nd ref="19"/>
+  <tag k="highway" v="residential"/>
+  <tag k="name" v="Nightingale Way"/>
+ </way>
+ <way id="6">
+  <nd ref="20"/>
+  <nd ref="21"/>
+  <tag k="highway" v="footway"/>
+ </way>
+ <way id="7">
+  <nd ref="22"/>
+  <nd ref="23"/>
+  <tag k="railway" v="rail"/>
+  <tag k="name" v="Wend Valley Line"/>
+ </way>
+ <way id="8">
+  <nd ref="24"/>
+  <nd ref="25"/>
+  <nd ref="26"/>
+  <nd ref="27"/>
+  <nd ref="28"/>
+  <nd ref="29"/>
+  <tag k="waterway" v="river"/>
+  <tag k="name" v="River Wend"/>
+ </way>
+ <way id="9">
+  <nd ref="30"/>
+  <nd ref="31"/>
+  <nd ref="32"/>
+  <nd ref="33"/>
+  <nd ref="30"/>
+  <tag k="natural" v="water"/>
+  <tag k="name" v="Swan Pool"/>
+ </way>
+ <way id="10">
+  <nd ref="34"/>
+  <nd ref="35"/>
+  <nd ref="36"/>
+  <nd ref="37"/>
+  <nd ref="34"/>
+  <tag k="leisure" v="park"/>
+  <tag k="name" v="Hedgely Park"/>
+ </way>
+ <way id="11">
+  <nd ref="38"/>
+  <nd ref="39"/>
+  <nd ref="40"/>
+  <nd ref="41"/>
+  <nd ref="38"/>
+  <tag k="landuse" v="forest"/>
+  <tag k="name" v="Long Wood"/>
+ </way>
+ <way id="12">
+  <nd ref="42"/>
+  <nd ref="43"/>
+  <nd ref="44"/>
+  <nd ref="45"/>
+  <nd ref="42"/>
+  <tag k="building" v="yes"/>
+ </way>
+ <way id="13">
+  <nd ref="46"/>
+  <nd ref="47"/>
+  <nd ref="48"/>
+  <nd ref="49"/>
+  <nd ref="46"/>
+  <tag k="building" v="yes"/>
+ </way>
+ <way id="14">
+  <nd ref="50"/>
+  <nd ref="51"/>
+  <nd ref="52"/>
+  <nd ref="53"/>
+  <nd ref="50"/>
+  <tag k="building" v="yes"/>
+ </way>
+ <way id="15">
+  <nd ref="54"/>
+  <nd ref="55"/>
+  <nd ref="56"/>
+  <nd ref="57"/>
+  <nd ref="54"/>
+  <tag k="building" v="yes"/>
+ </way>
+ <way id="16">
+  <nd ref="58"/>
+  <nd ref="59"/>
+  <nd ref="60"/>
+  <nd ref="61"/>
+  <nd ref="58"/>
+  <tag k="building" v="yes"/>
+ </way>
+ <way id="17">
+  <nd ref="62"/>
+  <nd ref="63"/>
+  <nd ref="64"/>
+  <nd ref="65"/>
+  <nd ref="62"/>
+  <tag k="building" v="yes"/>
+ </way>
+</osm>

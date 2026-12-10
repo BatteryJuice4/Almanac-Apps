@@ -1,0 +1,13 @@
+[package]
+name = "omap"
+description = "Offline maps for Almanac card apps: the map file (tools/mkmap.py), drawing it in 1 bit, search, GPX, distances"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+libm = "0.2"
+
+# Its own workspace: the apps use it by path.
+[workspace]
