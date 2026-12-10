@@ -32,6 +32,7 @@ use bible::books::Group;
 use bible::markup::{notes, verse_text};
 use bible::marks::{self, Kind as MarkKind, Marks, Place};
 use bible::search::{self, Index, Query};
+use bible::convert::{self, Import, Step, Store};
 use bible::{refs, render, Bible, Source};
 
 const VIEW: u16 = 1;
@@ -54,6 +55,12 @@ const M_FIND: u16 = 3;
 const M_COPY: u16 = 4;
 const M_ABOUT: u16 = 5;
 const M_MARKS: u16 = 6;
+const M_IMPORT: u16 = 7;
+const M_DELETE: u16 = 8;
+const B_IMPORT: u16 = 14;
+/// Heap for the search index's lists while importing (`convert.rs`): the app heap is
+/// 1.5 MB on the smallest device, and an import peaks at about this plus 160 KB.
+const IMPORT_BUDGET: u32 = 640 * 1024;
 
 const RESULTS: usize = 100;
 const GROUPS: [&str; 4] = ["Old Testament", "Deuterocanon", "New Testament", "Other Books"];
@@ -85,6 +92,38 @@ enum Screen {
     Search,
     Note,
     Marks,
+    Message,
+}
+
+/// The app's folder as the importer's store (`pda.h` revision 36's calls).
+struct Folder;
+
+impl Store for Folder {
+    fn size(&mut self, name: &str) -> Option<u32> {
+        fs::size(name).ok().map(|n| n as u32)
+    }
+    fn read(&mut self, name: &str, off: u32, len: usize) -> Option<Vec<u8>> {
+        File(name.to_string()).read(off, len)
+    }
+    fn write(&mut self, name: &str, data: &[u8]) -> bool {
+        fs::write(name, data).is_ok()
+    }
+    fn append(&mut self, name: &str, data: &[u8]) -> bool {
+        fs::append(name, data).is_ok()
+    }
+    fn rename(&mut self, from: &str, to: &str) -> bool {
+        let _ = fs::remove(to);
+        fs::rename(from, to).is_ok()
+    }
+    fn remove(&mut self, name: &str) {
+        let _ = fs::remove(name);
+    }
+}
+
+/// A name for a translation's file from its abbreviation: "web.bible".
+fn file_name(abbr: &str) -> String {
+    let stem: String = abbr.chars().filter(|c| c.is_ascii_alphanumeric()).take(20).collect::<String>().to_ascii_lowercase();
+    format!("{}.bible", if stem.is_empty() { "imported" } else { &stem })
 }
 
 struct BibleApp {
@@ -207,12 +246,131 @@ impl BibleApp {
 
     /// A screen with only a message (no translations, or a system too old).
     fn message(&mut self, msg: &str) {
+        self.screen = Screen::Message;
         ctl::clear();
         let s = pda::screen();
         pda::title("Bible");
         let _ = ctl::add(INFO, Kind::TextView, Rect::new(8, 26, s.width - 16, bottom() - 30), "", 0);
         let _ = ctl::set_long_text(INFO, msg);
+        if pda::api_version().1 >= 36 && !convert::sources(&mut Folder, &fs::list()).is_empty() {
+            button(B_IMPORT, 1, "Import...");
+        }
         pda::form_draw();
+    }
+
+    fn no_bible(&mut self) {
+        self.message(
+            "**No Bible yet.**\n\nCopy a translation to the card's PDA/appdata/bible folder: a .bible file (the Almanac Apps' getbibles tool makes the King James Version, the World English Bible and the Berean Standard Bible), or a translation's USFM files or a zip of them, such as eBible.org's, then choose Import.",
+        );
+    }
+
+    // ---- importing ----
+
+    fn import(&mut self) {
+        if pda::api_version().1 < 36 {
+            pda::alert(AlertKind::Error, "Import", "Importing needs a newer system (revision 36): update it first.", "OK");
+            return;
+        }
+        let names = fs::list();
+        let srcs = convert::sources(&mut Folder, &names);
+        if srcs.is_empty() {
+            pda::alert(
+                AlertKind::Info,
+                "Import",
+                "Copy a translation's USFM files (.usfm or .sfm), or a zip of them such as eBible.org's, to the card's PDA/appdata/bible folder first.",
+                "OK",
+            );
+            return;
+        }
+        // the zip's name as the title to start from ("engwebp_usfm.zip": "engwebp")
+        let used: Vec<String> = {
+            let mut v: Vec<String> = srcs.iter().map(|s| match s {
+                convert::Src::File(n) => n.clone(),
+                convert::Src::Zip(z, _) => z.clone(),
+            }).collect();
+            v.dedup();
+            v
+        };
+        let guess = match &srcs[0] {
+            convert::Src::Zip(z, _) => z.trim_end_matches(".zip").trim_end_matches(".ZIP").trim_end_matches("_usfm").to_string(),
+            convert::Src::File(_) => String::new(),
+        };
+        let Some(title) = dialog::prompt("Import", "Title:", &guess, dialog::Input::Text, 60) else { return };
+        let title = title.trim().to_string();
+        if title.is_empty() {
+            return;
+        }
+        let first: String = title.split_whitespace().filter_map(|w| w.chars().next()).filter(|c| c.is_alphanumeric()).collect::<String>().to_uppercase();
+        let abbr0 = if first.len() >= 2 { first.chars().take(5).collect() } else { title.chars().filter(|c| c.is_ascii_alphanumeric()).take(5).collect::<String>().to_uppercase() };
+        let Some(abbr) = dialog::prompt("Import", "Abbreviation:", &abbr0, dialog::Input::Text, 8) else { return };
+        let abbr = abbr.trim().to_string();
+        let out = file_name(&abbr);
+        if fs::size(&out).is_ok() && pda::alert(AlertKind::Confirm, "Import", &format!("Replace {}?", out), "Replace|Cancel") != Some(0) {
+            return;
+        }
+        let date = today();
+        let src_names = used.join(", ");
+        let about = [("title", title.as_str()), ("abbr", abbr.as_str()), ("source", src_names.as_str()), ("converted", date.as_str())];
+        let mut imp = Import::new(&mut Folder, srcs, &about, &out);
+        dialog::progress_open("Import", "Looking at the files");
+        let mut shown = (u32::MAX, String::new());
+        let result = loop {
+            match imp.step(&mut Folder, IMPORT_BUDGET) {
+                Step::Working(p, what) => {
+                    let msg = if what != shown.1 { Some(what.as_str()) } else { None };
+                    if (p != shown.0 || msg.is_some()) && !dialog::progress_set(p, msg) {
+                        convert::clean(&mut Folder);
+                        break None;
+                    }
+                    shown = (p, what);
+                }
+                Step::Done => break Some(Ok(())),
+                Step::Failed(why) => break Some(Err(why)),
+            }
+        };
+        dialog::progress_close();
+        match result {
+            None => dialog::status(Some("Import cancelled"), 0),
+            Some(Err(why)) => {
+                pda::alert(AlertKind::Error, "Import", &why, "OK");
+            }
+            Some(Ok(())) => {
+                let mut msg = format!("{}: {} books, {} verses.", title, imp.books(), imp.verses());
+                if !imp.skipped.is_empty() {
+                    msg.push_str(&format!(" {} files weren't books and were left out.", imp.skipped.len()));
+                }
+                msg.push_str(" Remove the files it was made from?");
+                if pda::alert(AlertKind::Confirm, "Imported", &msg, "Remove|Keep") == Some(0) {
+                    for n in &used {
+                        let _ = fs::remove(n);
+                    }
+                }
+                self.files = bible_files();
+                let place = self.bible().map(|b| format!("{} {}", b.books[b.book_of(self.chapter)].code, b.chapters[self.chapter].number)).unwrap_or_default();
+                if self.open(&out, &place) {
+                    self.show_read();
+                }
+            }
+        }
+    }
+
+    fn delete_translation(&mut self) {
+        let name = self.file.0.clone();
+        let title = self.bible().map(|b| b.about("title").to_string()).unwrap_or_default();
+        if pda::alert(AlertKind::Warning, "Delete Translation", &format!("Delete {} ({}) from the card? Bookmarks, highlights and notes stay.", title, name), "Delete|Cancel") != Some(0) {
+            return;
+        }
+        let _ = fs::remove(&name);
+        self.files = bible_files();
+        self.bible = None;
+        self.index = None;
+        match self.files.first().cloned() {
+            Some(n) if self.open(&n, "") => self.show_read(),
+            _ => {
+                self.file = File(String::new());
+                self.no_bible();
+            }
+        }
     }
 
     // ---- reading ----
@@ -762,6 +920,7 @@ impl BibleApp {
                 }
             }
             (Screen::Marks, B_CANCEL) => self.show_read(),
+            (Screen::Message, B_IMPORT) => self.import(),
             (Screen::Search, P_SCOPE) if value >= 0 => {
                 self.scope = value as usize;
                 if !ctl::field_text(FIELD).trim().is_empty() {
@@ -788,10 +947,12 @@ impl BibleApp {
     }
 
     fn menu(&mut self, id: u16) {
-        if self.bible.is_none() && id != M_ABOUT {
+        if self.bible.is_none() && id != M_ABOUT && id != M_IMPORT {
             return;
         }
         match id {
+            M_IMPORT => self.import(),
+            M_DELETE => self.delete_translation(),
             M_GOTO => self.show_books(),
             M_SEARCH => self.show_search(),
             M_MARKS => self.show_marks(),
@@ -856,6 +1017,8 @@ impl App for BibleApp {
             ("Bible", M_MARKS, "Bookmarks...", Some('B')),
             ("Bible", M_FIND, "Find in Chapter...", Some('F')),
             ("Bible", M_COPY, "Copy Chapter", None),
+            ("Options", M_IMPORT, "Import Translation...", None),
+            ("Options", M_DELETE, "Delete Translation...", None),
             ("Options", M_ABOUT, "About Bible", None),
         ] {
             let _ = pda::menu::add(m, id, label, key);
@@ -889,9 +1052,7 @@ impl App for BibleApp {
         let pick = if a.files.contains(&last) { Some(last) } else { a.files.first().cloned() };
         match pick {
             Some(name) if a.open(&name, &state_get(&st, "place")) => a.show_read(),
-            _ => a.message(
-                "**No Bible yet.**\n\nCopy a translation (a .bible file) to the card's PDA/appdata/bible folder. The Almanac Apps' getbibles tool makes the King James Version, the World English Bible and the Berean Standard Bible.",
-            ),
+            _ => a.no_bible(),
         }
         a
     }

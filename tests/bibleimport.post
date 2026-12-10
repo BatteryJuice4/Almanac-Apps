@@ -1,0 +1,6 @@
+#!/bin/sh
+# After tests/bibleimport.txt: the new file is there, the zip and the working files gone.
+d="$1/sd/PDA/appdata/bible"
+[ -s "$d/kjv.bible" ] || { echo "bibleimport.post: no kjv.bible: $(ls "$d")"; exit 1; }
+left=$(ls "$d" | grep -E '\.zip$|^conv-')
+[ -z "$left" ] || { echo "bibleimport.post: left behind: $left"; exit 1; }

@@ -79,7 +79,9 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   "ALBIB" version 1: reader and writer; format at its top), `search.rs` (the index at
   the file's end: folded words, verse lists; phrases checked against the text), `refs.rs`
   (typed references), `render.rs` (text-view Markdown: links `v:`, `n:`, `b:`, `c:`,
-  `r:`), `fold.rs`. Used by Bible (`apps/bible.pda`; the package is named `bibleapp`, as
+  `r:`; `chapter_styled` for revision 35), `fold.rs`, `marks.rs` (bookmarks, highlights,
+  notes), `convert.rs` (making a file a step at a time through a `Store`: the device's
+  importer and the PC's `make`, the same bytes; `zip.rs`, `inflate.rs`). Used by Bible (`apps/bible.pda`; the package is named `bibleapp`, as
   the crate takes `bible`) and by `tools/mkbible` (a PC program on the same crate);
   `tools/getbibles.sh` downloads and converts the KJV, WEB and BSB (`--test-data` remakes
   `tests/data/bible/`: cut chapters as USFM and their `.bible` files). The file is the

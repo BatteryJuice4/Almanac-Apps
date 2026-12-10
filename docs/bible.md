@@ -152,7 +152,7 @@ being read.
 
 ## Built so far (2026-12-10)
 
-Steps 1 to 4 are done in the simulator (untested on hardware):
+Steps 1 to 4 and step 5's USFM half are done in the simulator (untested on hardware):
 
 - `crates/bible`: the format (reader and writer, `file.rs`), USFM (`usfm.rs`), the search
   index (`search.rs`), typed references (`refs.rs`), chapters as text-view Markdown
@@ -171,6 +171,22 @@ Steps 1 to 4 are done in the simulator (untested on hardware):
   Jesus red on colour screens, highlights as yellow/green/blue (underline/box/dotted in
   mono), a small "note" link after a verse with a note. Test `tests/bible.txt` (and
   `tests/bible.post` for the files).
+- **Importing on the device** (Options ▸ Import Translation..., or the Import button when
+  there is no Bible yet): USFM files (`.usfm`, `.sfm`, `.ptx`) or zips of them (stored
+  or deflated, such as eBible.org's `*_usfm.zip`) in the app's folder become a `.bible`
+  file named by the abbreviation asked for; the sources can be removed after.
+  `crates/bible/src/convert.rs` does it a step at a time with a progress box (Cancel
+  works): a zipped book is inflated to a working file (`inflate.rs`, our own, streamed
+  with a 32 KB window; `zip.rs`), each book is read a few chapters at a time
+  (`usfm::Parser`), verse records, text and index blocks are appended to working files
+  (`conv-*.tmp`) with revision 36's calls, and the index is built in passes by a word's
+  first byte so its lists fit the heap. `make` on the PC runs the same code, so the PC
+  and the device write the same bytes (checked: the KJV, WEB and BSB zips imported as
+  `make` writes them, `crates/bible/tests/import.rs` with `BIBLE_ZIP`). Measured on the
+  PC (`tests/memory.rs`): the heap peaks under 800 KB with the app's 640 KB index budget,
+  under 370 KB while reading books; about 1,000-1,400 steps a translation. Options ▸
+  Delete Translation... removes one (marks and notes stay). Test `tests/bibleimport.txt`.
+  Still to come in step 5: OSIS, Zefania, USX and VPL/tab sources.
 
 Where it differs from the plan above, and why:
 
@@ -185,9 +201,10 @@ Where it differs from the plan above, and why:
   books' names follow their records in the books section. **Search** splits words at
   apostrophes ("LORD's" is found by "lord").
 - **Strong's numbers** are dropped (flag bit 0 stays clear) until step 7.
-- **Converting on the device (step 5)** uses revision 36's `pda_file_append`,
-  `pda_file_write_at` and `pda_file_rename` (approved 2026-12-10): a 6 MB translation is
-  written in parts from the 1.5 MB app heap.
+- **Converting on the device** uses revision 36's `pda_file_append` and
+  `pda_file_rename` (approved 2026-12-10): a 6 MB translation is written in parts from
+  the 1.5 MB app heap. **Sources go in the app's folder itself**, not an `import/`
+  folder (no subfolders); a zip's own folders are fine.
 - Verse ranges longer than 255 verses lose their end (no translation has one).
 
 ## Open questions for later

@@ -199,64 +199,82 @@ fn verse_from(r: &[u8]) -> Verse {
     Verse { label: Label { num, to, part: r[3] }, offset: u32_at(r, 4) }
 }
 
-/// Writes a translation: its about lines and its books (any order: listed in the
-/// app's order, unknown books after the known ones, as the file had them).
-pub fn write(about: &[(&str, &str)], books_in: &[usfm::Book], index: &[u8]) -> Vec<u8> {
-    let mut books: Vec<&usfm::Book> = books_in.iter().filter(|b| !b.chapters.is_empty()).collect();
-    books.sort_by_key(|b| books::order(&b.code)); // stable: unknown books keep their order
-    let mut flags = 0;
-    let mut about_s = String::new();
-    for (k, v) in about {
-        if !v.is_empty() {
-            about_s.push_str(k);
-            about_s.push('=');
-            about_s.push_str(&v.replace('\n', " "));
-            about_s.push('\n');
+/// A book in a file being written.
+#[derive(Clone, Debug)]
+pub struct BookMeta {
+    pub code: String,
+    pub group: Group,
+    pub names: [String; 3], // long, short, abbreviation
+    pub chapters: u16,
+    pub first: u32,
+}
+
+/// Writes a translation a book at a time (`convert.rs` drives it): each book's verse
+/// records and text are handed back to be appended to working files; the header and the
+/// tables before them (`head`) are made at the end, when every size is known. Books must
+/// come in the order they are listed (`books::order`).
+pub struct Builder {
+    pub flags: u32,
+    pub about: String,
+    pub books: Vec<BookMeta>,
+    pub chapters: Vec<ChapterInfo>,
+    pub verses: u32,
+    pub text_len: u32,
+}
+
+impl Builder {
+    pub fn new(about: &[(&str, &str)]) -> Builder {
+        let mut flags = 0;
+        let mut s = String::new();
+        for (k, v) in about {
+            if !v.is_empty() {
+                s.push_str(k);
+                s.push('=');
+                s.push_str(&v.replace('\n', " "));
+                s.push('\n');
+            }
+            if *k == "dir" && *v == "rtl" {
+                flags |= F_RTL;
+            }
         }
-        if *k == "dir" && *v == "rtl" {
-            flags |= F_RTL;
-        }
+        Builder { flags, about: s, books: Vec::new(), chapters: Vec::new(), verses: 0, text_len: 0 }
     }
-    // books and their names
-    let mut recs = Vec::new();
-    let mut names = Vec::new();
-    let names_base = books.len() * 16;
-    let mut ch_index = 0u32;
-    for b in &books {
-        let mut code = [0u8; 4];
-        for (i, c) in b.code.bytes().take(3).enumerate() {
-            code[i] = c;
-        }
-        recs.extend_from_slice(&code);
-        let group = books::known(&b.code).map(|(_, k)| k.group).unwrap_or(Group::Other);
-        recs.push(group as u8);
-        recs.push(0);
-        put16(&mut recs, b.chapters.len() as u16);
-        put32(&mut recs, ch_index);
-        put32(&mut recs, (names_base + names.len()) as u32);
+
+    /// Adds a whole book: returns its verse records and its text, to append in that order
+    /// to the verses and the text.
+    pub fn add_book(&mut self, b: &usfm::Book) -> (Vec<u8>, Vec<u8>) {
+        self.start_book(b);
+        self.add_chapters(&b.chapters)
+    }
+
+    /// Starts a book (its code and names; chapters come with `add_chapters`).
+    pub fn start_book(&mut self, b: &usfm::Book) {
         let k = books::known(&b.code).map(|(_, k)| k);
         let pick = |own: &str, fallback: Option<&str>| if own.is_empty() { fallback.unwrap_or(&b.code).to_string() } else { own.to_string() };
-        for n in [pick(&b.name, k.map(|k| k.name)), pick(&b.short, k.map(|k| k.short)), pick(&b.abbr, k.map(|k| k.abbr))] {
-            names.extend_from_slice(n.as_bytes());
-            names.push(0);
-        }
-        ch_index += b.chapters.len() as u32;
+        self.books.push(BookMeta {
+            code: b.code.clone(),
+            group: k.map(|k| k.group).unwrap_or(Group::Other),
+            names: [pick(&b.name, k.map(|k| k.name)), pick(&b.short, k.map(|k| k.short)), pick(&b.abbr, k.map(|k| k.abbr))],
+            chapters: 0,
+            first: self.chapters.len() as u32,
+        });
     }
-    // chapters, verses and text
-    let mut chs = Vec::new();
-    let mut vs = Vec::new();
-    let mut text = Vec::new();
-    let mut v_index = 0u32;
-    for b in &books {
-        for c in &b.chapters {
+
+    /// Adds chapters to the book last started: their verse records and text, to append.
+    pub fn add_chapters(&mut self, chapters: &[usfm::Chapter]) -> (Vec<u8>, Vec<u8>) {
+        let mut vs = Vec::new();
+        let mut text = Vec::new();
+        for c in chapters {
             if c.text.contains(&RED_ON) {
-                flags |= F_RED;
+                self.flags |= F_RED;
             }
-            put32(&mut chs, text.len() as u32);
-            put32(&mut chs, c.text.len() as u32);
-            put16(&mut chs, c.number);
-            put16(&mut chs, c.verses.len() as u16);
-            put32(&mut chs, v_index);
+            self.chapters.push(ChapterInfo {
+                text_off: self.text_len + text.len() as u32,
+                text_len: c.text.len() as u32,
+                number: c.number,
+                verses: c.verses.len() as u16,
+                first_verse: self.verses,
+            });
             for v in &c.verses {
                 put16(&mut vs, v.label.num);
                 let d = if v.label.to > v.label.num { v.label.to - v.label.num } else { 0 };
@@ -264,45 +282,79 @@ pub fn write(about: &[(&str, &str)], books_in: &[usfm::Book], index: &[u8]) -> V
                 vs.push(v.label.part);
                 put32(&mut vs, v.offset);
             }
-            v_index += c.verses.len() as u32;
+            self.verses += c.verses.len() as u32;
             text.extend_from_slice(&c.text);
         }
+        self.text_len += text.len() as u32;
+        if let Some(b) = self.books.last_mut() {
+            b.chapters += chapters.len() as u16;
+        }
+        (vs, text)
     }
-    let mut out = Vec::with_capacity(HEADER + about_s.len() + recs.len() + names.len() + chs.len() + vs.len() + text.len() + index.len());
-    out.extend_from_slice(MAGIC);
-    put16(&mut out, VERSION);
-    put32(&mut out, flags);
-    let about_off = HEADER as u32;
-    let books_off = about_off + about_s.len() as u32;
-    let ch_off = books_off + (recs.len() + names.len()) as u32;
-    let v_off = ch_off + chs.len() as u32;
-    let t_off = v_off + vs.len() as u32;
-    let i_off = t_off + text.len() as u32;
-    for v in [
-        about_off,
-        about_s.len() as u32,
-        books_off,
-        books.len() as u32,
-        ch_off,
-        (chs.len() / 16) as u32,
-        v_off,
-        v_index,
-        t_off,
-        text.len() as u32,
-        if index.is_empty() { 0 } else { i_off },
-        index.len() as u32,
-    ] {
-        put32(&mut out, v);
+
+    /// The header, about, books and chapters: what comes before the verses, the text and
+    /// the search index (`index_len` bytes; 0 for none).
+    pub fn head(&self, index_len: u32) -> Vec<u8> {
+        let mut recs = Vec::new();
+        let mut names = Vec::new();
+        let names_base = self.books.len() * 16;
+        for b in &self.books {
+            let mut code = [0u8; 4];
+            for (i, c) in b.code.bytes().take(3).enumerate() {
+                code[i] = c;
+            }
+            recs.extend_from_slice(&code);
+            recs.push(b.group as u8);
+            recs.push(0);
+            put16(&mut recs, b.chapters);
+            put32(&mut recs, b.first);
+            put32(&mut recs, (names_base + names.len()) as u32);
+            for n in &b.names {
+                names.extend_from_slice(n.as_bytes());
+                names.push(0);
+            }
+        }
+        let mut chs = Vec::with_capacity(self.chapters.len() * 16);
+        for c in &self.chapters {
+            put32(&mut chs, c.text_off);
+            put32(&mut chs, c.text_len);
+            put16(&mut chs, c.number);
+            put16(&mut chs, c.verses);
+            put32(&mut chs, c.first_verse);
+        }
+        let about_off = HEADER as u32;
+        let books_off = about_off + self.about.len() as u32;
+        let ch_off = books_off + (recs.len() + names.len()) as u32;
+        let v_off = ch_off + chs.len() as u32;
+        let t_off = v_off + self.verses * 8;
+        let i_off = t_off + self.text_len;
+        let mut out = Vec::with_capacity(v_off as usize);
+        out.extend_from_slice(MAGIC);
+        put16(&mut out, VERSION);
+        put32(&mut out, self.flags);
+        for v in [
+            about_off,
+            self.about.len() as u32,
+            books_off,
+            self.books.len() as u32,
+            ch_off,
+            self.chapters.len() as u32,
+            v_off,
+            self.verses,
+            t_off,
+            self.text_len,
+            if index_len == 0 { 0 } else { i_off },
+            index_len,
+        ] {
+            put32(&mut out, v);
+        }
+        out.resize(HEADER, 0);
+        out.extend_from_slice(self.about.as_bytes());
+        out.extend_from_slice(&recs);
+        out.extend_from_slice(&names);
+        out.extend_from_slice(&chs);
+        out
     }
-    out.resize(HEADER, 0);
-    out.extend_from_slice(about_s.as_bytes());
-    out.extend_from_slice(&recs);
-    out.extend_from_slice(&names);
-    out.extend_from_slice(&chs);
-    out.extend_from_slice(&vs);
-    out.extend_from_slice(&text);
-    out.extend_from_slice(index);
-    out
 }
 
 #[cfg(test)]
@@ -315,7 +367,7 @@ mod tests {
         let john = usfm::parse("\\id JHN\n\\h John\n\\c 3\n\\p\n\\v 16 For God so loved the world.\n\\v 17 For God sent not.\n").unwrap();
         let gen = usfm::parse("\\id GEN\n\\c 1\n\\p\n\\v 1 In the beginning.\n\\c 2\n\\p\n\\v 1-3 Thus.\n").unwrap();
         let odd = usfm::parse("\\id XYZ\n\\toc1 Book of Zed\n\\c 1\n\\p\n\\v 1 Zed.\n").unwrap();
-        let data = write(&[("title", "Test Bible"), ("abbr", "TB")], &[john, odd, gen], b"");
+        let data = crate::make(&[("title", "Test Bible"), ("abbr", "TB")], &[john, odd, gen]);
         let mut src = data.as_slice();
         let b = Bible::open(&mut src).unwrap();
         assert_eq!(b.about("title"), "Test Bible");

@@ -14,16 +14,14 @@
 //! Every word of the search must be in a verse; a "quoted phrase" is found by its words
 //! and then checked against the verse's text.
 
-use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::file::{Bible, Source};
 use crate::fold::words;
 use crate::markup::verse_text;
-use crate::usfm::Book;
 
-const BLOCK: usize = 64;
+pub const BLOCK: usize = 64;
 
 fn varint(o: &mut Vec<u8>, mut v: u32) {
     while v >= 0x80 {
@@ -50,59 +48,85 @@ fn get_varint(b: &[u8], i: &mut usize) -> Option<u32> {
     }
 }
 
-/// Builds the index for books in the order the file will hold them (`file::write`
-/// sorts them: pass them sorted the same way, `books::order`).
-pub fn build(books: &[&Book]) -> Vec<u8> {
-    let mut map: BTreeMap<String, Vec<u32>> = BTreeMap::new();
-    let mut n: u32 = 0;
-    for b in books {
-        for c in &b.chapters {
-            for v in &c.verses {
-                for w in words(&verse_text(&c.text, v.offset as usize)) {
-                    if w.len() > 255 {
-                        continue;
-                    }
-                    let l = map.entry(w).or_default();
-                    if l.last() != Some(&n) {
-                        l.push(n);
-                    }
-                }
-                n += 1;
+/// A word's verses as the index keeps them: gaps as varints, each verse once.
+#[derive(Default, Clone, Debug)]
+pub struct Postings {
+    pub count: u32,
+    pub bytes: Vec<u8>,
+    last: i64,
+}
+
+impl Postings {
+    pub fn new() -> Postings {
+        Postings { count: 0, bytes: Vec::new(), last: -1 }
+    }
+
+    /// Adds a verse (in increasing order; the same verse again is ignored).
+    pub fn push(&mut self, v: u32) {
+        if v as i64 == self.last {
+            return;
+        }
+        varint(&mut self.bytes, (v as i64 - self.last) as u32);
+        self.last = v as i64;
+        self.count += 1;
+    }
+}
+
+/// Writes the index in passes (`convert.rs`): each pass hands over its words, sorted and
+/// after the last pass's, with their verse lists; blocks come back to be appended. The
+/// head (`IDX1`, counts and the directory) is made at the end and goes before them.
+#[derive(Default)]
+pub struct IndexWriter {
+    dir: Vec<(u32, String)>, // block offsets from the first block's start
+    words: u32,
+    pub blocks_len: u32,
+}
+
+impl IndexWriter {
+    /// One pass's words (sorted) with their verse lists already coded (`Postings`):
+    /// their blocks, to append.
+    pub fn add(&mut self, entries: &[(String, Postings)]) -> Vec<u8> {
+        let mut blocks = Vec::new();
+        for chunk in entries.chunks(BLOCK) {
+            self.dir.push((self.blocks_len + blocks.len() as u32, chunk[0].0.clone()));
+            for (w, p) in chunk {
+                blocks.push(w.len() as u8);
+                blocks.extend_from_slice(w.as_bytes());
+                varint(&mut blocks, p.count);
+                varint(&mut blocks, p.bytes.len() as u32);
+                blocks.extend_from_slice(&p.bytes);
             }
         }
+        self.words += entries.len() as u32;
+        self.blocks_len += blocks.len() as u32;
+        blocks
     }
-    let mut dir = Vec::new();
-    let mut blocks = Vec::new();
-    let entries: Vec<(String, Vec<u32>)> = map.into_iter().collect();
-    let nblocks = entries.len().div_ceil(BLOCK);
-    let dir_len: usize = entries.chunks(BLOCK).map(|c| 5 + c[0].0.len()).sum();
-    let base = 16 + dir_len;
-    for chunk in entries.chunks(BLOCK) {
-        dir.extend_from_slice(&((base + blocks.len()) as u32).to_le_bytes());
-        dir.push(chunk[0].0.len() as u8);
-        dir.extend_from_slice(chunk[0].0.as_bytes());
-        for (w, list) in chunk {
-            blocks.push(w.len() as u8);
-            blocks.extend_from_slice(w.as_bytes());
-            let mut l = Vec::new();
-            let mut prev: i64 = -1;
-            for &v in list {
-                varint(&mut l, (v as i64 - prev) as u32);
-                prev = v as i64;
-            }
-            varint(&mut blocks, list.len() as u32);
-            varint(&mut blocks, l.len() as u32);
-            blocks.extend_from_slice(&l);
+
+    pub fn head(&self) -> Vec<u8> {
+        let dir_len: usize = self.dir.iter().map(|(_, w)| 5 + w.len()).sum();
+        let base = (16 + dir_len) as u32;
+        let mut out = Vec::with_capacity(16 + dir_len);
+        out.extend_from_slice(b"IDX1");
+        out.extend_from_slice(&self.words.to_le_bytes());
+        out.extend_from_slice(&(self.dir.len() as u32).to_le_bytes());
+        out.extend_from_slice(&(dir_len as u32).to_le_bytes());
+        for (off, w) in &self.dir {
+            out.extend_from_slice(&(base + off).to_le_bytes());
+            out.push(w.len() as u8);
+            out.extend_from_slice(w.as_bytes());
         }
+        out
     }
-    let mut out = Vec::with_capacity(base + blocks.len());
-    out.extend_from_slice(b"IDX1");
-    out.extend_from_slice(&(entries.len() as u32).to_le_bytes());
-    out.extend_from_slice(&(nblocks as u32).to_le_bytes());
-    out.extend_from_slice(&(dir_len as u32).to_le_bytes());
-    out.extend_from_slice(&dir);
-    out.extend_from_slice(&blocks);
-    out
+
+    /// The whole index's length once every pass is in.
+    pub fn len(&self) -> u32 {
+        16 + self.dir.iter().map(|(_, w)| 5 + w.len() as u32).sum::<u32>() + self.blocks_len
+    }
+}
+
+/// A verse's words for the index: folded, each once, at most 255 bytes.
+pub fn index_words(text: &str) -> impl Iterator<Item = String> + '_ {
+    words(text).filter(|w| w.len() <= 255)
 }
 
 /// What a search asks for: words that must all be there, and phrases.
@@ -264,14 +288,13 @@ pub fn search(bible: &Bible, index: &Index, src: &mut dyn Source, q: &Query, fro
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{file, usfm};
+    use crate::usfm;
 
     #[test]
     fn finds_words_and_phrases() {
         let gen = usfm::parse("\\id GEN\n\\c 1\n\\p\n\\v 1 In the beginning God created the heaven.\n\\v 2 And the earth was without form.\n").unwrap();
         let jhn = usfm::parse("\\id JHN\n\\c 1\n\\p\n\\v 1 In the beginning was the Word.\n\\v 2 The same was in the beginning with God.\n").unwrap();
-        let idx = build(&[&gen, &jhn]);
-        let data = file::write(&[("title", "T")], &[gen, jhn], &idx);
+        let data = crate::make(&[("title", "T")], &[gen, jhn]);
         let mut src = data.as_slice();
         let b = Bible::open(&mut src).unwrap();
         let ix = Index::open(&b, &mut src).unwrap();

@@ -49,68 +49,115 @@ struct State {
 
 /// Reads one USFM book. `None` if it has no \id or no chapters (front matter, a glossary).
 pub fn parse(src: &str) -> Option<Book> {
-    let mut st = State {
-        book: Book::default(),
-        ch: None,
-        notes: Vec::new(),
-        mode: Mode::Skip,
-        info_key: String::new(),
-        info: String::new(),
-        in_note: false,
-        note_caller: false,
-        in_xref: false,
-        in_attr: false,
-        space: false,
-        red: false,
-    };
-    let src = src.strip_prefix('\u{feff}').unwrap_or(src);
-    let b = src.as_bytes();
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'\\' {
-            // a marker: \name, \name*, \+name (nested character style)
-            let start = i + 1;
-            let mut j = start;
-            while j < b.len() && (b[j].is_ascii_alphanumeric() || b[j] == b'+' || b[j] == b'-') {
-                j += 1;
-            }
-            let closing = j < b.len() && b[j] == b'*';
-            let name = &src[start..j];
-            if closing {
-                j += 1;
-            } else if j < b.len() && (b[j] == b' ' || b[j] == b'\t') {
-                j += 1; // the space after an opening marker belongs to it
-            } else if j < b.len() && (b[j] == b'\r' || b[j] == b'\n') {
-                // the line break is whitespace like any other
-            }
-            if name.is_empty() {
-                i += 1; // a lone backslash
+    let mut p = Parser::new();
+    p.feed(src);
+    p.finish()
+}
+
+/// Reads a book in pieces, so a big one needn't be in memory at once (the device's
+/// importer): `feed` whole chapters (each piece ending just before a `\c` line, or at the
+/// book's end), `take` the chapters finished so far, `finish` for the rest.
+pub struct Parser {
+    st: State,
+    started: bool,
+    taken: usize,
+}
+
+impl Default for Parser {
+    fn default() -> Self {
+        Parser::new()
+    }
+}
+
+impl Parser {
+    pub fn new() -> Parser {
+        Parser {
+            st: State {
+                book: Book::default(),
+                ch: None,
+                notes: Vec::new(),
+                mode: Mode::Skip,
+                info_key: String::new(),
+                info: String::new(),
+                in_note: false,
+                note_caller: false,
+                in_xref: false,
+                in_attr: false,
+                space: false,
+                red: false,
+            },
+            started: false,
+            taken: 0,
+        }
+    }
+
+    pub fn feed(&mut self, src: &str) {
+        let st = &mut self.st;
+        let src = if self.started { src } else { src.strip_prefix('\u{feff}').unwrap_or(src) };
+        self.started = true;
+        let b = src.as_bytes();
+        let mut i = 0;
+        while i < b.len() {
+            if b[i] == b'\\' {
+                // a marker: \name, \name*, \+name (nested character style)
+                let start = i + 1;
+                let mut j = start;
+                while j < b.len() && (b[j].is_ascii_alphanumeric() || b[j] == b'+' || b[j] == b'-') {
+                    j += 1;
+                }
+                let closing = j < b.len() && b[j] == b'*';
+                let name = &src[start..j];
+                if closing {
+                    j += 1;
+                } else if j < b.len() && (b[j] == b' ' || b[j] == b'\t') {
+                    j += 1; // the space after an opening marker belongs to it
+                }
+                if name.is_empty() {
+                    i += 1; // a lone backslash
+                    continue;
+                }
+                i = marker(st, name.trim_start_matches('+'), closing, src, j);
                 continue;
             }
-            i = marker(&mut st, name.trim_start_matches('+'), closing, src, j);
-            continue;
+            // text up to the next marker
+            let mut j = i;
+            while j < b.len() && b[j] != b'\\' {
+                j += 1;
+            }
+            text(st, &src[i..j]);
+            i = j;
         }
-        // text up to the next marker
-        let mut j = i;
-        while j < b.len() && b[j] != b'\\' {
-            j += 1;
+    }
+
+    /// The chapters finished so far (the one being read stays).
+    pub fn take(&mut self) -> Vec<Chapter> {
+        self.taken += self.st.book.chapters.len();
+        core::mem::take(&mut self.st.book.chapters)
+    }
+
+    /// The book's code and names as read so far.
+    pub fn header(&self) -> Book {
+        let mut b = Book { code: self.st.book.code.clone(), name: self.st.book.name.clone(), short: self.st.book.short.clone(), abbr: self.st.book.abbr.clone(), chapters: Vec::new() };
+        if b.short.is_empty() {
+            b.short = b.name.clone();
         }
-        text(&mut st, &src[i..j]);
-        i = j;
+        if b.name.is_empty() {
+            b.name = b.short.clone();
+        }
+        b
     }
-    end_info(&mut st);
-    end_chapter(&mut st);
-    if st.book.code.is_empty() || st.book.chapters.is_empty() {
-        return None;
+
+    /// The book with the chapters not yet taken; `None` if it has no \id or no chapters.
+    pub fn finish(mut self) -> Option<Book> {
+        end_info(&mut self.st);
+        end_chapter(&mut self.st);
+        if self.st.book.code.is_empty() || self.taken + self.st.book.chapters.len() == 0 {
+            return None;
+        }
+        let mut b = self.header();
+        b.chapters = self.st.book.chapters;
+        Some(b)
     }
-    let bk = &mut st.book;
-    if bk.short.is_empty() {
-        bk.short = bk.name.clone();
-    }
-    if bk.name.is_empty() {
-        bk.name = bk.short.clone();
-    }
-    Some(st.book)
 }
 
 /// Handles a marker; returns where reading goes on.
@@ -458,6 +505,26 @@ mod tests {
         let c2 = &b.chapters[1];
         assert!(c2.text.contains(&RED_ON) && c2.text.contains(&RED_OFF));
         assert_eq!(verse_text(&c2.text, c2.verses[0].offset as usize), "Follow me. He said.");
+    }
+
+    #[test]
+    fn in_pieces() {
+        let src = "\\id PSA test\n\\h Psalms\n\\c 1\n\\q1\n\\v 1 Blessed \\wj is\\wj* the man\\f + \\ft note\\f*\n\\c 2\n\\p\n\\v 1 Why\n\\c 3\n\\v 1 Lord\n";
+        let whole = parse(src).unwrap();
+        let mut p = Parser::new();
+        let mut got = Vec::new();
+        let cuts = [0, src.find("\\c 2").unwrap(), src.find("\\c 3").unwrap(), src.len()];
+        for w in cuts.windows(2) {
+            p.feed(&src[w[0]..w[1]]);
+            got.extend(p.take());
+        }
+        assert_eq!(p.header().short, "Psalms");
+        let rest = p.finish().unwrap();
+        got.extend(rest.chapters);
+        assert_eq!(got.len(), 3);
+        for (a, b) in got.iter().zip(whole.chapters.iter()) {
+            assert_eq!((a.number, &a.text, a.verses.len()), (b.number, &b.text, b.verses.len()));
+        }
     }
 
     #[test]
