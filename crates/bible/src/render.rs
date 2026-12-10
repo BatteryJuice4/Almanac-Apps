@@ -297,6 +297,35 @@ fn tidy(out: &str) -> String {
     t
 }
 
+/// Two translations' chapters verse by verse (side by side on a narrow screen): each
+/// verse of the first as a paragraph with its number a link (`v:N`), then the second's
+/// verse of the same number indented under it after its abbreviation. `styled` uses
+/// revision 35's small raised numbers and indents. Headings and notes are left out.
+pub fn parallel(a: &[u8], va: &[Verse], b: &[u8], vb: &[Verse], b_abbr: &str, styled: bool) -> String {
+    let mut out = String::new();
+    for v in va {
+        let n = v.label.num;
+        let label = format!("{}", v.label);
+        if styled {
+            out.push_str(&format!("[{{s|{}}}](v:{}) ", label, n));
+        } else {
+            out.push_str(&format!("[{}](v:{}) ", label, n));
+        }
+        escape(&mut out, &verse_text(a, v.offset as usize));
+        if let Some(w) = vb.iter().find(|w| w.label.has(n)) {
+            let t2 = verse_text(b, w.offset as usize);
+            if !t2.is_empty() {
+                out.push_str(if styled { "\n: {s|" } else { "\n\n*" });
+                escape(&mut out, b_abbr);
+                out.push_str(if styled { "} " } else { "* " });
+                escape(&mut out, &t2);
+            }
+        }
+        out.push_str("\n\n");
+    }
+    tidy(&out)
+}
+
 /// The books as links, by group.
 pub fn book_list(bible: &Bible, group_names: &[&str; 4]) -> String {
     let mut out = String::new();
@@ -346,6 +375,19 @@ pub fn result(out: &mut String, reference: &str, verse: u32, text: &str) {
 mod tests {
     use super::*;
     use crate::usfm;
+
+    #[test]
+    fn side_by_side() {
+        let a = crate::usfm::parse("\\id JHN\n\\c 3\n\\p\n\\v 16 For God so loved\n\\v 17 For God sent\n\\v 18 He that\n").unwrap();
+        let b = crate::usfm::parse("\\id JHN\n\\c 3\n\\p\n\\v 16 For this is how\n\\v 17-18 For God did not\n").unwrap();
+        let (ca, cb) = (&a.chapters[0], &b.chapters[0]);
+        let md = parallel(&ca.text, &ca.verses, &cb.text, &cb.verses, "WEB", true);
+        assert_eq!(
+            md,
+            "[{s|16}](v:16) For God so loved\n: {s|WEB} For this is how\n\n[{s|17}](v:17) For God sent\n: {s|WEB} For God did not\n\n[{s|18}](v:18) He that\n: {s|WEB} For God did not"
+        );
+        assert!(parallel(&ca.text, &ca.verses, &cb.text, &cb.verses, "WEB", false).starts_with("[16](v:16) For God so loved\n\n*WEB* For this is how"));
+    }
 
     #[test]
     fn styled_markdown() {

@@ -1,0 +1,25 @@
+# panel: ls032
+# Bible side by side: on the 336-pixel panel two text views (WEB beside the BSB); on the
+# 240-pixel one (tests/bible.txt) the verses are interleaved.
+settime 2026-12-10T09:00
+copydir @HERE@/tests/data/bible/device /sd/PDA/appdata/bible
+copydir @BUILT@/bible.pda /sd/PDA/apps/bible.pda
+usb connect
+usb eject
+app bible
+wait 200
+check biblewide_one_$THEME
+key menu                        # Options > Side by Side...: the other translations
+wait 100
+tap 75 10
+wait 100
+tap 90 26
+wait 100
+check biblewide_choose_$THEME
+tap 40 274                      # WEB, OK: two text views
+tap 22 317
+wait 200
+check biblewide_two_$THEME
+tap 173 48                      # a verse number in WEB's view: verse 1's menu
+wait 100
+check biblewide_verse_$THEME

@@ -61,6 +61,8 @@ const M_DELETE: u16 = 8;
 const M_TODAY: u16 = 9;
 const B_PLAN: u16 = 15;
 const B_DONE: u16 = 16;
+const VIEW2: u16 = 17;
+const M_SIDE: u16 = 10;
 const B_IMPORT: u16 = 14;
 /// Heap for the search index's lists while importing (`convert.rs`): the app heap is
 /// 1.5 MB on the smallest device, and an import peaks at about this plus 160 KB.
@@ -159,7 +161,15 @@ struct BibleApp {
     plan_day: u32,
     /// Readings listed on Today, by link number.
     readings: Vec<Reading>,
+    /// The translation shown beside this one (side by side), if any.
+    file2: File,
+    bible2: Option<Bible>,
+    /// The text view whose link was tapped.
+    link_view: u16,
 }
+
+/// Two text views fit side by side from this width; narrower, verses are interleaved.
+const WIDE: i32 = 320;
 
 fn today() -> String {
     let d = pda::time::datetime(pda::time::now());
@@ -209,7 +219,7 @@ impl BibleApp {
         let place = format!("{} {}", book.code, b.chapters[self.chapter].number);
         let _ = fs::write(
             "state.txt",
-            format!("bible={}\nplace={}\nsearch={}\nscope={}\n", self.file.0, place, self.last_search, self.scope),
+            format!("bible={}\nplace={}\nsearch={}\nscope={}\nsecond={}\n", self.file.0, place, self.last_search, self.scope, self.file2.0),
         );
     }
 
@@ -391,7 +401,13 @@ impl BibleApp {
         self.screen = Screen::Read;
         ctl::clear();
         let s = pda::screen();
-        let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, s.width, bottom() - 19), "", 0);
+        if self.bible2.is_some() && s.width >= WIDE {
+            let half = s.width / 2;
+            let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, half - 2, bottom() - 19), "", 0);
+            let _ = ctl::add(VIEW2, Kind::TextView, Rect::new(half + 2, 18, s.width - half - 2, bottom() - 19), "", 0);
+        } else {
+            let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, s.width, bottom() - 19), "", 0);
+        }
         let mut x = 1;
         x += button(B_GOTO, x, "Go To") + 3;
         x += button(B_PREV, x, "<") + 3;
@@ -413,11 +429,68 @@ impl BibleApp {
         let last = b.chapters.len() - 1;
         let title = self.reference(self.chapter, None);
         pda::title(&title);
-        let md = self.chapter_markdown();
+        let md = match self.second_chapter() {
+            Some(t2) if pda::screen().width >= WIDE => {
+                let md2 = if pda::api_version().1 >= 35 {
+                    render::chapter_styled(&t2.1, "", render::Style { red: true, marks: &[], notes: &[] })
+                } else {
+                    render::chapter(&t2.1, "")
+                };
+                let mut head = String::from("**");
+                render::escape(&mut head, &self.abbr(&self.file2.0));
+                head.push_str("**\n\n");
+                let _ = ctl::set_long_text(VIEW2, &(head + &md2));
+                let mut first = String::from("**");
+                render::escape(&mut first, &self.abbr(&self.file.0));
+                first.push_str("**\n\n");
+                first + &self.chapter_markdown()
+            }
+            Some((v2, t2)) => {
+                let Some(b) = self.bible.as_ref() else { return };
+                let va = b.verses(&mut self.file, self.chapter);
+                render::parallel(&self.text, &va, &t2, &v2, &self.abbr(&self.file2.0), pda::api_version().1 >= 35)
+            }
+            None => self.chapter_markdown(),
+        };
         let _ = ctl::set_long_text(VIEW, &md);
         let _ = ctl::show(B_PREV, self.chapter > 0);
         let _ = ctl::show(B_NEXT, self.chapter < last);
         self.save();
+    }
+
+    /// The same chapter in the translation beside this one: its verses and text.
+    fn second_chapter(&mut self) -> Option<(Vec<bible::markup::Verse>, Vec<u8>)> {
+        let (book, num) = self.here();
+        let b2 = self.bible2.as_ref()?;
+        let ch = b2.book(&book).and_then(|bk| b2.chapter(bk, num))?;
+        let t = b2.text(&mut self.file2, ch)?;
+        Some((b2.verses(&mut self.file2, ch), t))
+    }
+
+    fn open_second(&mut self, name: &str) {
+        self.file2 = File(name.to_string());
+        self.bible2 = if name.is_empty() || name == self.file.0 { None } else { Bible::open(&mut self.file2) };
+        if self.bible2.is_none() {
+            self.file2 = File(String::new());
+        }
+    }
+
+    fn choose_second(&mut self) {
+        let others: Vec<String> = self.files.iter().filter(|f| **f != self.file.0).cloned().collect();
+        if others.is_empty() {
+            pda::alert(AlertKind::Info, "Side by Side", "Side by side needs a second translation on the card.", "OK");
+            return;
+        }
+        let mut names: Vec<String> = others.iter().map(|f| self.abbr(f)).collect();
+        names.push("Off".to_string());
+        let cur = others.iter().position(|f| *f == self.file2.0).unwrap_or(others.len());
+        let Some(i) = dialog::choose("Side by Side", &names, Some(cur)) else { return };
+        let name = others.get(i).cloned().unwrap_or_default();
+        self.open_second(&name);
+        self.save();
+        if self.screen == Screen::Read {
+            self.show_read();
+        }
     }
 
     /// The book code and chapter number of the chapter shown.
@@ -1021,7 +1094,7 @@ impl BibleApp {
     // ---- events ----
 
     fn link(&mut self, value: i32) {
-        let Some(t) = ctl::link(VIEW, value) else { return };
+        let Some(t) = ctl::link(self.link_view, value) else { return };
         let (kind, arg) = t.split_once(':').unwrap_or(("", ""));
         let arg = arg.to_string();
         match (self.screen, kind) {
@@ -1063,7 +1136,14 @@ impl BibleApp {
 
     fn control(&mut self, id: u16, value: i32) {
         match (self.screen, id) {
-            (_, VIEW) if value > 0 => self.link(value),
+            (_, VIEW) if value > 0 => {
+                self.link_view = VIEW;
+                self.link(value);
+            }
+            (Screen::Read, VIEW2) if value > 0 => {
+                self.link_view = VIEW2;
+                self.link(value);
+            }
             (Screen::Read, B_GOTO) => self.show_books(),
             (Screen::Read, B_PREV) => self.step(-1),
             (Screen::Read, B_NEXT) => self.step(1),
@@ -1129,7 +1209,11 @@ impl BibleApp {
         }
         let place = self.bible().map(|b| format!("{} {}", b.books[b.book_of(self.chapter)].code, b.chapters[self.chapter].number)).unwrap_or_default();
         let top = ctl::value(VIEW).unwrap_or(0);
+        let old = self.file.0.clone();
         if self.open(&name, &place) {
+            if self.file2.0 == name {
+                self.open_second(&old); // the two change places
+            }
             self.load_chapter();
             ctl::draw(VIEW);
             let _ = ctl::set_value(VIEW, top); // about the same place in the chapter
@@ -1143,6 +1227,7 @@ impl BibleApp {
         }
         match id {
             M_IMPORT => self.import(),
+            M_SIDE => self.choose_second(),
             M_DELETE => self.delete_translation(),
             M_GOTO => self.show_books(),
             M_SEARCH => self.show_search(),
@@ -1213,6 +1298,7 @@ impl App for BibleApp {
             ("Bible", M_TODAY, "Today...", Some('T')),
             ("Bible", M_FIND, "Find in Chapter...", Some('F')),
             ("Bible", M_COPY, "Copy Chapter", None),
+            ("Options", M_SIDE, "Side by Side...", None),
             ("Options", M_IMPORT, "Import Translation...", None),
             ("Options", M_DELETE, "Delete Translation...", None),
             ("Options", M_ABOUT, "About Bible", None),
@@ -1239,6 +1325,9 @@ impl App for BibleApp {
             plan: Vec::new(),
             plan_day: 0,
             readings: Vec::new(),
+            file2: File(String::new()),
+            bible2: None,
+            link_view: VIEW,
         };
         if pda::api_version().1 < 32 {
             a.message("This system is too old for Bible: update it first.");
@@ -1251,7 +1340,10 @@ impl App for BibleApp {
         let last = state_get(&st, "bible");
         let pick = if a.files.contains(&last) { Some(last) } else { a.files.first().cloned() };
         match pick {
-            Some(name) if a.open(&name, &state_get(&st, "place")) => a.show_read(),
+            Some(name) if a.open(&name, &state_get(&st, "place")) => {
+                a.open_second(&state_get(&st, "second"));
+                a.show_read()
+            }
             _ => a.no_bible(),
         }
         a

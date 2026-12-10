@@ -112,3 +112,14 @@ wait 100
 tap 20 171                      # its John 2-3: John 2 opens
 wait 100
 check bible_reading_$THEME
+key menu                        # Options > Side by Side...: KJV with the WEB
+wait 100
+tap 75 10
+wait 100
+tap 90 26
+wait 100
+check bible_sidechoose_$THEME
+tap 30 179                      # KJV, OK: each verse with the KJV's under it
+tap 22 219
+wait 200
+check bible_side_$THEME
