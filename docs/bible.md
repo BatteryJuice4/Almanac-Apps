@@ -94,6 +94,8 @@ The card's `PDA/appdata/bible/`:
 - `notes/<BOOK>.md`: notes as Markdown, a heading per verse (`## 3:16`), readable and
   editable on a computer.
 - `plans/*.txt`: reading plans, a day a line (`1 GEN 1-3; MAT 1`); `plans/progress.txt`.
+  (Built: `plan-NAME.txt` and `plan.txt`, no subfolders; the verse-of-the-day list is
+  in the code, not `votd.txt`.)
 - `state.txt`: the translations shown, the place, the last search.
 - `xref.bin`: the cross-references; `votd.txt`: the verse-of-the-day list.
 
@@ -152,7 +154,8 @@ being read.
 
 ## Built so far (2026-12-10)
 
-Steps 1 to 4 and step 5's USFM half are done in the simulator (untested on hardware):
+Steps 1 to 4, step 5's USFM half and step 6 but cross-references are done in the
+simulator (untested on hardware):
 
 - `crates/bible`: the format (reader and writer, `file.rs`), USFM (`usfm.rs`), the search
   index (`search.rs`), typed references (`refs.rs`), chapters as text-view Markdown
@@ -187,6 +190,18 @@ Steps 1 to 4 and step 5's USFM half are done in the simulator (untested on hardw
   under 370 KB while reading books; about 1,000-1,400 steps a translation. Options ▸
   Delete Translation... removes one (marks and notes stay). Test `tests/bibleimport.txt`.
   Still to come in step 5: OSIS, Zefania, USX and VPL/tab sources.
+- **Today** (Bible ▸ Today...): the verse of the day (258 references in
+  `crates/bible/src/plans.rs`, one a day in turn; the next one the translation has if
+  it lacks today's) and the reading plan's day, its readings as links, < >, Done/Undo,
+  Plan... to choose: the Bible in a year (both testaments a day), the New Testament in
+  90 days, Psalms and Proverbs in a month, all made from the translation's own chapters,
+  or the user's `plan-NAME.txt` (a day a line, `# Title` first). Progress in `plan.txt`.
+- **Side by side** (Options ▸ Side by Side...): from 320 pixels wide two text views;
+  narrower, each verse followed by the second translation's, indented (no headings,
+  notes, red letters or highlights in that view). Test `tests/biblewide.txt` (ls032).
+- Still to come in step 6: **cross-references**. The easy machine-readable source,
+  OpenBible.info's (the TSK plus votes), is CC BY 4.0, not public domain: which to use
+  is to ask.
 
 Where it differs from the plan above, and why:
 
