@@ -135,8 +135,10 @@ impl Parser {
         core::mem::take(&mut self.st.book.chapters)
     }
 
-    /// The book's code and names as read so far.
-    pub fn header(&self) -> Book {
+    /// The book's code and names as read so far (a name line still open, such as a
+    /// `\toc3` just before the first `\c`, is ended first).
+    pub fn header(&mut self) -> Book {
+        end_info(&mut self.st);
         let mut b = Book { code: self.st.book.code.clone(), name: self.st.book.name.clone(), short: self.st.book.short.clone(), abbr: self.st.book.abbr.clone(), chapters: Vec::new() };
         if b.short.is_empty() {
             b.short = b.name.clone();

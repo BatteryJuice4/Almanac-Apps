@@ -81,10 +81,17 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   (typed references), `render.rs` (text-view Markdown: links `v:`, `n:`, `b:`, `c:`,
   `r:`; `chapter_styled` for revision 35), `fold.rs`, `marks.rs` (bookmarks, highlights,
   notes), `convert.rs` (making a file a step at a time through a `Store`: the device's
-  importer and the PC's `make`, the same bytes; `zip.rs`, `inflate.rs`). Used by Bible (`apps/bible.pda`; the package is named `bibleapp`, as
+  importer and the PC's `make`, the same bytes; `zip.rs`, `inflate.rs` with `Stream` for
+  big zipped files), and the other source formats turned into USFM text as they are read:
+  `formats.rs` (kinds, sniffing, what a file says about itself), `xml.rs` (streaming XML
+  reader), `emit.rs` (the USFM writer, book codes from OSIS/numbers/names), `osis.rs`,
+  `zefania.rs`, `usx.rs`, `vpl.rs` (VPL, its XML, tab-separated). Used by Bible (`apps/bible.pda`; the package is named `bibleapp`, as
   the crate takes `bible`) and by `tools/mkbible` (a PC program on the same crate);
   `tools/getbibles.sh` downloads and converts the KJV, WEB and BSB (`--test-data` remakes
-  `tests/data/bible/`: cut chapters as USFM and their `.bible` files). The file is the
+  `tests/data/bible/`: cut chapters as USFM and their `.bible` files);
+  `tools/getformats.sh` downloads OSIS, Zefania and VPL Bibles and cuts the other
+  formats' test files. An import must not depend on its step size or index passes: the
+  tests compare small and big steps. The file is the
   app's own format: change it with a new version number and keep reading version 1.
 - Card apps' file names: up to 31 letters, digits, `.`, `-`, `_` (`valid_name` in the
   OS's `pda_api.c`); other files in the app's folder are not listed. Apps make names

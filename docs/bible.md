@@ -154,10 +154,9 @@ being read.
 7. Later: Strong's numbers with a Hebrew and Greek lexicon (needs the OS's Greek fonts
    and Hebrew right-to-left), audio Bibles, a mapping between versification systems.
 
-## Built so far (2026-12-10)
+## Built so far (2026-12-10, imports finished 2026-12-11)
 
-Steps 1 to 4, step 5's USFM half and step 6 are done in the
-simulator (untested on hardware):
+Steps 1 to 6 are done in the simulator (untested on hardware):
 
 - `crates/bible`: the format (reader and writer, `file.rs`), USFM (`usfm.rs`), the search
   index (`search.rs`), typed references (`refs.rs`), chapters as text-view Markdown
@@ -191,7 +190,44 @@ simulator (untested on hardware):
   PC (`tests/memory.rs`): the heap peaks under 800 KB with the app's 640 KB index budget,
   under 370 KB while reading books; about 1,000-1,400 steps a translation. Options ▸
   Delete Translation... removes one (marks and notes stay). Test `tests/bibleimport.txt`.
-  Still to come in step 5: OSIS, Zefania, USX and VPL/tab sources.
+- **Other formats** (2026-12-11): USX files (`.usx`, or a DBL bundle's zip), OSIS XML,
+  Zefania XML, VPL text (`GEN 1:1 ...`, `*_vpl.txt`) or its XML (`*_vpl.xml`), and
+  tab-separated files (`Book<TAB>Chapter<TAB>Verse<TAB>Text`), as files or in zips. Each
+  is turned into USFM text as it is read (`formats.rs`, `xml.rs`: our own streaming XML
+  reader; `emit.rs`; `osis.rs`, `zefania.rs`, `usx.rs`, `vpl.rs`) into the working file
+  `conv-usfm.tmp`, and its books are then read from there by the same parser and writer
+  as USFM, so nothing else changed. A zipped whole-Bible file is inflated a piece at a
+  time (`inflate::Stream`, which can stop inside a deflate block: eBible.org's VPL zip
+  has 250 KB blocks). When a folder or zip holds a translation in several forms, one is
+  taken: USFM, then USX, OSIS, Zefania, VPL's XML, VPL, tab-separated (eBible.org's VPL
+  zip has text, XML and SQL). The title, abbreviation, language and copyright are taken
+  from an OSIS header, Zefania's `INFORMATION` or a DBL `metadata.xml` and offered on
+  import (the file's name otherwise). Books are found by USFM code, OSIS name, Zefania
+  number (1-66; past those by name), English name or abbreviation, or eBible.org's VPL
+  codes (`JOH`, `1JO`, `SOL` ...); others are kept as `X..` codes with the file's names.
+  Kept from OSIS: paragraphs (also `milestone x-p`), poetry (`l level`), headings,
+  psalm titles, major sections (`p type="x-ms"`), the words of Jesus (container or
+  milestone `q who="Jesus"`), footnotes, and a book's names from its `title type="main"`
+  (several joined, as the OEB has) or `x-usfm-h`/`toc` milestones (a long title alone
+  gives a known book its English short name). Zefania and VPL have no paragraphs: a
+  verse a line; Zefania's red `STYLE` is red letters. A Latin-1 / Windows-1252 file is
+  read when its declaration says so; UTF-16 isn't.
+  Checked against whole files (`tools/getformats.sh` downloads them, all public domain):
+  the KJV in CrossWire-style OSIS, in Zefania (KJV+) and as eBible.org's VPL text and XML
+  have the same chapters and verse numbers as eBible.org's USFM (the OSIS has the
+  Apocrypha's Letter of Jeremiah as its own book, where eBible.org has it as Baruch 6);
+  the OEB (OSIS, with notes) and the Russian Synodal (Zefania) import whole. Heap at
+  most 820 KB on the PC (`tests/memory.rs` with `BIBLE_ZIP=` any of them). Tests:
+  `crates/bible/tests/formats.rs` on cuts of those files (`tests/data/bible/{osis,
+  zefania,zefania-ru,vpl}`), `tests/import.rs`'s `usx_as_usfm` (USX made from the test
+  USFM by usfm-grammar 3.2.3 imports to the same bytes), `tests/bibleimportzef.txt`.
+- **The search index's passes** adapt (2026-12-11): a pass whose word lists outgrow the
+  budget is split at its middle word and started again, so a language with many word
+  forms (Russian took 6.4 MB before) stays in the heap; passes are bounded by word
+  prefixes, not first bytes. The file made is the same however the passes fall.
+- `tools/mkbible SRC OUT.bible` takes any of these formats (a file, a zip or a folder)
+  through the device's importer; `mkbible --usfm SRC` prints the USFM text a source
+  becomes.
 - **Today** (Bible ▸ Today...): the verse of the day (258 references in
   `crates/bible/src/plans.rs`, one a day in turn; the next one the translation has if
   it lacks today's) and the reading plan's day, its readings as links, < >, Done/Undo,

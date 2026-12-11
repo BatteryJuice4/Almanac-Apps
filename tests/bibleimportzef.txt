@@ -1,0 +1,22 @@
+# themes: both
+# Bible: importing a Zefania XML file (the Russian Synodal: Genesis 1, John 1 and 3), its
+# title, abbreviation and language taken from the file, with no .bible yet.
+settime 2026-12-11T09:00
+copydir @HERE@/tests/data/bible/zefania-ru /sd/PDA/appdata/bible
+copydir @BUILT@/bible.pda /sd/PDA/apps/bible.pda
+usb connect
+usb eject
+app bible
+wait 200
+tap 22 231                      # Import...: the title, from the file
+wait 100
+check bibleimportzef_title_$THEME
+type \n
+wait 100
+check bibleimportzef_abbr_$THEME
+type \n
+wait 500
+check bibleimportzef_done_$THEME
+tap 22 219                      # Remove: John 1 opens
+wait 200
+check bibleimportzef_read_$THEME

@@ -1,0 +1,3179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--Visit the online documentation for Zefania XML Markup-->
+<!--http://bgfdb.de/zefaniaxml/bml/-->
+<!--Download another Zefania XML files from-->
+<!--http://sourceforge.net/projects/zefania-sharp-->
+<XMLBIBLE xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="zef2005.xsd" version="2.0.1.18" status="v" revision="1" type="x-bible" biblename="KJV+">
+  <INFORMATION>
+    <title>KJV+</title>
+    <subject>holy bible</subject>
+    <publisher>Free Bible Software Group</publisher>
+    <format>Zefania XML Bible Markup Language</format>
+    <date>2009-01-20</date>
+    <creator>Theologische Initative Freiburg</creator>
+    <description>King James Bible with Strongs</description>
+    <contributors>e-Sword</contributors>
+    <language>ENG</language>
+    <identifier>KJV</identifier>
+    <type />
+    <source />
+    <coverage />
+    <rights>
+    </rights>
+  </INFORMATION>
+  <BIBLEBOOK bnumber="1" bname="1 Mose" bsname="1Mo">
+
+    <CHAPTER cnumber="1">
+      <VERS vnumber="1"> In the <gr str="7225">beginning </gr><gr str="430">God </gr><gr str="1254">created </gr><gr str="*853"></gr>the <gr str="8064">heaven </gr>and the <gr str="776">earth</gr>. </VERS>
+      <VERS vnumber="2"> And the <gr str="776">earth </gr><gr str="1961">was </gr>without <gr str="8414">form</gr>, and <gr str="922">void</gr>; and <gr str="2822">darkness </gr><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="5921">upon </gr>the <gr str="6440">face </gr>of the <gr str="8415">deep</gr>. And the <gr str="7307">Spirit </gr>of <gr str="430">God </gr><gr str="7363">moved </gr><gr str="5921">upon </gr>the <gr str="6440">face </gr>of the <gr str="4325">waters</gr>. </VERS>
+      <VERS vnumber="3"> And <gr str="430">God </gr><gr str="559">said</gr>, Let there <gr str="1961">be </gr><gr str="216">light</gr>: and there <gr str="1961">was </gr><gr str="216">light</gr>. </VERS>
+      <VERS vnumber="4"> And <gr str="430">God </gr><gr str="7200">saw </gr><gr str="*853"></gr>the <gr str="216">light</gr>, <gr str="3588">that </gr><STYLE css="color:#808080;font-style:italic"> it </STYLE><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="2896">good</gr>: and <gr str="430">God </gr><gr str="914 996">divided </gr>the <gr str="216">light </gr><gr str="996">from </gr>the <gr str="2822">darkness</gr>. </VERS>
+      <VERS vnumber="5"> And <gr str="430">God </gr><gr str="7121">called </gr>the <gr str="216">light </gr><gr str="3117">Day</gr>, and the <gr str="2822">darkness </gr>he <gr str="7121">called </gr><gr str="3915">Night</gr>. And the <gr str="6153">evening </gr>and the <gr str="1242">morning </gr><gr str="1961">were </gr>the <gr str="259">first </gr><gr str="3117">day</gr>. </VERS>
+      <VERS vnumber="6"> And <gr str="430">God </gr><gr str="559">said</gr>, Let there <gr str="1961">be </gr>a <gr str="7549">firmament </gr>in the <gr str="8432">midst </gr>of the <gr str="4325">waters</gr>, and <gr str="1961">let </gr>it <gr str="914 996">divide </gr>the <gr str="4325">waters </gr>from the <gr str="4325">waters</gr>. </VERS>
+      <VERS vnumber="7"> And <gr str="430">God </gr><gr str="6213">made </gr><gr str="*853"></gr>the <gr str="7549">firmament</gr>, and <gr str="914 996">divided </gr>the <gr str="4325">waters </gr><gr str="834">which </gr><STYLE css="color:#808080;font-style:italic"> were </STYLE><gr str="4480 8478">under </gr>the <gr str="7549">firmament </gr><gr str="996">from </gr>the <gr str="4325">waters </gr><gr str="834">which </gr><STYLE css="color:#808080;font-style:italic"> were </STYLE><gr str="4480 5921">above </gr>the <gr str="7549">firmament</gr>: and it <gr str="1961">was </gr><gr str="3651">so</gr>. </VERS>
+      <VERS vnumber="8"> And <gr str="430">God </gr><gr str="7121">called </gr>the <gr str="7549">firmament </gr><gr str="8064">Heaven</gr>. And the <gr str="6153">evening </gr>and the <gr str="1242">morning </gr><gr str="1961">were </gr>the <gr str="8145">second </gr><gr str="3117">day</gr>. </VERS>
+      <VERS vnumber="9"> And <gr str="430">God </gr><gr str="559">said</gr>, Let the <gr str="4325">waters </gr><gr str="4480 8478">under </gr>the <gr str="8064">heaven </gr>be gathered <gr str="6960">together </gr><gr str="413">unto </gr><gr str="259">one </gr><gr str="4725">place</gr>, and let the <gr str="3004">dry </gr><STYLE css="color:#808080;font-style:italic"> land </STYLE><gr str="7200">appear</gr>: and it <gr str="1961">was </gr><gr str="3651">so</gr>. </VERS>
+      <VERS vnumber="10"> And <gr str="430">God </gr><gr str="7121">called </gr>the <gr str="3004">dry </gr><STYLE css="color:#808080;font-style:italic"> land </STYLE><gr str="776">Earth</gr>; and the gathering <gr str="4723">together </gr>of the <gr str="4325">waters </gr><gr str="7121">called </gr>he <gr str="3220">Seas</gr>: and <gr str="430">God </gr><gr str="7200">saw </gr><gr str="3588">that </gr><STYLE css="color:#808080;font-style:italic"> it </STYLE><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="2896">good</gr>. </VERS>
+      <VERS vnumber="11"> And <gr str="430">God </gr><gr str="559">said</gr>, Let the <gr str="776">earth </gr>bring <gr str="1876">forth </gr><gr str="1877">grass</gr>, the <gr str="6212">herb </gr><gr str="2232">yielding </gr><gr str="2233">seed</gr>, <STYLE css="color:#808080;font-style:italic"> and </STYLE> the <gr str="6529">fruit </gr><gr str="6086">tree </gr><gr str="6213">yielding </gr><gr str="6529">fruit </gr>after his <gr str="4327">kind</gr>, <gr str="834">whose </gr><gr str="2233">seed </gr><STYLE css="color:#808080;font-style:italic"> is </STYLE> in itself, <gr str="5921">upon </gr>the <gr str="776">earth</gr>: and it <gr str="1961">was </gr><gr str="3651">so</gr>. </VERS>
+      <VERS vnumber="12"> And the <gr str="776">earth </gr>brought <gr str="3318">forth </gr><gr str="1877">grass</gr>, <STYLE css="color:#808080;font-style:italic"> and </STYLE><gr str="6212">herb </gr><gr str="2232">yielding </gr><gr str="2233">seed </gr>after his <gr str="4327">kind</gr>, and the <gr str="6086">tree </gr><gr str="6213">yielding </gr><gr str="6529">fruit</gr>, <gr str="834">whose </gr><gr str="2233">seed </gr><STYLE css="color:#808080;font-style:italic"> was </STYLE> in itself, after his <gr str="4327">kind</gr>: and <gr str="430">God </gr><gr str="7200">saw </gr><gr str="3588">that </gr><STYLE css="color:#808080;font-style:italic"> it </STYLE><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="2896">good</gr>. </VERS>
+      <VERS vnumber="13"> And the <gr str="6153">evening </gr>and the <gr str="1242">morning </gr><gr str="1961">were </gr>the <gr str="7992">third </gr><gr str="3117">day</gr>. </VERS>
+      <VERS vnumber="14"> And <gr str="430">God </gr><gr str="559">said</gr>, Let there <gr str="1961">be </gr><gr str="3974">lights </gr>in the <gr str="7549">firmament </gr>of the <gr str="8064">heaven </gr>to <gr str="914 996">divide </gr>the <gr str="3117">day </gr><gr str="996">from </gr>the <gr str="3915">night</gr>; and let them <gr str="1961">be </gr>for <gr str="226">signs</gr>, and for <gr str="4150">seasons</gr>, and for <gr str="3117">days</gr>, and <gr str="8141">years</gr>: </VERS>
+      <VERS vnumber="15"> And let them <gr str="1961">be </gr>for <gr str="3974">lights </gr>in the <gr str="7549">firmament </gr>of the <gr str="8064">heaven </gr>to give <gr str="215">light </gr><gr str="5921">upon </gr>the <gr str="776">earth</gr>: and it <gr str="1961">was </gr><gr str="3651">so</gr>. </VERS>
+      <VERS vnumber="16"> And <gr str="430">God </gr><gr str="6213">made </gr><gr str="*853"></gr><gr str="8147">two </gr><gr str="1419">great </gr><gr str="3974">lights</gr>;  <gr str="*853"></gr>the <gr str="1419">greater </gr><gr str="3974">light </gr>to <gr str="4475">rule </gr>the <gr str="3117">day</gr>, and the <gr str="6996">lesser </gr><gr str="3974">light </gr>to <gr str="4475">rule </gr>the <gr str="3915">night</gr>: <STYLE css="color:#808080;font-style:italic"> he </STYLE><STYLE css="color:#808080;font-style:italic"> made </STYLE> the <gr str="3556">stars </gr>also. </VERS>
+      <VERS vnumber="17"> And <gr str="430">God </gr><gr str="5414">set </gr>them in the <gr str="7549">firmament </gr>of the <gr str="8064">heaven </gr>to give <gr str="215">light </gr><gr str="5921">upon </gr>the <gr str="776">earth</gr>, </VERS>
+      <VERS vnumber="18"> And to <gr str="4910">rule </gr>over the <gr str="3117">day </gr>and over the <gr str="3915">night</gr>, and to <gr str="914 996">divide </gr>the <gr str="216">light </gr><gr str="996">from </gr>the <gr str="2822">darkness</gr>: and <gr str="430">God </gr><gr str="7200">saw </gr><gr str="3588">that </gr><STYLE css="color:#808080;font-style:italic"> it </STYLE><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="2896">good</gr>. </VERS>
+      <VERS vnumber="19"> And the <gr str="6153">evening </gr>and the <gr str="1242">morning </gr><gr str="1961">were </gr>the <gr str="7243">fourth </gr><gr str="3117">day</gr>. </VERS>
+      <VERS vnumber="20"> And <gr str="430">God </gr><gr str="559">said</gr>, Let the <gr str="4325">waters </gr>bring forth <gr str="8317">abundantly </gr>the moving <gr str="8318">creature </gr>that hath <gr str="5315 2416">life</gr>, and <gr str="5775">fowl </gr><STYLE css="color:#808080;font-style:italic"> that </STYLE> may <gr str="5774">fly </gr><gr str="5921">above </gr>the <gr str="776">earth </gr><gr str="5921">in </gr>the <gr str="6440">open </gr><gr str="7549">firmament </gr>of <gr str="8064">heaven</gr>. </VERS>
+      <VERS vnumber="21"> And <gr str="430">God </gr><gr str="1254">created </gr><gr str="*853"></gr><gr str="1419">great </gr><gr str="8577">whales</gr>, and <gr str="3605">every </gr><gr str="2416">living </gr><gr str="5315">creature </gr>that <gr str="7430">moveth</gr>, <gr str="834">which </gr>the <gr str="4325">waters </gr>brought forth <gr str="8317">abundantly</gr>, after their <gr str="4327">kind</gr>, and <gr str="3605">every </gr><gr str="3671">winged </gr><gr str="5775">fowl </gr>after his <gr str="4327">kind</gr>: and <gr str="430">God </gr><gr str="7200">saw </gr><gr str="3588">that </gr><STYLE css="color:#808080;font-style:italic"> it </STYLE><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="2896">good</gr>. </VERS>
+      <VERS vnumber="22"> And <gr str="430">God </gr><gr str="1288">blessed </gr>them, <gr str="559">saying</gr>, Be <gr str="6509">fruitful</gr>, and <gr str="7235">multiply</gr>, and <gr str="4390">fill </gr><gr str="*853"></gr>the <gr str="4325">waters </gr>in the <gr str="3220">seas</gr>, and let <gr str="5775">fowl </gr><gr str="7235">multiply </gr>in the <gr str="776">earth</gr>. </VERS>
+      <VERS vnumber="23"> And the <gr str="6153">evening </gr>and the <gr str="1242">morning </gr><gr str="1961">were </gr>the <gr str="2549">fifth </gr><gr str="3117">day</gr>. </VERS>
+      <VERS vnumber="24"> And <gr str="430">God </gr><gr str="559">said</gr>, Let the <gr str="776">earth </gr>bring <gr str="3318">forth </gr>the <gr str="2416">living </gr><gr str="5315">creature </gr>after his <gr str="4327">kind</gr>, <gr str="929">cattle</gr>, and creeping <gr str="7431">thing</gr>, and <gr str="2416">beast </gr>of the <gr str="776">earth </gr>after his <gr str="4327">kind</gr>: and it <gr str="1961">was </gr><gr str="3651">so</gr>. </VERS>
+      <VERS vnumber="25"> And <gr str="430">God </gr><gr str="6213">made </gr><gr str="*853"></gr>the <gr str="2416">beast </gr>of the <gr str="776">earth </gr>after his <gr str="4327">kind</gr>, and <gr str="929">cattle </gr>after their <gr str="4327">kind</gr>, and every <gr str="3605">thing </gr>that <gr str="7431">creepeth </gr>upon the <gr str="127">earth </gr>after his <gr str="4327">kind</gr>: and <gr str="430">God </gr><gr str="7200">saw </gr><gr str="3588">that </gr><STYLE css="color:#808080;font-style:italic"> it </STYLE><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="2896">good</gr>. </VERS>
+      <VERS vnumber="26"> And <gr str="430">God </gr><gr str="559">said</gr>, Let us <gr str="6213">make </gr><gr str="120">man </gr>in our <gr str="6754">image</gr>, after our <gr str="1823">likeness</gr>: and let them have <gr str="7287">dominion </gr>over the <gr str="1710">fish </gr>of the <gr str="3220">sea</gr>, and over the <gr str="5775">fowl </gr>of the <gr str="8064">air</gr>, and over the <gr str="929">cattle</gr>, and over <gr str="3605">all </gr>the <gr str="776">earth</gr>, and over <gr str="3605">every </gr>creeping <gr str="7431">thing </gr>that <gr str="7430">creepeth </gr><gr str="5921">upon </gr>the <gr str="776">earth</gr>. </VERS>
+      <VERS vnumber="27"> So <gr str="430">God </gr><gr str="1254">created </gr><gr str="*853"></gr><gr str="120">man </gr>in his <STYLE css="color:#808080;font-style:italic"> own </STYLE><gr str="6754">image</gr>, in the <gr str="6754">image </gr>of <gr str="430">God </gr><gr str="1254">created </gr>he him; <gr str="2145">male </gr>and <gr str="5347">female </gr><gr str="1254">created </gr>he them. </VERS>
+      <VERS vnumber="28"> And <gr str="430">God </gr><gr str="1288">blessed </gr>them, and <gr str="430">God </gr><gr str="559">said </gr>unto them, Be <gr str="6509">fruitful</gr>, and <gr str="7235">multiply</gr>, and <gr str="4390">replenish </gr><gr str="*853"></gr>the <gr str="776">earth</gr>, and <gr str="3533">subdue </gr>it: and have <gr str="7287">dominion </gr>over the <gr str="1710">fish </gr>of the <gr str="3220">sea</gr>, and over the <gr str="5775">fowl </gr>of the <gr str="8064">air</gr>, and over <gr str="3605">every </gr>living <gr str="2416">thing </gr>that <gr str="7430">moveth </gr><gr str="5921">upon </gr>the <gr str="776">earth</gr>. </VERS>
+      <VERS vnumber="29"> And <gr str="430">God </gr><gr str="559">said</gr>, <gr str="2009">Behold</gr>, I have <gr str="5414">given </gr>you <gr str="*853"></gr><gr str="3605">every </gr><gr str="6212">herb </gr><gr str="2232">bearing </gr><gr str="2233">seed</gr>, <gr str="834">which </gr><STYLE css="color:#808080;font-style:italic"> is </STYLE><gr str="5921">upon </gr>the <gr str="6440">face </gr>of <gr str="3605">all </gr>the <gr str="776">earth</gr>, and <gr str="3605">every </gr><gr str="6086">tree</gr>, in the <gr str="834">which </gr><STYLE css="color:#808080;font-style:italic"> is </STYLE> the <gr str="6529">fruit </gr>of a <gr str="6086">tree </gr><gr str="2232">yielding </gr><gr str="2233">seed</gr>; to you it shall <gr str="1961">be </gr>for <gr str="402">meat</gr>. </VERS>
+      <VERS vnumber="30"> And to <gr str="3605">every </gr><gr str="2416">beast </gr>of the <gr str="776">earth</gr>, and to <gr str="3605">every </gr><gr str="5775">fowl </gr>of the <gr str="8064">air</gr>, and to every <gr str="3605">thing </gr>that <gr str="7430">creepeth </gr><gr str="5921">upon </gr>the <gr str="776">earth</gr>, <gr str="834">wherein </gr><STYLE css="color:#808080;font-style:italic"> there </STYLE><STYLE css="color:#808080;font-style:italic"> is </STYLE><gr str="5315 2416">life</gr>, <STYLE css="color:#808080;font-style:italic"> I </STYLE><STYLE css="color:#808080;font-style:italic"> have </STYLE><STYLE css="color:#808080;font-style:italic"> given </STYLE><gr str="*853"></gr><gr str="3605">every </gr><gr str="3418">green </gr><gr str="6212">herb </gr>for <gr str="402">meat</gr>: and it <gr str="1961">was </gr><gr str="3651">so</gr>. </VERS>
+      <VERS vnumber="31"> And <gr str="430">God </gr><gr str="7200">saw </gr><gr str="*853"></gr>every <gr str="3605">thing </gr><gr str="834">that </gr>he had <gr str="6213">made</gr>, and, <gr str="2009">behold</gr>, <STYLE css="color:#808080;font-style:italic"> it </STYLE><STYLE css="color:#808080;font-style:italic"> was </STYLE><gr str="3966">very </gr><gr str="2896">good</gr>. And the <gr str="6153">evening </gr>and the <gr str="1242">morning </gr><gr str="1961">were </gr>the <gr str="8345">sixth </gr><gr str="3117">day</gr>. </VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+<BIBLEBOOK bnumber="19" bname="Psalm" bsname="Ps">
+
+    <CHAPTER cnumber="23">
+      <VERS vnumber="1"> A <gr str="4210">Psalm </gr>of <gr str="1732">David</gr>. The <gr str="3068">LORD </gr><STYLE css="color:#808080;font-style:italic"> is </STYLE> my <gr str="7462">shepherd</gr>; I shall <gr str="3808">not </gr><gr str="2637">want</gr>. </VERS>
+      <VERS vnumber="2"> He maketh me to lie <gr str="7257">down </gr>in <gr str="1877">green </gr><gr str="4999">pastures</gr>: he <gr str="5095">leadeth </gr>me <gr str="5921">beside </gr>the <gr str="4496">still </gr><gr str="4325">waters</gr>. </VERS>
+      <VERS vnumber="3"> He <gr str="7725">restoreth </gr>my <gr str="5315">soul</gr>: he <gr str="5148">leadeth </gr>me in the <gr str="4570">paths </gr>of <gr str="6664">righteousness </gr>for his name's <gr str="4616 8034">sake</gr>. </VERS>
+      <VERS vnumber="4">
+        <gr str="1571">Yea</gr>, <gr str="3588">though </gr>I <gr str="1980">walk </gr>through the <gr str="1516">valley </gr>of the shadow of <gr str="6757">death</gr>, I will <gr str="3372">fear </gr><gr str="3808">no </gr><gr str="7451">evil</gr>: <gr str="3588">for </gr><gr str="859">thou </gr><STYLE css="color:#808080;font-style:italic"> art </STYLE><gr str="5978">with </gr>me; thy <gr str="7626">rod </gr>and thy <gr str="4938">staff </gr><gr str="1992">they </gr><gr str="5162">comfort </gr>me. </VERS>
+      <VERS vnumber="5"> Thou <gr str="6186">preparest </gr>a <gr str="7979">table </gr><gr str="6440">before </gr>me in the <gr str="5048">presence </gr>of mine <gr str="6887">enemies</gr>: thou <gr str="1878">anointest </gr>my <gr str="7218">head </gr>with <gr str="8081">oil</gr>; my <gr str="3563">cup </gr>runneth <gr str="7310">over</gr>. </VERS>
+      <VERS vnumber="6">
+        <gr str="389">Surely </gr>
+        <gr str="2896">goodness </gr>and <gr str="2617">mercy </gr>shall <gr str="7291">follow </gr>me <gr str="3605">all </gr>the <gr str="3117">days </gr>of my <gr str="2416">life</gr>: and I will <gr str="3427">dwell </gr>in the <gr str="1004">house </gr>of the <gr str="3068">LORD </gr><gr str="753 3117">forever</gr>. </VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+<BIBLEBOOK bnumber="40" bname="Matthäus" bsname="Mt">
+
+    <CHAPTER cnumber="5">
+      <VERS vnumber="1">
+        <gr str="1161">And </gr>
+        <gr str="1492">seeing </gr>
+        <gr str="3793">the </gr>
+        <gr str="3793">multitudes</gr>, he went <gr str="305">up </gr><gr str="1519">into </gr>a <gr str="3735">mountain</gr>: <gr str="2532">and </gr>when <gr str="846">he </gr>was <gr str="2523">set</gr>, <gr str="846">his </gr><gr str="3101">disciples </gr><gr str="4334">came </gr>unto <gr str="846">him</gr>: </VERS>
+      <VERS vnumber="2">
+        <gr str="2532">And </gr>he <gr str="455">opened </gr><gr str="848">his </gr><gr str="4750">mouth</gr>, and <gr str="1321">taught </gr><gr str="846">them</gr>, <gr str="3004">saying</gr>, </VERS>
+      <VERS vnumber="3">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4434">poor </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> in </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4151">spirit</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">theirs </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="932">kingdom </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="4">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> they that <gr str="3996">mourn</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">they </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3870">comforted</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="5">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4239">meek</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">they </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2816">inherit </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1093">earth</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="6">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> they which do <gr str="3983">hunger </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1372">thirst </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> after </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1343">righteousness</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">they </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5526">filled</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="7">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1655">merciful</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">they </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> obtain <gr str="1653">mercy</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="8">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2513">pure </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> in </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2588">heart</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">they </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3700">see </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2316">God</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="9">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1518">peacemakers</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">they </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2564">called </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5207">children </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2316">God</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="10">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> are </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> they which are <gr str="1377">persecuted </gr></STYLE>
+        <STYLE css="color:#ff0000"> for righteousness' <gr str="1752 1343">sake</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">theirs </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="932">kingdom </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="11">
+        <STYLE css="color:#ff0000">
+          <gr str="3107">Blessed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2075">are </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3752">when </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> men </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3679">revile </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5209">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1377">persecute </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> you, </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2036">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> all manner of <gr str="3956 4190 4487">evil </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2596">against </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">you </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5574">falsely</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> for my <gr str="1752 1700">sake</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="12">
+        <STYLE css="color:#ff0000">
+          <gr str="5463">Rejoice</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> be exceeding <gr str="21">glad</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4183">great </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> is </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3408">reward </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1063">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3779">so </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1377">persecuted </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> they </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4396">prophets </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">which </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> were </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4253">before </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">you</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="13">
+        <STYLE css="color:#ff0000">
+          <gr str="5210">Ye </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2075">are </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="217">salt </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1093">earth</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1437">if </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="217">salt </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> have </STYLE>
+        <STYLE css="color:#ff0000"> lost his <gr str="3471">savor</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722 5101">wherewith </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="233">salted</gr>? </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2089">thenceforth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2480">good </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3762">nothing</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1508">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="906">cast </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1854">out</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000"> trodden under <gr str="2662">foot </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5259">of </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="444">men</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="14">
+        <STYLE css="color:#ff0000">
+          <gr str="5210">Ye </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2075">are </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5457">light </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2889">world</gr>. </STYLE>
+        <STYLE css="color:#ff0000"> A </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4172">city </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> that </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2749">set </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1883">on </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3735">hill </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1410 3756">cannot </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2928">hid</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="15">
+        <STYLE css="color:#ff0000">
+          <gr str="3761">Neither </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> do </STYLE>
+        <STYLE css="color:#ff0000"> men </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2545">light </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3088">candle</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5087">put </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">it </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5259">under </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3426">bushel</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="235">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1909">on </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3087">candlestick</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> giveth <gr str="2989">light </gr></STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3956">all </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> are </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3614">house</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="16">
+        <STYLE css="color:#ff0000"> Let </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5457">light </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3779">so </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2989">shine </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1715">before </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="444">men</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3704">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> they </STYLE>
+        <STYLE css="color:#ff0000"> may </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1492">see </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2570">good </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2041">works</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1392">glorify </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3962">Father </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">which </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="17">
+        <STYLE css="color:#ff0000">
+          <gr str="3543">Think </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000"> am </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2064">come </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2647">destroy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3551">law</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2228">or </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4396">prophets</gr>: </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000"> am </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2064">come </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2647">destroy</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="235">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4137">fulfill</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="18">
+        <STYLE css="color:#ff0000">
+          <gr str="1063">For </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="281">verily </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2193">Till </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1093">earth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3928">pass</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1520">one </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2503">jot </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2228">or </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3391">one </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2762">tittle </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> in no <gr str="3364">wise </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3928">pass </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="575">from </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3551">law</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2193">till </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3956">all </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1096">fulfilled</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="19">
+        <STYLE css="color:#ff0000">
+          <gr str="3739 1437">Whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3767">therefore </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3089">break </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3391">one </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5130">these </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1646">least </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1785">commandments</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1321">teach </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="444">men </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3779">so</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> he </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2564">called </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1646">least </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="932">kingdom </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739 302">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4160">do </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1321">teach </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> them, </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the <gr str="3778">same </gr></STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2564">called </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3173">great </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="932">kingdom </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="20">
+        <STYLE css="color:#ff0000">
+          <gr str="1063">For </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">That </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3362">except </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1343">righteousness </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4052 4119">exceed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> the </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> righteousness </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1122">scribes </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5330">Pharisees</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> in no <gr str="3364">case </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1525">enter </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">into </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="932">kingdom </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="21">
+        <STYLE css="color:#ff0000"> Ye have </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="191">heard </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> was </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4483">said </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> by </STYLE>
+        <STYLE css="color:#ff0000"> them of old <gr str="744">time</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> Thou </STYLE>
+        <STYLE css="color:#ff0000"> shalt </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5407">kill</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739 302">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5407">kill </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2071">be </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> in <gr str="1777">danger </gr></STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2920">judgment</gr>: </STYLE>
+      </VERS>
+      <VERS vnumber="22">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1473">I </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">That </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3956">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3710">angry </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> with </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="80">brother </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> without a <gr str="1500">cause </gr></STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2071">be </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> in <gr str="1777">danger </gr></STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2920">judgment</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739 302">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2036">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="80">brother</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4469">Raca</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2071">be </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> in <gr str="1777">danger </gr></STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4892">council</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739 302">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2036">say</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> Thou </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3474">fool</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2071">be </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> in <gr str="1777">danger </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">of </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1067">hell </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4442">fire</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="23">
+        <STYLE css="color:#ff0000">
+          <gr str="3767">Therefore </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1437">if </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> thou </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4374">bring </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1435">gift </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1909">to </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2379">altar</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> and <gr str="2546">there </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3415">rememberest </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="80">brother </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2192">hath </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5100">aught </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2596">against </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thee</gr>; </STYLE>
+      </VERS>
+      <VERS vnumber="24">
+        <STYLE css="color:#ff0000">
+          <gr str="863">Leave </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1563">there </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1435">gift </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1715">before </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2379">altar</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> go thy <gr str="5217">way</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4412">first </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1259">reconciled </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="80">brother</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5119">then </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2064">come </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> and </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4374">offer </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1435">gift</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="25">
+        <STYLE css="color:#ff0000">
+          <gr str="2468 2132">Agree </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> with </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thine </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="476">adversary </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5035">quickly</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2193 3755">while </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> thou </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1488">art </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3598">way </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3326">with </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him</gr>; </STYLE>
+        <STYLE css="color:#ff0000"> lest at any <gr str="3379">time </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="476">adversary </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3860">deliver </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4571">thee </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2923">judge</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2923">judge </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3860">deliver </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4571">thee </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5257">officer</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> thou </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="906">cast </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">into </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5438">prison</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="26">
+        <STYLE css="color:#ff0000">
+          <gr str="281">Verily </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4671">thee</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> Thou </STYLE>
+        <STYLE css="color:#ff0000"> shalt </STYLE>
+        <STYLE css="color:#ff0000"> by no <gr str="3364">means </gr></STYLE>
+        <STYLE css="color:#ff0000"> come <gr str="1831">out </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1564">thence</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2193 302">till </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> thou </STYLE>
+        <STYLE css="color:#ff0000"> hast </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="591">paid </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2078">uttermost </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2835">farthing</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="27">
+        <STYLE css="color:#ff0000"> Ye have </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="191">heard </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> was </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4483">said </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> by </STYLE>
+        <STYLE css="color:#ff0000"> them of old <gr str="744">time</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> Thou </STYLE>
+        <STYLE css="color:#ff0000"> shalt </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> commit <gr str="3431">adultery</gr>: </STYLE>
+      </VERS>
+      <VERS vnumber="28">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1473">I </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">That </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3956">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="991">looketh </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> on </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1135">woman </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1937">lust </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> after </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">her </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> hath </STYLE>
+        <STYLE css="color:#ff0000"> committed <gr str="3431">adultery </gr></STYLE>
+        <STYLE css="color:#ff0000"> with </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">her </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2235">already </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2588">heart</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="29">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1487">if </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1188">right </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3788">eye </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4624">offend </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4571">thee</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> pluck it <gr str="1807 846">out</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="906">cast </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> it </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="575">from </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thee</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1063">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> is <gr str="4851">profitable </gr></STYLE>
+        <STYLE css="color:#ff0000"> for </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4671">thee </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2443">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1520">one </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3196">members </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> should </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="622">perish</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> that </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3650">whole </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4983">body </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> should </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="906">cast </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">into </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1067">hell</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="30">
+        <STYLE css="color:#ff0000">
+          <gr str="2532">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1487">if </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1188">right </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5495">hand </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4624">offend </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4571">thee</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> cut it <gr str="1581 846">off</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="906">cast </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> it </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="575">from </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thee</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1063">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> is <gr str="4851">profitable </gr></STYLE>
+        <STYLE css="color:#ff0000"> for </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4671">thee </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2443">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1520">one </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3196">members </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> should </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="622">perish</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> that </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3650">whole </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4983">body </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> should </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="906">cast </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">into </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1067">hell</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="31">
+        <STYLE css="color:#ff0000">
+          <gr str="*1161">It </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> hath </STYLE>
+        <STYLE css="color:#ff0000"> been </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4483">said</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739 302">Whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> put <gr str="630">away </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1135">wife</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> let </STYLE>
+        <STYLE css="color:#ff0000"> him </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1325">give </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">her </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000"> writing of <gr str="647">divorcement</gr>: </STYLE>
+      </VERS>
+      <VERS vnumber="32">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1473">I </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">That </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739 302">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> put <gr str="630">away </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1135">wife</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> saving <gr str="3924">for </gr></STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3056">cause </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4202">fornication</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4160">causeth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">her </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000"> commit <gr str="3429">adultery</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739 1437">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1060">marry </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> her that is <gr str="630">divorced </gr></STYLE>
+        <STYLE css="color:#ff0000"> committeth <gr str="3429">adultery</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="33">
+        <STYLE css="color:#ff0000">
+          <gr str="3825">Again</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000"> have </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="191">heard </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> hath </STYLE>
+        <STYLE css="color:#ff0000"> been </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4483">said </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> by </STYLE>
+        <STYLE css="color:#ff0000"> them of old <gr str="744">time</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> Thou </STYLE>
+        <STYLE css="color:#ff0000"> shalt </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1964">forswear </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> thyself, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shalt </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="591">perform </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2962">Lord </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thine </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3727">oaths</gr>: </STYLE>
+      </VERS>
+      <VERS vnumber="34">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1473">I </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3660">Swear </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> at <gr str="3654">all</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3383">neither </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">by </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2316">God </gr>'s </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2362">throne</gr>: </STYLE>
+      </VERS>
+      <VERS vnumber="35">
+        <STYLE css="color:#ff0000">
+          <gr str="3383">Nor </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">by </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1093">earth</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5286 4228">footstool</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3383">neither </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">by </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2414">Jerusalem</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4172">city </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3173">great </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="935">King</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="36">
+        <STYLE css="color:#ff0000">
+          <gr str="3383">Neither </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shalt </STYLE>
+        <STYLE css="color:#ff0000"> thou </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3660">swear </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">by </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2776">head</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">because </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> thou </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1410">canst </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4160">make </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3391">one </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2359">hair </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3022">white </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2228">or </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3189">black</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="37">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> let </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3056">communication </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2077">be</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3483">Yea</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3483">yea</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">Nay</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">nay</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> whatsoever is <gr str="4053">more </gr></STYLE>
+        <STYLE css="color:#ff0000"> than </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5130">these </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">cometh </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1537">of </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4190">evil</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="38">
+        <STYLE css="color:#ff0000"> Ye </STYLE>
+        <STYLE css="color:#ff0000"> have </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="191">heard </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> hath </STYLE>
+        <STYLE css="color:#ff0000"> been </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4483">said</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> An </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3788">eye </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="473">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> an </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3788">eye</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3599">tooth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="473">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> a </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3599">tooth</gr>: </STYLE>
+      </VERS>
+      <VERS vnumber="39">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1473">I </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> That </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="436">resist </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4190">evil</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="235">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3748">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4474">smite </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4571">thee </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1909">on </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1188">right </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4600">cheek</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4762">turn </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="243">other </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">also</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="40">
+        <STYLE css="color:#ff0000">
+          <gr str="2532">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> if </STYLE>
+        <STYLE css="color:#ff0000"> any man <gr str="2309">will </gr></STYLE>
+        <STYLE css="color:#ff0000"> sue thee at the <gr str="2919 4671">law</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> take <gr str="2983">away </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5509">coat</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> let </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="863">have </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> thy </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2440">cloak </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">also</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="41">
+        <STYLE css="color:#ff0000">
+          <gr str="2532">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3748">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> compel thee to <gr str="29 4571">go </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1520">a </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3400">mile</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5217">go </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3326">with </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1417">twain</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="42">
+        <STYLE css="color:#ff0000">
+          <gr str="1325">Give </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000"> him that <gr str="154">asketh </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4571">thee</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> from </STYLE>
+        <STYLE css="color:#ff0000"> him that <gr str="2309">would </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1155">borrow </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="575">of </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thee </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> turn not thou <gr str="654 3361">away</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="43">
+        <STYLE css="color:#ff0000"> Ye have </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="191">heard </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000"> hath </STYLE>
+        <STYLE css="color:#ff0000"> been </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4483">said</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> Thou </STYLE>
+        <STYLE css="color:#ff0000"> shalt </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="25">love </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thy </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4139">neighbor</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3404">hate </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4675">thine </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2190">enemy</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="44">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1473">I </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="25">Love </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2190">enemies</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2127">bless </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> them that <gr str="2672">curse </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5209">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4160">do </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2573">good </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000"> them that <gr str="3404">hate </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5209">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4336">pray </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5228">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> them which despitefully <gr str="1908">use </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5209">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1377">persecute </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5209">you</gr>; </STYLE>
+      </VERS>
+      <VERS vnumber="45">
+        <STYLE css="color:#ff0000">
+          <gr str="3704">That </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000"> may </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1096">be </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5207">children </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3962">Father </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">which </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">for </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> he </STYLE>
+        <STYLE css="color:#ff0000"> maketh </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2246">sun </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> to </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="393">rise </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1909">on </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4190">evil </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> on </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="18">good</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> sendeth <gr str="1026">rain </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1909">on </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1342">just </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> on </STYLE>
+        <STYLE css="color:#ff0000"> the </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="94">unjust</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="46">
+        <STYLE css="color:#ff0000">
+          <gr str="1063">For </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1437">if </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="25">love </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> them which <gr str="25">love </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5209">you</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5101">what </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3408">reward </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2192">have </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye? </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4160">do </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3780">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">even </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5057">publicans </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">same</gr>? </STYLE>
+      </VERS>
+      <VERS vnumber="47">
+        <STYLE css="color:#ff0000">
+          <gr str="2532">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1437">if </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="782">salute </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="80">brethren </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3440">only</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5101">what </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4160">do </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4053">more </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> than </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> others </STYLE>? </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4160">do </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3780">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">even </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5057">publicans </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3779">so</gr>? </STYLE>
+      </VERS>
+      <VERS vnumber="48">
+        <STYLE css="color:#ff0000">
+          <gr str="2071">Be </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5210">ye </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3767">therefore </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5046">perfect</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> even <gr str="5618">as </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5216">your </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3962">Father </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">which </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5046">perfect</gr>. </STYLE>
+      </VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+<BIBLEBOOK bnumber="43" bname="Johannes" bsname="Joh">
+
+    <CHAPTER cnumber="3">
+      <VERS vnumber="1">
+        <gr str="*1161">There </gr>
+        <gr str="2258">was </gr>a <gr str="444">man </gr><gr str="1537">of </gr><gr str="3588">the </gr><gr str="5330">Pharisees</gr>, <gr str="3686">named </gr><gr str="3530">Nicodemus</gr>, a <gr str="758">ruler </gr>of <gr str="3588">the </gr><gr str="2453">Jews</gr>: </VERS>
+      <VERS vnumber="2"> The <gr str="3778">same </gr><gr str="2064">came </gr><gr str="4314">to </gr><gr str="2424">Jesus </gr>by <gr str="3571">night</gr>, <gr str="2532">and </gr><gr str="2036">said </gr>unto <gr str="846">him</gr>, <gr str="4461">Rabbi</gr>, we <gr str="1492">know </gr><gr str="3754">that </gr>thou art a <gr str="1320">teacher </gr><gr str="2064">come </gr><gr str="575">from </gr><gr str="2316">God</gr>: <gr str="1063">for </gr>no <gr str="3762">man </gr><gr str="1410">can </gr><gr str="4160">do </gr><gr str="5023">these </gr><gr str="4592">miracles </gr><gr str="3739">that </gr><gr str="4771">thou </gr><gr str="4160">doest</gr>, <gr str="3362">except </gr><gr str="2316">God </gr><gr str="5600">be </gr><gr str="3326">with </gr><gr str="846">him</gr>. </VERS>
+      <VERS vnumber="3">
+        <gr str="2424">Jesus </gr>
+        <gr str="611">answered </gr>
+        <gr str="2532">and </gr>
+        <gr str="2036">said </gr>unto <gr str="846">him</gr>, <STYLE css="color:#ff0000"><gr str="281">Verily</gr>, </STYLE><STYLE css="color:#ff0000"><gr str="281">verily</gr>, </STYLE><STYLE css="color:#ff0000"> I </STYLE><STYLE css="color:#ff0000"><gr str="3004">say </gr></STYLE><STYLE css="color:#ff0000"> unto </STYLE><STYLE css="color:#ff0000"><gr str="4671">thee</gr>, </STYLE><STYLE css="color:#ff0000"><gr str="3362">Except </gr></STYLE><STYLE css="color:#ff0000"> a <gr str="5100">man </gr></STYLE><STYLE css="color:#ff0000"> be </STYLE><STYLE css="color:#ff0000"><gr str="1080">born </gr></STYLE><STYLE css="color:#ff0000"><gr str="509">again</gr>, </STYLE><STYLE css="color:#ff0000"> he </STYLE><STYLE css="color:#ff0000"><gr str="1410 3756">cannot </gr></STYLE><STYLE css="color:#ff0000"><gr str="1492">see </gr></STYLE><STYLE css="color:#ff0000"><gr str="3588">the </gr></STYLE><STYLE css="color:#ff0000"><gr str="932">kingdom </gr></STYLE><STYLE css="color:#ff0000"> of </STYLE><STYLE css="color:#ff0000"><gr str="2316">God</gr>. </STYLE></VERS>
+      <VERS vnumber="4">
+        <gr str="3530">Nicodemus </gr>
+        <gr str="3004">saith </gr>
+        <gr str="4314">unto </gr>
+        <gr str="846">him</gr>, <gr str="4459">How </gr><gr str="1410">can </gr>a <gr str="444">man </gr>be <gr str="1080">born </gr>when he <gr str="5607">is </gr><gr str="1088">old</gr>? <gr str="1410">can </gr><gr str="*3361">he </gr><gr str="1525">enter </gr>the second <gr str="1208">time </gr><gr str="1519">into </gr><gr str="848">his </gr><gr str="3384">mother </gr>'s <gr str="2836">womb</gr>, <gr str="2532">and </gr>be <gr str="1080">born</gr>? </VERS>
+      <VERS vnumber="5">
+        <gr str="2424">Jesus </gr>
+        <gr str="611">answered</gr>, <STYLE css="color:#ff0000"><gr str="281">Verily</gr>, </STYLE><STYLE css="color:#ff0000"><gr str="281">verily</gr>, </STYLE><STYLE css="color:#ff0000"> I </STYLE><STYLE css="color:#ff0000"><gr str="3004">say </gr></STYLE><STYLE css="color:#ff0000"> unto </STYLE><STYLE css="color:#ff0000"><gr str="4671">thee</gr>, </STYLE><STYLE css="color:#ff0000"><gr str="3362">Except </gr></STYLE><STYLE css="color:#ff0000"> a </STYLE><STYLE css="color:#ff0000"><gr str="5100">man </gr></STYLE><STYLE css="color:#ff0000"> be </STYLE><STYLE css="color:#ff0000"><gr str="1080">born </gr></STYLE><STYLE css="color:#ff0000"><gr str="1537">of </gr></STYLE><STYLE css="color:#ff0000"><gr str="5204">water </gr></STYLE><STYLE css="color:#ff0000"><gr str="2532">and </gr></STYLE><STYLE css="color:#ff0000"><STYLE css="color:#808080;font-style:italic"> of </STYLE></STYLE><STYLE css="color:#ff0000"> the </STYLE><STYLE css="color:#ff0000"><gr str="4151">Spirit</gr>, </STYLE><STYLE css="color:#ff0000"> he </STYLE><STYLE css="color:#ff0000"><gr str="1410 3756">cannot </gr></STYLE><STYLE css="color:#ff0000"><gr str="1525">enter </gr></STYLE><STYLE css="color:#ff0000"><gr str="1519">into </gr></STYLE><STYLE css="color:#ff0000"><gr str="3588">the </gr></STYLE><STYLE css="color:#ff0000"><gr str="932">kingdom </gr></STYLE><STYLE css="color:#ff0000"> of </STYLE><STYLE css="color:#ff0000"><gr str="2316">God</gr>. </STYLE></VERS>
+      <VERS vnumber="6">
+        <STYLE css="color:#ff0000"> That which is <gr str="1080">born </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1537">of </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4561">flesh </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4561">flesh</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> that which is <gr str="1080">born </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1537">of </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4151">Spirit </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4151">spirit</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="7">
+        <STYLE css="color:#ff0000">
+          <gr str="2296">Marvel </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2036">said </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4671">thee</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5209">Ye </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1163">must </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1080">born </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="509">again</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="8">
+        <STYLE css="color:#ff0000">
+          <gr str="3588">The </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4151">wind </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4154">bloweth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3699">where </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2309">listeth</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> thou </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="191">hearest </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5456">sound </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">thereof</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="235">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> canst not <gr str="1492 3756">tell </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4159">whence </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2064">cometh</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4226">whither </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> it </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5217">goeth</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3779">so </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> every <gr str="3956">one </gr></STYLE>
+        <STYLE css="color:#ff0000"> that is <gr str="1080">born </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1537">of </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4151">Spirit</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="9">
+        <gr str="3530">Nicodemus </gr>
+        <gr str="611">answered </gr>
+        <gr str="2532">and </gr>
+        <gr str="2036">said </gr>unto <gr str="846">him</gr>, <gr str="4459">How </gr><gr str="1410">can </gr>these <gr str="5023">things </gr><gr str="1096">be</gr>? </VERS>
+      <VERS vnumber="10">
+        <gr str="2424">Jesus </gr>
+        <gr str="611">answered </gr>
+        <gr str="2532">and </gr>
+        <gr str="2036">said </gr>unto <gr str="846">him</gr>, <STYLE css="color:#ff0000"><gr str="1488">Art </gr></STYLE><STYLE css="color:#ff0000"><gr str="4771">thou </gr></STYLE><STYLE css="color:#ff0000"> a </STYLE><STYLE css="color:#ff0000"><gr str="1320">master </gr></STYLE><STYLE css="color:#ff0000"> of </STYLE><STYLE css="color:#ff0000"><gr str="2474">Israel</gr>, </STYLE><STYLE css="color:#ff0000"><gr str="2532">and </gr></STYLE><STYLE css="color:#ff0000"><gr str="1097">knowest </gr></STYLE><STYLE css="color:#ff0000"><gr str="3756">not </gr></STYLE><STYLE css="color:#ff0000"> these <gr str="5023">things</gr>? </STYLE></VERS>
+      <VERS vnumber="11">
+        <STYLE css="color:#ff0000">
+          <gr str="281">Verily</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="281">verily</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3004">say </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> unto </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4671">thee</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="*3754">We </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2980">speak </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> we </STYLE>
+        <STYLE css="color:#ff0000"> do </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1492">know</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3140">testify </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3739">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> we </STYLE>
+        <STYLE css="color:#ff0000"> have </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3708">seen</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2983">receive </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2257">our </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3141">witness</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="12">
+        <STYLE css="color:#ff0000">
+          <gr str="1487">If </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000"> have </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2036">told </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> earthly <gr str="1919">things</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4100">believe </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4459">how </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> shall </STYLE>
+        <STYLE css="color:#ff0000"> ye </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4100">believe</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1437">if </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> I </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2036">tell </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5213">you </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> of </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000"> heavenly <gr str="2032">things</gr>? </STYLE>
+      </VERS>
+      <VERS vnumber="13">
+        <STYLE css="color:#ff0000">
+          <gr str="2532">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> no <gr str="3762">man </gr></STYLE>
+        <STYLE css="color:#ff0000"> hath </STYLE>
+        <STYLE css="color:#ff0000"> ascended <gr str="305">up </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">to </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1508">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> he that came <gr str="2597">down </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1537">from </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <STYLE css="color:#808080;font-style:italic"> even </STYLE>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5207">Son </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="444">man </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> which <gr str="5607">is </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3772">heaven</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="14">
+        <STYLE css="color:#ff0000">
+          <gr str="2532">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2531">as </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3475">Moses </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> lifted <gr str="5312">up </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3789">serpent </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2048">wilderness</gr>, </STYLE>
+        <STYLE css="color:#ff0000"> even <gr str="3779">so </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1163">must </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5207">Son </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="444">man </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000"> lifted <gr str="5312">up</gr>: </STYLE>
+      </VERS>
+      <VERS vnumber="15">
+        <STYLE css="color:#ff0000">
+          <gr str="2443">That </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3956">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4100">believeth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> should </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="622">perish</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="235">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2192">have </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="166">eternal </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2222">life</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="16">
+        <STYLE css="color:#ff0000">
+          <gr str="1063">For </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2316">God </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3779">so </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="25">loved </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2889">world</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5620">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> he </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1325">gave </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> only <gr str="3439">begotten </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5207">Son</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2443">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3956">whosoever </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4100">believeth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> should </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="622">perish</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="235">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2192">have </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="166">everlasting </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2222">life</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="17">
+        <STYLE css="color:#ff0000">
+          <gr str="1063">For </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2316">God </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="649">sent </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="848">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5207">Son </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">into </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2889">world </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2443">to </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2919">condemn </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2889">world</gr>; </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="235">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2443">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2889">world </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1223">through </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> might </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4982">saved</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="18">
+        <STYLE css="color:#ff0000"> He that <gr str="4100">believeth </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">on </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">him </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3756">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2919">condemned</gr>: </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1161">but </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> he that <gr str="4100">believeth </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2919">condemned </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2235">already</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">because </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> he </STYLE>
+        <STYLE css="color:#ff0000"> hath </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3361">not </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4100">believed </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3686">name </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> only <gr str="3439">begotten </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5207">Son </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> of </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2316">God</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="19">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">And </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3778">this </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">is </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2920">condemnation</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5457">light </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> is </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2064">come </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1519">into </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2889">world</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532">and </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="444">men </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="25">loved </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4655">darkness </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3123">rather </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2228">than </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5457">light</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1063">because </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">their </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2041">deeds </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2258">were </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4190">evil</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="20">
+        <STYLE css="color:#ff0000">
+          <gr str="1063">For </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> every <gr str="3956">one </gr></STYLE>
+        <STYLE css="color:#ff0000"> that <gr str="4238">doeth </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5337">evil </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3404">hateth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5457">light</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2532 3756">neither </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2064">cometh </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4314">to </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5457">light</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3363">lest </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2041">deeds </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> should </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1651">reproved</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="21">
+        <STYLE css="color:#ff0000">
+          <gr str="1161">But </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> he that <gr str="4160">doeth </gr></STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="225">truth </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2064">cometh </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="4314">to </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3588">the </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="5457">light</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2443">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="846">his </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2041">deeds </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> may </STYLE>
+        <STYLE css="color:#ff0000"> be </STYLE>
+        <STYLE css="color:#ff0000"> made <gr str="5319">manifest</gr>, </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="3754">that </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000"> they </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2076">are </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2038">wrought </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="1722">in </gr>
+        </STYLE>
+        <STYLE css="color:#ff0000">
+          <gr str="2316">God</gr>. </STYLE>
+      </VERS>
+      <VERS vnumber="22">
+        <gr str="3326">After </gr>these <gr str="5023">things </gr><gr str="2064">came </gr><gr str="2424">Jesus </gr><gr str="2532">and </gr><gr str="846">his </gr><gr str="3101">disciples </gr><gr str="1519">into </gr><gr str="3588">the </gr><gr str="1093">land </gr>of <gr str="2449">Judea</gr>; <gr str="2532">and </gr><gr str="1563">there </gr>he <gr str="1304">tarried </gr><gr str="3326">with </gr><gr str="846">them</gr>, <gr str="2532">and </gr><gr str="907">baptized</gr>. </VERS>
+      <VERS vnumber="23">
+        <gr str="1161">And </gr>
+        <gr str="2491">John </gr>
+        <gr str="2532">also </gr>
+        <gr str="2258">was </gr>
+        <gr str="907">baptizing </gr>
+        <gr str="1722">in </gr>
+        <gr str="137">Aenon </gr>near <gr str="1451">to </gr><gr str="4530">Salim</gr>, <gr str="3754">because </gr>there <gr str="2258">was </gr><gr str="4183">much </gr><gr str="5204">water </gr><gr str="1563">there</gr>: <gr str="2532">and </gr>they <gr str="3854">came</gr>, <gr str="2532">and </gr>were <gr str="907">baptized</gr>. </VERS>
+      <VERS vnumber="24">
+        <gr str="1063">For </gr>
+        <gr str="2491">John </gr>
+        <gr str="2258">was </gr>not <gr str="3768">yet </gr><gr str="906">cast </gr><gr str="1519">into </gr><gr str="5438">prison</gr>. </VERS>
+      <VERS vnumber="25">
+        <gr str="3767">Then </gr>there <gr str="1096">arose </gr>a <gr str="2214">question </gr>between <STYLE css="color:#808080;font-style:italic"> some </STYLE><gr str="1537">of </gr><gr str="2491">John </gr>'s <gr str="3101">disciples </gr><gr str="3326">and </gr>the <gr str="2453">Jews </gr><gr str="4012">about </gr><gr str="2512">purifying</gr>. </VERS>
+      <VERS vnumber="26">
+        <gr str="2532">And </gr>they <gr str="2064">came </gr><gr str="4314">unto </gr><gr str="2491">John</gr>, <gr str="2532">and </gr><gr str="2036">said </gr>unto <gr str="846">him</gr>, <gr str="4461">Rabbi</gr>, he <gr str="3739">that </gr><gr str="2258">was </gr><gr str="3326">with </gr><gr str="4675">thee </gr><gr str="4008">beyond </gr><gr str="2446">Jordan</gr>, to <gr str="3739">whom </gr><gr str="4771">thou </gr>barest <gr str="3140">witness</gr>, <gr str="2396">behold</gr>, the <gr str="3778">same </gr><gr str="907">baptizeth</gr>, <gr str="2532">and </gr><gr str="3956">all </gr><STYLE css="color:#808080;font-style:italic"> men </STYLE><gr str="2064">come </gr><gr str="4314">to </gr><gr str="846">him</gr>. </VERS>
+      <VERS vnumber="27">
+        <gr str="2491">John </gr>
+        <gr str="611">answered </gr>
+        <gr str="2532">and </gr>
+        <gr str="2036">said</gr>, A <gr str="444">man </gr><gr str="1410 *3756">can </gr><gr str="2983">receive </gr><gr str="3762">nothing</gr>, <gr str="3362">except </gr>it <gr str="5600">be </gr><gr str="1325">given </gr><gr str="846">him </gr><gr str="1537">from </gr><gr str="3772">heaven</gr>. </VERS>
+      <VERS vnumber="28">
+        <gr str="5210">Ye </gr>
+        <gr str="846">yourselves </gr>bear me <gr str="3140 3427">witness</gr>, <gr str="3754">that </gr>I <gr str="2036">said</gr>, <gr str="1473">I </gr><gr str="1510">am </gr><gr str="3756">not </gr><gr str="3588">the </gr><gr str="5547">Christ</gr>, <gr str="235">but </gr><gr str="3754">that </gr>I <gr str="1510">am </gr><gr str="649">sent </gr><gr str="1715">before </gr><gr str="1565">him</gr>. </VERS>
+      <VERS vnumber="29"> He that <gr str="2192">hath </gr><gr str="3588">the </gr><gr str="3565">bride </gr><gr str="2076">is </gr>the <gr str="3566">bridegroom</gr>: <gr str="1161">but </gr><gr str="3588">the </gr><gr str="5384">friend </gr>of <gr str="3588">the </gr><gr str="3566">bridegroom</gr>, which <gr str="2476">standeth </gr><gr str="2532">and </gr><gr str="191">heareth </gr><gr str="846">him</gr>, <gr str="5463">rejoiceth </gr><gr str="5479">greatly </gr><gr str="1223">because </gr>of <gr str="3588">the </gr><gr str="3566">bridegroom </gr>'s <gr str="5456">voice</gr>: <gr str="3778">this </gr><gr str="1699">my </gr><gr str="5479">joy </gr><gr str="3767">therefore </gr>is <gr str="4137">fulfilled</gr>. </VERS>
+      <VERS vnumber="30">
+        <gr str="1565">He </gr>
+        <gr str="1163">must </gr>
+        <gr str="837">increase</gr>, <gr str="1161">but </gr><gr str="1691">I </gr><STYLE css="color:#808080;font-style:italic"> must </STYLE><gr str="1642">decrease</gr>. </VERS>
+      <VERS vnumber="31"> He that <gr str="2064">cometh </gr>from <gr str="509">above </gr><gr str="2076">is </gr><gr str="1883">above </gr><gr str="3956">all</gr>: he that <gr str="5607">is </gr><gr str="1537">of </gr><gr str="3588">the </gr><gr str="1093">earth </gr><gr str="2076">is </gr><gr str="1537 1093">earthly</gr>, <gr str="2532">and </gr><gr str="2980">speaketh </gr><gr str="1537">of </gr><gr str="3588">the </gr><gr str="1093">earth</gr>: he that <gr str="2064">cometh </gr><gr str="1537">from </gr><gr str="3772">heaven </gr><gr str="2076">is </gr><gr str="1883">above </gr><gr str="3956">all</gr>. </VERS>
+      <VERS vnumber="32">
+        <gr str="2532">And </gr>
+        <gr str="3739">what </gr>he hath <gr str="3708">seen </gr><gr str="2532">and </gr><gr str="191">heard</gr>, <gr str="5124">that </gr>he <gr str="3140">testifieth</gr>; <gr str="2532">and </gr>no <gr str="3762">man </gr><gr str="2983">receiveth </gr><gr str="846">his </gr><gr str="3141">testimony</gr>. </VERS>
+      <VERS vnumber="33"> He that hath <gr str="2983">received </gr><gr str="846">his </gr><gr str="3141">testimony </gr>hath set to his <gr str="4972">seal </gr><gr str="3754">that </gr><gr str="2316">God </gr><gr str="2076">is </gr><gr str="227">true</gr>. </VERS>
+      <VERS vnumber="34">
+        <gr str="1063">For </gr>he <gr str="3739">whom </gr><gr str="2316">God </gr>hath <gr str="649">sent </gr><gr str="2980">speaketh </gr><gr str="3588">the </gr><gr str="4487">words </gr>of <gr str="2316">God</gr>: <gr str="1063">for </gr><gr str="2316">God </gr><gr str="1325">giveth </gr><gr str="3756">not </gr><gr str="3588">the </gr><gr str="4151">Spirit </gr><gr str="1537">by </gr><gr str="3358">measure </gr><STYLE css="color:#808080;font-style:italic"> unto </STYLE><STYLE css="color:#808080;font-style:italic"> him. </STYLE></VERS>
+      <VERS vnumber="35">
+        <gr str="3588">The </gr>
+        <gr str="3962">Father </gr>
+        <gr str="25">loveth </gr>
+        <gr str="3588">the </gr>
+        <gr str="5207">Son</gr>, <gr str="2532">and </gr>hath <gr str="1325">given </gr>all <gr str="3956">things </gr><gr str="1722">into </gr><gr str="846">his </gr><gr str="5495">hand</gr>. </VERS>
+      <VERS vnumber="36"> He that <gr str="4100">believeth </gr><gr str="1519">on </gr><gr str="3588">the </gr><gr str="5207">Son </gr><gr str="2192">hath </gr><gr str="166">everlasting </gr><gr str="2222">life</gr>: <gr str="1161">and </gr>he that <gr str="544">believeth </gr>not <gr str="3588">the </gr><gr str="5207">Son </gr>shall <gr str="3756">not </gr><gr str="3700">see </gr><gr str="2222">life</gr>; <gr str="235">but </gr><gr str="3588">the </gr><gr str="3709">wrath </gr>of <gr str="2316">God </gr><gr str="3306">abideth </gr><gr str="1909">on </gr><gr str="846">him</gr>. </VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+<BIBLEBOOK bnumber="65" bname="Judas" bsname="Jud">
+
+    <CHAPTER cnumber="1">
+      <VERS vnumber="1">
+        <gr str="2455">Jude</gr>, the <gr str="1401">servant </gr>of <gr str="2424">Jesus </gr><gr str="5547">Christ</gr>, <gr str="1161">and </gr><gr str="80">brother </gr>of <gr str="2385">James</gr>, to them that are <gr str="37">sanctified </gr><gr str="1722">by </gr><gr str="2316">God </gr>the <gr str="3962">Father</gr>, <gr str="2532">and </gr><gr str="5083">preserved </gr>in <gr str="2424">Jesus </gr><gr str="5547">Christ</gr>, <STYLE css="color:#808080;font-style:italic"> and </STYLE><gr str="2822">called</gr>. </VERS>
+      <VERS vnumber="2">
+        <gr str="1656">Mercy </gr>unto <gr str="5213">you</gr>, <gr str="2532">and </gr><gr str="1515">peace</gr>, <gr str="2532">and </gr><gr str="26">love</gr>, be <gr str="4129">multiplied</gr>. </VERS>
+      <VERS vnumber="3">
+        <gr str="27">Beloved</gr>, when I <gr str="4160">gave </gr><gr str="3956">all </gr><gr str="4710">diligence </gr>to <gr str="1125">write </gr>unto <gr str="5213">you </gr><gr str="4012">of </gr><gr str="3588">the </gr><gr str="2839">common </gr><gr str="4991">salvation</gr>, it was <gr str="2192 318">needful </gr>for me to <gr str="1125">write </gr>unto <gr str="5213">you</gr>, and <gr str="3870">exhort </gr><STYLE css="color:#808080;font-style:italic"> you </STYLE> that ye should earnestly contend <gr str="1864">for </gr><gr str="3588">the </gr><gr str="4102">faith </gr>which was <gr str="530">once </gr><gr str="3860">delivered </gr>unto <gr str="3588">the </gr><gr str="40">saints</gr>. </VERS>
+      <VERS vnumber="4">
+        <gr str="1063">For </gr>there are <gr str="5100">certain </gr><gr str="444">men </gr>crept in <gr str="3921">unawares</gr>, who were before of old <gr str="4270 3819">ordained </gr><gr str="1519">to </gr><gr str="5124">this </gr><gr str="2917">condemnation</gr>, ungodly <gr str="765">men</gr>, <gr str="3346">turning </gr><gr str="3588">the </gr><gr str="5485">grace </gr>of <gr str="2257">our </gr><gr str="2316">God </gr><gr str="1519">into </gr><gr str="766">lasciviousness</gr>, <gr str="2532">and </gr><gr str="720">denying </gr><gr str="3588">the </gr><gr str="3441">only </gr><gr str="1203">Lord </gr><gr str="2316">God</gr>, <gr str="2532">and </gr><gr str="2257">our </gr><gr str="2962">Lord </gr><gr str="2424">Jesus </gr><gr str="5547">Christ</gr>. </VERS>
+      <VERS vnumber="5">
+        <gr str="*1161">I </gr>
+        <gr str="1014">will </gr>therefore put you in <gr str="5279 5209">remembrance</gr>, though <gr str="5209">ye </gr><gr str="530">once </gr><gr str="1492">knew </gr><gr str="5124">this</gr>, how <gr str="3754">that </gr><gr str="3588">the </gr><gr str="2962">Lord</gr>, having <gr str="4982">saved </gr>the <gr str="2992">people </gr>out <gr str="1537">of </gr>the <gr str="1093">land </gr>of <gr str="125">Egypt</gr>, <gr str="1208">afterward </gr><gr str="622">destroyed </gr>them that <gr str="4100">believed </gr><gr str="3361">not</gr>. </VERS>
+      <VERS vnumber="6">
+        <gr str="5037">And </gr>the <gr str="32">angels </gr>which <gr str="5083">kept </gr><gr str="3361">not </gr><gr str="1438">their </gr>first <gr str="746">estate</gr>, <gr str="235">but </gr><gr str="620">left </gr>their <gr str="2398">own </gr><gr str="3613">habitation</gr>, he hath <gr str="5083">reserved </gr>in <gr str="126">everlasting </gr><gr str="1199">chains </gr><gr str="5259">under </gr><gr str="2217">darkness </gr><gr str="1519">unto </gr>the <gr str="2920">judgment </gr>of the <gr str="3173">great </gr><gr str="2250">day</gr>. </VERS>
+      <VERS vnumber="7"> Even <gr str="5613">as </gr><gr str="4670">Sodom </gr><gr str="2532">and </gr><gr str="1116">Gomorrah</gr>, <gr str="2532">and </gr><gr str="3588">the </gr><gr str="4172">cities </gr><gr str="4012">about </gr><gr str="846">them </gr>in like <gr str="3664 5158">manner</gr>, giving themselves over to <gr str="1608">fornication</gr>, <gr str="2532">and </gr><gr str="565">going </gr><gr str="3694">after </gr><gr str="2087">strange </gr><gr str="4561">flesh</gr>, are set <gr str="4295">forth </gr>for an <gr str="1164">example</gr>, <gr str="5254">suffering </gr>the <gr str="1349">vengeance </gr>of <gr str="166">eternal </gr><gr str="4442">fire</gr>. </VERS>
+      <VERS vnumber="8">
+        <gr str="3668">Likewise </gr>
+        <gr str="2532">also </gr>
+        <gr str="3778">these </gr>
+        <STYLE css="color:#808080;font-style:italic"> filthy </STYLE>
+        <gr str="1797">dreamers </gr>
+        <gr str="3392">defile </gr>the <gr str="4561">flesh <gr str="*3303"></gr></gr>, <gr str="114">despise </gr><gr str="2963">dominion</gr>, <gr str="1161">and </gr>speak evil <gr str="987">of </gr><gr str="1391">dignities</gr>. </VERS>
+      <VERS vnumber="9">
+        <gr str="1161">Yet </gr>
+        <gr str="3413">Michael </gr>
+        <gr str="3588">the </gr>
+        <gr str="743">archangel</gr>, <gr str="3753">when </gr><gr str="1252">contending </gr>with <gr str="3588">the </gr><gr str="1228">devil </gr>he <gr str="1256">disputed </gr><gr str="4012">about </gr><gr str="3588">the </gr><gr str="4983">body </gr>of <gr str="3475">Moses</gr>, <gr str="5111">durst </gr><gr str="3756">not </gr>bring <gr str="2018">against </gr>him a <gr str="988">railing </gr><gr str="2920">accusation</gr>, <gr str="235">but </gr><gr str="2036">said</gr>, The <gr str="2962">Lord </gr><gr str="2008">rebuke </gr><gr str="4671">thee</gr>. </VERS>
+      <VERS vnumber="10">
+        <gr str="1161">But </gr>
+        <gr str="3778">these </gr>speak evil <gr str="987">of </gr>those <gr str="3745">things </gr>which <gr str="*3303">they </gr><gr str="1492">know </gr><gr str="3756">not</gr>: <gr str="1161">but </gr><gr str="3745">what </gr>they <gr str="1987">know </gr><gr str="5447">naturally</gr>, <gr str="5613">as </gr><gr str="249">brute </gr><gr str="2226">beasts</gr>, <gr str="1722">in </gr>those <gr str="5125">things </gr>they corrupt <gr str="5351">themselves</gr>. </VERS>
+      <VERS vnumber="11">
+        <gr str="3759">Woe </gr>unto <gr str="846">them</gr>! <gr str="3754">for </gr>they have <gr str="4198">gone </gr>in <gr str="3588">the </gr><gr str="3598">way </gr>of <gr str="2535">Cain</gr>, <gr str="2532">and </gr>ran greedily <gr str="1632">after </gr><gr str="3588">the </gr><gr str="4106">error </gr>of <gr str="903">Balaam </gr>for <gr str="3408">reward</gr>, <gr str="2532">and </gr><gr str="622">perished </gr>in <gr str="3588">the </gr><gr str="485">gainsaying </gr>of <gr str="2879">Korah</gr>. </VERS>
+      <VERS vnumber="12">
+        <gr str="3778">These </gr>
+        <gr str="1526">are </gr>
+        <gr str="4694">spots </gr>
+        <gr str="1722">in </gr>
+        <gr str="5216">your </gr>feasts of <gr str="26">charity</gr>, when they feast <gr str="4910">with </gr><gr str="5213">you</gr>, <gr str="4165">feeding </gr><gr str="1438">themselves </gr>without <gr str="870">fear</gr>: <gr str="3507">clouds </gr><STYLE css="color:#808080;font-style:italic"> they </STYLE><STYLE css="color:#808080;font-style:italic"> are </STYLE> without <gr str="504">water</gr>, carried <gr str="4064">about </gr><gr str="5259">of </gr><gr str="417">winds</gr>; <gr str="1186">trees </gr>whose fruit <gr str="5352">withereth</gr>, without <gr str="175">fruit</gr>, <gr str="1364">twice </gr><gr str="599">dead</gr>, plucked up by the <gr str="1610">roots</gr>; </VERS>
+      <VERS vnumber="13">
+        <gr str="66">Raging </gr>
+        <gr str="2949">waves </gr>of the <gr str="2281">sea</gr>, foaming <gr str="1890">out </gr>their <gr str="1438">own </gr><gr str="152">shame</gr>; <gr str="4107">wandering </gr><gr str="792">stars</gr>, to <gr str="3739">whom </gr>is <gr str="5083">reserved </gr><gr str="3588">the </gr><gr str="2217">blackness </gr>of <gr str="4655">darkness </gr><gr str="1519 165">forever</gr>. </VERS>
+      <VERS vnumber="14">
+        <gr str="1161">And </gr>
+        <gr str="1802">Enoch </gr>
+        <gr str="2532">also</gr>, the <gr str="1442">seventh </gr><gr str="575">from </gr><gr str="76">Adam</gr>, <gr str="4395">prophesied </gr>of <gr str="5125">these</gr>, <gr str="3004">saying</gr>, <gr str="2400">Behold</gr>, the <gr str="2962">Lord </gr><gr str="2064">cometh </gr><gr str="1722">with </gr>ten <gr str="3461">thousands </gr>of <gr str="848">his </gr><gr str="40">saints</gr>, </VERS>
+      <VERS vnumber="15"> To <gr str="4160">execute </gr><gr str="2920">judgment </gr><gr str="2596">upon </gr><gr str="3956">all</gr>, <gr str="2532">and </gr>to <gr str="1827">convince </gr><gr str="3956">all </gr>that are <gr str="765">ungodly </gr>among <gr str="846">them </gr><gr str="4012">of </gr><gr str="3956">all </gr><gr str="848">their </gr><gr str="763">ungodly </gr><gr str="2041">deeds </gr><gr str="3739">which </gr>they have ungodly <gr str="764">committed</gr>, <gr str="2532">and </gr><gr str="4012">of </gr><gr str="3956">all </gr>their <gr str="4642">hard </gr><STYLE css="color:#808080;font-style:italic"> speeches </STYLE><gr str="3739">which </gr><gr str="765">ungodly </gr><gr str="268">sinners </gr>have <gr str="2980">spoken </gr><gr str="2596">against </gr><gr str="846">him</gr>. </VERS>
+      <VERS vnumber="16">
+        <gr str="3778">These </gr>
+        <gr str="1526">are </gr>
+        <gr str="1113">murmurers</gr>, <gr str="3202">complainers</gr>, <gr str="4198">walking </gr><gr str="2596">after </gr>their <gr str="848">own </gr><gr str="1939">lusts</gr>; <gr str="2532">and </gr><gr str="848">their </gr><gr str="4750">mouth </gr><gr str="2980">speaketh </gr>great <gr str="5246">swelling </gr><STYLE css="color:#808080;font-style:italic"> words, </STYLE> having men's persons in <gr str="2296 4383">admiration </gr>because <gr str="5484">of </gr><gr str="5622">advantage</gr>. </VERS>
+      <VERS vnumber="17">
+        <gr str="1161">But</gr>, <gr str="27">beloved</gr>, <gr str="3415">remember </gr><gr str="5210">ye </gr><gr str="3588">the </gr><gr str="4487">words </gr>which were spoken <gr str="4280">before </gr><gr str="5259">of </gr><gr str="3588">the </gr><gr str="652">apostles </gr>of <gr str="2257">our </gr><gr str="2962">Lord </gr><gr str="2424">Jesus </gr><gr str="5547">Christ</gr>; </VERS>
+      <VERS vnumber="18"> How <gr str="3754">that </gr>they <gr str="3004">told </gr><gr str="5213">you </gr>there <gr str="*3754">should </gr><gr str="2071">be </gr><gr str="1703">mockers </gr><gr str="1722">in </gr>the <gr str="2078">last </gr><gr str="5550">time</gr>, who should <gr str="4198">walk </gr><gr str="2596">after </gr>their <gr str="1438">own </gr><gr str="763">ungodly </gr><gr str="1939">lusts</gr>. </VERS>
+      <VERS vnumber="19">
+        <gr str="3778">These </gr>
+        <gr str="1526">be </gr>they who <gr str="592">separate </gr><gr str="1438">themselves</gr>, <gr str="5591">sensual</gr>, <gr str="2192">having </gr><gr str="3361">not </gr>the <gr str="4151">Spirit</gr>. </VERS>
+      <VERS vnumber="20">
+        <gr str="1161">But </gr>
+        <gr str="5210">ye</gr>, <gr str="27">beloved</gr>, building <gr str="2026">up </gr><gr str="1438">yourselves </gr>on <gr str="5216">your </gr>most <gr str="40">holy </gr><gr str="4102">faith</gr>, <gr str="4336">praying </gr><gr str="1722">in </gr>the <gr str="40">Holy </gr><gr str="4151">Ghost</gr>, </VERS>
+      <VERS vnumber="21">
+        <gr str="5083">Keep </gr>
+        <gr str="1438">yourselves </gr>
+        <gr str="1722">in </gr>the <gr str="26">love </gr>of <gr str="2316">God</gr>, looking <gr str="4327">for </gr><gr str="3588">the </gr><gr str="1656">mercy </gr>of <gr str="2257">our </gr><gr str="2962">Lord </gr><gr str="2424">Jesus </gr><gr str="5547">Christ </gr><gr str="1519">unto </gr><gr str="166">eternal </gr><gr str="2222">life</gr>. </VERS>
+      <VERS vnumber="22">
+        <gr str="2532">And </gr>of <gr str="3739 3303">some </gr>have <gr str="1653">compassion</gr>, making a <gr str="1252">difference</gr>: </VERS>
+      <VERS vnumber="23">
+        <gr str="1161">And </gr>
+        <gr str="3739">others </gr>
+        <gr str="4982">save </gr>
+        <gr str="1722">with </gr>
+        <gr str="5401">fear</gr>, <gr str="726">pulling </gr><STYLE css="color:#808080;font-style:italic"> them </STYLE> out <gr str="1537">of </gr><gr str="3588">the </gr><gr str="4442">fire</gr>; <gr str="3404">hating </gr><gr str="2532">even </gr><gr str="3588">the </gr><gr str="5509">garment </gr><gr str="4696">spotted </gr><gr str="575">by </gr><gr str="3588">the </gr><gr str="4561">flesh</gr>. </VERS>
+      <VERS vnumber="24">
+        <gr str="1161">Now </gr>unto him that is <gr str="1410">able </gr>to <gr str="5442">keep </gr><gr str="5209">you </gr>from <gr str="679">falling</gr>, <gr str="2532">and </gr>to <gr str="2476">present </gr><STYLE css="color:#808080;font-style:italic"> you </STYLE><gr str="299">faultless </gr>before the <gr str="2714">presence </gr>of <gr str="848">his </gr><gr str="1391">glory </gr><gr str="1722">with </gr>exceeding <gr str="20">joy</gr>, </VERS>
+      <VERS vnumber="25"> To the <gr str="3441">only </gr><gr str="4680">wise </gr><gr str="2316">God </gr><gr str="2257">our </gr><gr str="4990">Savior</gr>, <STYLE css="color:#808080;font-style:italic"> be </STYLE><gr str="1391">glory </gr><gr str="2532">and </gr><gr str="3172">majesty</gr>, <gr str="2904">dominion </gr><gr str="2532">and </gr><gr str="1849">power</gr>, <gr str="2532">both </gr><gr str="3568">now </gr><gr str="2532">and </gr><gr str="1519 3956 165">ever</gr>. <gr str="281">Amen</gr>. </VERS>
+    </CHAPTER>
+  </BIBLEBOOK>
+</XMLBIBLE>

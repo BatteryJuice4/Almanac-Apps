@@ -1,6 +1,6 @@
 //! Importing as the device does (`convert::Import` over a store), checked against `make`.
 
-use bible::convert::{self, Import, MemStore, Src, Step, Store};
+use bible::convert::{self, At, Import, MemStore, Step, Store};
 use bible::search::{search, Index, Query};
 use bible::{usfm, zip, Bible};
 
@@ -44,7 +44,7 @@ fn zip_in_many_passes_and_pieces() {
     let names = vec!["kjv.zip".to_string(), "notes.txt".to_string()];
     let srcs = convert::sources(&mut store, &names);
     assert_eq!(srcs.len(), 6);
-    assert!(srcs.iter().all(|s| matches!(s, Src::Zip(..))));
+    assert!(srcs.iter().all(|s| matches!(s.at, At::Zip(..))));
     let (got, imp) = run(&mut store, &names, 3000, 1500);
     assert_eq!(imp.books(), 6);
     let want = bible::make(&ABOUT, &kjv_books());
@@ -99,7 +99,7 @@ fn whole_zip() {
     let srcs = convert::sources(&mut store, &["b.zip".to_string()]);
     let mut books = Vec::new();
     for s in &srcs {
-        if let Src::Zip(z, e) = s {
+        if let At::Zip(z, e) = &s.at {
             let d = zip::read(&mut store, z, e, convert::MAX_BOOK).unwrap();
             if let Some(b) = usfm::parse(&String::from_utf8_lossy(&d)) {
                 books.push(b);
@@ -110,4 +110,30 @@ fn whole_zip() {
     let (got, imp) = run(&mut store, &["b.zip".to_string()], 300 * 1024, 64 * 1024);
     eprintln!("{} books, {} verses, {} bytes in {:?}", imp.books(), imp.verses(), got.len(), t.elapsed());
     assert!(got == bible::make(&ABOUT, &books));
+}
+
+/// USX made from the same USFM (by usfm-grammar 3.2.3's `to_usx`) imports to the same file.
+#[test]
+fn usx_as_usfm() {
+    let mut store = MemStore::default();
+    store.write("kjv-usx.zip", &std::fs::read(format!("{DATA}/usx/kjv-usx.zip")).unwrap());
+    let names = vec!["kjv-usx.zip".to_string()];
+    let srcs = convert::sources(&mut store, &names);
+    assert_eq!(srcs.len(), 6);
+    assert!(srcs.iter().all(|s| s.kind == bible::formats::Kind::Usx));
+    let (got, imp) = run(&mut store, &names, 3000, 1500);
+    assert_eq!(imp.books(), 6);
+    let want = bible::make(&ABOUT, &kjv_books());
+    if got != want {
+        // which verse differs
+        let (a, b) = (got.clone(), want.clone());
+        let (ba, bb) = (Bible::open(&mut a.as_slice()).unwrap(), Bible::open(&mut b.as_slice()).unwrap());
+        for ci in 0..ba.chapters.len().min(bb.chapters.len()) {
+            let (ta, tb) = (ba.text(&mut a.as_slice(), ci).unwrap(), bb.text(&mut b.as_slice(), ci).unwrap());
+            if ta != tb {
+                panic!("chapter {ci} differs:\n{:?}\n{:?}", String::from_utf8_lossy(&ta), String::from_utf8_lossy(&tb));
+            }
+        }
+        panic!("USX import differs from USFM ({} / {} bytes)", got.len(), want.len());
+    }
 }

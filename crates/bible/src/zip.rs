@@ -84,6 +84,15 @@ pub fn packed(store: &mut dyn Store, zip: &str, e: &Entry) -> Option<Vec<u8>> {
     packed_data(store, zip, e, e.packed)
 }
 
+/// Where a file's data starts in the zip, and its packed length.
+pub fn data_range(store: &mut dyn Store, zip: &str, e: &Entry) -> Option<(u32, u32)> {
+    let h = store.read(zip, e.header, 30)?;
+    if h.len() < 30 || h[0..4] != *b"PK\x03\x04" {
+        return None;
+    }
+    Some((e.header + 30 + u16_at(&h, 26) as u32 + u16_at(&h, 28) as u32, e.packed))
+}
+
 pub fn is_stored(e: &Entry) -> bool {
     e.method == 0
 }

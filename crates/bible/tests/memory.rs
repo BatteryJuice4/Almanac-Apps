@@ -1,5 +1,7 @@
 //! The importer's heap use, with its files on disk (as on the device): run with
-//! `BIBLE_ZIP=path/to/eBible_usfm.zip cargo test --release --test memory -- --nocapture`.
+//! `BIBLE_ZIP=path/to/eBible_usfm.zip cargo test --release --test memory -- --nocapture`
+//! (any source the importer reads: a zip, an OSIS, Zefania or USX file, a VPL text).
+//! `BIBLE_OUT=file.bible` keeps the file made.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -62,9 +64,11 @@ fn peak_heap() {
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("bible-memory");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(&path, dir.join("b.zip")).unwrap();
+    let name = std::path::Path::new(&path).file_name().unwrap().to_string_lossy().into_owned();
+    std::fs::copy(&path, dir.join(&name)).unwrap();
     let mut store = Disk(dir.clone());
-    let srcs = convert::sources(&mut store, &["b.zip".to_string()]);
+    let srcs = convert::sources(&mut store, &[name]);
+    assert!(!srcs.is_empty(), "not a source");
     let mut imp = Import::new(&mut store, srcs, &[("title", "T")], "b.bible");
     let base = NOW.load(Relaxed);
     let mut worst = (0usize, String::new());
@@ -88,7 +92,10 @@ fn peak_heap() {
             Step::Failed(w) => panic!("{w}"),
         }
     }
-    eprintln!("{steps} steps; peak heap {} KB ({}); reading books {} KB", worst.0 / 1024, worst.1, reading / 1024);
+    eprintln!("{steps} steps; peak heap {} KB ({}); reading books {} KB; {} books, {} verses", worst.0 / 1024, worst.1, reading / 1024, imp.books(), imp.verses());
+    if let Ok(out) = std::env::var("BIBLE_OUT") {
+        std::fs::copy(dir.join("b.bible"), out).unwrap();
+    }
     assert!(std::fs::metadata(dir.join("b.bible")).unwrap().len() > 1_000_000);
     assert!(worst.0 < 1024 * 1024, "over 1 MB");
     let _ = std::fs::remove_dir_all(&dir);

@@ -1,0 +1,1326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<osis xmlns="http://www.bibletechnologies.net/2003/OSIS/namespace"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.bibletechnologies.net/2003/OSIS/namespace
+        http://www.bibletechnologies.net/osisCore.2.1.1.xsd">
+    <osisText osisIDWork="oeb/usfm/00-Front Page.usfm" osisRefWork="Bible" xml:lang="und">
+        <header>
+            <revisionDesc resp="tim">
+                <date>2021.07.08T15.19.10</date>
+                <p>Converted from USFM source using u2o.py</p>
+            </revisionDesc>
+            <work osisWork="oeb/usfm/00-Front Page.usfm">
+                <title>oeb/usfm/00-Front Page.usfm</title>
+                <description type="usfm" subType="x-id">RUT Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Shorter Bible</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">US and Cth English ok</description>
+<description type="usfm" subType="x-rem">NSRV and JPS Versification is same</description>
+<description type="usfm" subType="x-id">EST Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Shorter Bible</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">US and Cth English ok</description>
+<description type="usfm" subType="x-rem">NSRV and JPS Versification is same</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">PSA</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">McFadyens, Isaiah in Modern Speach</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Checked as marked</description>
+<description type="usfm" subType="x-rem">Versification (nrsv jps) not marked</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-rem">Revision 2</description>
+<description type="usfm" subType="x-id">HOS</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament vol 3</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">cth us (spelling)</description>
+<description type="usfm" subType="x-rem">nrsv jps (versification)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked</description>
+<description type="usfm" subType="x-rem">US and Cth</description>
+<description type="usfm" subType="x-rem">NOTES</description>
+<description type="usfm" subType="x-rem">Query for next pass: confirm his/its/their references to Israel etc</description>
+<description type="usfm" subType="x-id">JOL Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">(none)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">US and Cth</description>
+<description type="usfm" subType="x-rem">NRSV and JPS versification</description>
+<description type="usfm" subType="x-id">AMO Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament vol 3</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">cth us (spelling)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">DEVELOPMENT ONLY</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked</description>
+<description type="usfm" subType="x-rem">US and Cth</description>
+<description type="usfm" subType="x-rem">NRSV amd JPS versification same</description>
+<description type="usfm" subType="x-rem">NOTES</description>
+<description type="usfm" subType="x-rem">shepherd = sheep breeder</description>
+<description type="usfm" subType="x-rem">swear = oaths</description>
+<description type="usfm" subType="x-rem">hear = listen</description>
+<description type="usfm" subType="x-id">OBA Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">(none)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Second check OK</description>
+<description type="usfm" subType="x-rem">US and Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">JON Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Children’s Bible</description>
+<description type="usfm" subType="x-rem">Kent’s Shorter Bible</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">nsrv jps (versification)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Second Check Only</description>
+<description type="usfm" subType="x-rem">US and Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Childrens</description>
+<description type="usfm" subType="x-rem">Students</description>
+<description type="usfm" subType="x-id">MIC Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">nsrv jps (versification)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Check x 2</description>
+<description type="usfm" subType="x-rem">US and Cth spelling</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">NAM Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">nsrv jps (versification)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">US and Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">HAB Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">nsrv jps (versification)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Check x 2</description>
+<description type="usfm" subType="x-rem">US and Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">ZEP Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">neut masc (gender)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">US spelling only</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification same</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">HAG Open English Bible</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">(none)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Check x 2</description>
+<description type="usfm" subType="x-rem">US spelling only</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification same</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">ZEC</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV and JPS versification same</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">MAL</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Kent’s Student’s Old Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (apelling)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Check x 2</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">MAT</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">MRK</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">LUK</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">JHN</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">ACT</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">ROM</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">1CO</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">2CO</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">GAL</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">EPH</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">PHP</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">COL</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">1TH</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">2TH</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">1TI</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">2TI</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">TIT</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">PHM</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">HEB</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">JAS</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">1PE</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">2PE</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">1JN</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">2JN</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">3JN</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 2</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-id">JUD</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-id">REV</description>
+<description type="usfm" subType="x-ide">UTF-8</description>
+<description type="usfm" subType="x-rem">ORIGINAL BASE TEXT</description>
+<description type="usfm" subType="x-rem">Twentieth Century New Testament</description>
+<description type="usfm" subType="x-rem">TAGS</description>
+<description type="usfm" subType="x-rem">us cth (spelling)</description>
+<description type="usfm" subType="x-rem">masc neut (gender)</description>
+<description type="usfm" subType="x-rem">pit gehenna (gehenna)</description>
+<description type="usfm" subType="x-rem">ioudaioi jew (ioudaioi)</description>
+<description type="usfm" subType="x-rem">STATUS</description>
+<description type="usfm" subType="x-rem">IN RELEASE</description>
+<description type="usfm" subType="x-rem">Complete</description>
+<description type="usfm" subType="x-rem">Checked x 1</description>
+<description type="usfm" subType="x-rem">US Cth spelling OK</description>
+<description type="usfm" subType="x-rem">NSRV versification only</description>
+<description type="usfm" subType="x-rem">Gender OK</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+<description type="usfm" subType="x-rem">Titleless Section Break \b</description>
+                <type type="OSIS">Bible</type>
+                <identifier type="OSIS">Bible.und.oeb/usfm/00-Front Page.usfm</identifier>
+                <refSystem>Bible</refSystem>
+            </work>
+        </header>
+<div type="book" osisID="Ruth" canonical="true">
+<milestone type="x-usfm-h" n="Ruth" />
+<!-- mt2 --><title level="2" type="main">The book of</title>
+<!-- mt --><title type="main">Ruth</title>
+<chapter sID="Ruth.1" osisID="Ruth.1" n="1" />
+<!-- s --><title>Naomi and Ruth</title>
+<p>
+<verse sID="Ruth.1.1" osisID="Ruth.1.1" n="1" />In the time when the judges ruled, there was once a famine in the land. A man from Bethlehem in Judah took his wife and two sons to live in the territory of Moab.
+<verse eID="Ruth.1.1" />
+<verse sID="Ruth.1.2" osisID="Ruth.1.2" n="2" />His name was Elimelech and his wife’s was Naomi, and his two sons were Mahlon and Chilion. They were Ephrathites from Bethlehem in Judah. After they had been living in Moab for some time,
+<verse eID="Ruth.1.2" />
+<verse sID="Ruth.1.3" osisID="Ruth.1.3" n="3" />Elimelech died, and Naomi was left with her two sons,
+<verse eID="Ruth.1.3" />
+<verse sID="Ruth.1.4" osisID="Ruth.1.4" n="4" />who married Moabite women named Orpah and Ruth. After they had lived there about ten years,
+<verse eID="Ruth.1.4" />
+<verse sID="Ruth.1.5" osisID="Ruth.1.5" n="5" />Mahlon and Chilion both died, and Naomi was left alone, without husband or sons.
+<verse eID="Ruth.1.5" />
+</p>
+<p>
+<verse sID="Ruth.1.6" osisID="Ruth.1.6" n="6" />So she set out with her daughters-in-law to return from the land of Moab, for she had heard that the <divineName>Lord</divineName> had remembered his people and given them food.
+<verse eID="Ruth.1.6" />
+<verse sID="Ruth.1.7" osisID="Ruth.1.7" n="7" />As they were setting out together on the journey to Judah,
+<verse eID="Ruth.1.7" />
+<verse sID="Ruth.1.8" osisID="Ruth.1.8" n="8" />Naomi said to her daughters-in-law, “Go, return both of you to the home of your mother. May the <divineName>Lord</divineName> be kind to you as you have been kind to the dead and to me.
+<verse eID="Ruth.1.8" />
+<verse sID="Ruth.1.9" osisID="Ruth.1.9" n="9" />The <divineName>Lord</divineName> grant that each of you may find peace and happiness in the house of a new husband.”
+</p>
+<p>
+Then she kissed them; but they began to weep aloud
+<verse eID="Ruth.1.9" />
+<verse sID="Ruth.1.10" osisID="Ruth.1.10" n="10" />and said to her, “No, we will return with you to your people.”
+<verse eID="Ruth.1.10" />
+<verse sID="Ruth.1.11" osisID="Ruth.1.11" n="11" />But Naomi said, “Go back, my daughters. Why should you go with me? Can I still bear sons who might become your husbands?
+<verse eID="Ruth.1.11" />
+<verse sID="Ruth.1.12" osisID="Ruth.1.12" n="12" />Go back, my daughters, go your own way, because I am too old to have a husband. Even if I should say, ‘I have hope,’ even if I should have a husband tonight and should bear sons,
+<verse eID="Ruth.1.12" />
+<verse sID="Ruth.1.13" osisID="Ruth.1.13" n="13" />would you wait for them until they were grown up? Would you remain single for them? No, my daughters! My heart grieves for you, for the <divineName>Lord</divineName> has sent me adversity.”
+<verse eID="Ruth.1.13" />
+<verse sID="Ruth.1.14" osisID="Ruth.1.14" n="14" />Then they again wept aloud, and Orpah kissed her mother-in-law goodbye, but Ruth stayed with her.
+<verse eID="Ruth.1.14" />
+</p>
+<p>
+<verse sID="Ruth.1.15" osisID="Ruth.1.15" n="15" />“Look,” said Naomi, “your sister-in-law is going back to her own people and to her own gods. Go along with her!”
+<verse eID="Ruth.1.15" />
+<verse sID="Ruth.1.16" osisID="Ruth.1.16" n="16" />But Ruth answered, “Do not urge me to leave you or to go back. I will go where you go, and I will stay wherever you stay. Your people will be my people, and your God my God;
+<verse eID="Ruth.1.16" />
+<verse sID="Ruth.1.17" osisID="Ruth.1.17" n="17" />I will die where you die, and be buried there. May the <divineName>Lord</divineName> bring a curse upon me, if anything but death separate you and me.”
+<verse eID="Ruth.1.17" />
+<verse sID="Ruth.1.18" osisID="Ruth.1.18" n="18" />When Naomi saw that Ruth was determined to go with her, she ceased urging her to return.
+<verse eID="Ruth.1.18" />
+</p>
+<p>
+<verse sID="Ruth.1.19" osisID="Ruth.1.19" n="19" />So they journeyed on until they came to Bethlehem. Their arrival stirred the whole town, and the women said, “Can this be Naomi?”
+<verse eID="Ruth.1.19" />
+</p>
+<p>
+<verse sID="Ruth.1.20" osisID="Ruth.1.20" n="20" />“Do not call me Naomi,” she said to them, “call me Mara<note placement="foot"><reference type="annotateRef">1:20 </reference>In Hebrew “Naomi” means “pleasant,” and “Mara” means “bitter.”</note>, for the Almighty has given me a bitter lot.
+<verse eID="Ruth.1.20" />
+<verse sID="Ruth.1.21" osisID="Ruth.1.21" n="21" />I had plenty when I left, but the <divineName>Lord</divineName> has brought me back empty handed. Why should you call me Naomi, now that the <divineName>Lord</divineName> has afflicted me, and the Almighty has brought misfortune on me?”
+<verse eID="Ruth.1.21" />
+<verse sID="Ruth.1.22" osisID="Ruth.1.22" n="22" />So Naomi and Ruth, her Moabite daughter-in-law, returned from Moab. They reached Bethlehem at the beginning of the barley harvest.
+<verse eID="Ruth.1.22" />
+<chapter eID="Ruth.1" />
+</p></div>
+<div type="book" osisID="Ps" canonical="true">
+<milestone type="x-usfm-h" n="Psalms" />
+<!-- mt2 --><title level="2" type="main">The</title>
+<!-- mt --><title type="main">Psalms</title>
+<chapter sID="Ps.1" osisID="Ps.1" n="1" />
+<!-- ms --><title>Book One</title>
+<!-- s --><title>Psalm 1 – The Way of Happiness</title>
+<lg>
+<l level="1">
+<verse sID="Ps.1.1" osisID="Ps.1.1" n="1" />Happy are those</l>
+<l level="2">who do not follow the counsel of the wicked,</l>
+<l level="1">not halting in ways frequented by sinners,</l>
+<l level="2">nor taking a seat in a gathering of scoffers. <verse eID="Ps.1.1" /></l>
+<l level="1">
+<verse sID="Ps.1.2" osisID="Ps.1.2" n="2" />But the law of the <divineName>Lord</divineName> is their joy,</l>
+<l level="2">they study it day and night. <verse eID="Ps.1.2" /></l>
+<l level="1">
+<verse sID="Ps.1.3" osisID="Ps.1.3" n="3" />They are like trees</l>
+<l level="2">planted by runlets of water,</l>
+<l level="1">yielding fruit in due season,</l>
+<l level="2">leaves never fading.</l>
+<l level="2">In all that they do, they prosper.  <verse eID="Ps.1.3" /></l>
+<lb type="x-p" />
+<l level="1">
+<verse sID="Ps.1.4" osisID="Ps.1.4" n="4" />Not so fare the wicked, not so;</l>
+<l level="2">like chaff are they, blown by the wind. <verse eID="Ps.1.4" /></l>
+<l level="1">
+<verse sID="Ps.1.5" osisID="Ps.1.5" n="5" />So the wicked will not stand firm in the judgment,</l>
+<l level="2">nor sinners appear, when the righteous are gathered. <verse eID="Ps.1.5" /></l>
+<l level="1">
+<verse sID="Ps.1.6" osisID="Ps.1.6" n="6" />For the way of the righteous is dear to the <divineName>Lord</divineName>,</l>
+<l level="2">but the way of the wicked will end in ruin.
+<verse eID="Ps.1.6" /></l></lg>
+<chapter eID="Ps.1" />
+<chapter sID="Ps.2" osisID="Ps.2" n="2" />
+<!-- s --><title>Psalm 2 – The Lord’s Chosen King</title>
+<lg>
+<l level="1">
+<verse sID="Ps.2.1" osisID="Ps.2.1" n="1" />Why this turmoil of nations,</l>
+<l level="2">this futile plotting of peoples, <verse eID="Ps.2.1" /></l>
+<l level="1">
+<verse sID="Ps.2.2" osisID="Ps.2.2" n="2" />with kings of the earth conspiring,</l>
+<l level="2">and rulers consulting together,</l>
+<l level="2">against the <divineName>Lord</divineName> and against his anointed, <verse eID="Ps.2.2" /></l>
+<l level="1">
+<verse sID="Ps.2.3" osisID="Ps.2.3" n="3" />to snap their bonds</l>
+<l level="2">and fling their cords away?  <verse eID="Ps.2.3" /></l>
+<lb type="x-p" />
+<l level="1">
+<verse sID="Ps.2.4" osisID="Ps.2.4" n="4" />He whose throne is in heaven laughs,</l>
+<l level="2">the <divineName>Lord</divineName> mocks them. <verse eID="Ps.2.4" /></l>
+<l level="1">
+<verse sID="Ps.2.5" osisID="Ps.2.5" n="5" />Then he speaks to them in his wrath,</l>
+<l level="2">and in his hot anger confounds them. <verse eID="Ps.2.5" /></l>
+<l level="1">
+<verse sID="Ps.2.6" osisID="Ps.2.6" n="6" />“This my king is installed by me,</l>
+<l level="2">on Zion my holy mountain.”  <verse eID="Ps.2.6" /></l>
+<lb type="x-p" />
+<l level="1">
+<verse sID="Ps.2.7" osisID="Ps.2.7" n="7" />I will tell of the <divineName>Lord</divineName>’s decree.</l>
+<l level="1">He said to me: “You are my son,</l>
+<l level="2">this day I became your father. <verse eID="Ps.2.7" /></l>
+<l level="1">
+<verse sID="Ps.2.8" osisID="Ps.2.8" n="8" />Only ask, and I make you the heir of the nations,</l>
+<l level="2">and lord of the world to its utmost bounds. <verse eID="Ps.2.8" /></l>
+<l level="1">
+<verse sID="Ps.2.9" osisID="Ps.2.9" n="9" />You will break them with sceptre of iron,</l>
+<l level="2">shatter them like pottery.”  <verse eID="Ps.2.9" /></l>
+<lb type="x-p" />
+<l level="1">
+<verse sID="Ps.2.10" osisID="Ps.2.10" n="10" />So now, you kings, be wise:</l>
+<l level="2">be warned, you rulers of earth. <verse eID="Ps.2.10" /></l>
+<l level="1">
+<verse sID="Ps.2.11" osisID="Ps.2.11" n="11" />Serve the <divineName>Lord</divineName> in awe,</l>
+<l level="2">kiss his feet with trembling, <verse eID="Ps.2.11" /></l>
+<l level="1">
+<verse sID="Ps.2.12" osisID="Ps.2.12" n="12" />lest, angry, he hurl you to ruin;</l>
+<l level="2">for soon will his fury blaze.</l>
+<l level="2">Happy all who take refuge in him.
+<verse eID="Ps.2.12" /></l></lg>
+<chapter eID="Ps.2" />
+</div>
+<div type="book" osisID="Matt" canonical="true">
+<milestone type="x-usfm-h" n="Matthew" />
+<!-- mt2 --><title level="2" type="main">The</title>
+<!-- mt2 --><title level="2" type="main">Good News According to</title>
+<!-- mt --><title type="main">Matthew</title>
+<chapter sID="Matt.5" osisID="Matt.5" n="5" />
+<verse sID="Matt.5.1" osisID="Matt.5.1" n="1" />On seeing the crowds of people, Jesus went up the hill; and, when he had taken his seat, his disciples came up to him;
+<verse eID="Matt.5.1" />
+<verse sID="Matt.5.2" osisID="Matt.5.2" n="2" />and he began to teach them, saying:
+<verse eID="Matt.5.2" />
+
+<lg>
+<l level="1">
+<verse sID="Matt.5.3" osisID="Matt.5.3" n="3" /><q who="Jesus" marker="">“Blessed are the poor in spirit,</q> </l>
+<l level="2"><q who="Jesus" marker="">for theirs is the kingdom of heaven.</q>  <verse eID="Matt.5.3" /></l>
+<l level="1">
+<verse sID="Matt.5.4" osisID="Matt.5.4" n="4" /><q who="Jesus" marker="">Blessed are the mourners,</q> </l>
+<l level="2"><q who="Jesus" marker="">for they will be comforted.</q>  <verse eID="Matt.5.4" /></l>
+<l level="1">
+<verse sID="Matt.5.5" osisID="Matt.5.5" n="5" /><q who="Jesus" marker="">Blessed are the gentle,</q> </l>
+<l level="2"><q who="Jesus" marker="">for they will inherit the earth.</q>  <verse eID="Matt.5.5" /></l>
+<l level="1">
+<verse sID="Matt.5.6" osisID="Matt.5.6" n="6" /><q who="Jesus" marker="">Blessed are those who hunger and thirst for righteousness,</q> </l>
+<l level="2"><q who="Jesus" marker="">for they will be satisfied.</q>  <verse eID="Matt.5.6" /></l>
+<l level="1">
+<verse sID="Matt.5.7" osisID="Matt.5.7" n="7" /><q who="Jesus" marker="">Blessed are the merciful,</q> </l>
+<l level="2"><q who="Jesus" marker="">for they will find mercy.</q>  <verse eID="Matt.5.7" /></l>
+<l level="1">
+<verse sID="Matt.5.8" osisID="Matt.5.8" n="8" /><q who="Jesus" marker="">Blessed are the pure in heart,</q> </l>
+<l level="2"><q who="Jesus" marker="">for they will see God.</q>  <verse eID="Matt.5.8" /></l>
+<l level="1">
+<verse sID="Matt.5.9" osisID="Matt.5.9" n="9" /><q who="Jesus" marker="">Blessed are the peacemakers,</q> </l>
+<l level="2"><q who="Jesus" marker="">for they will be called children of God.</q>  <verse eID="Matt.5.9" /></l>
+<l level="1">
+<verse sID="Matt.5.10" osisID="Matt.5.10" n="10" /><q who="Jesus" marker="">Blessed are those who have been persecuted in the cause of righteousness,</q> </l>
+<l level="2"><q who="Jesus" marker="">for theirs is the kingdom of heaven.</q>   <verse eID="Matt.5.10" /></l>
+</lg>
+<lb type="x-p" />
+<p type="x-noindent">
+<verse sID="Matt.5.11" osisID="Matt.5.11" n="11" /><q who="Jesus" marker="">“Blessed are you when people insult you, and persecute you, and say all kinds of evil lies about you because of me.</q>
+<verse eID="Matt.5.11" />
+<verse sID="Matt.5.12" osisID="Matt.5.12" n="12" /><q who="Jesus" marker="">Be glad and rejoice, because your reward in heaven will be great; this is the way they persecuted the prophets who lived before you.</q>
+<verse eID="Matt.5.12" />
+</p>
+<p>
+<verse sID="Matt.5.13" osisID="Matt.5.13" n="13" /><q who="Jesus" marker="">“You are salt for the world. But if salt becomes tasteless, how can it be made salty again? It is no longer good for anything, but is thrown away, and trampled underfoot.</q>
+<verse eID="Matt.5.13" />
+<verse sID="Matt.5.14" osisID="Matt.5.14" n="14" /><q who="Jesus" marker="">It is you who are the light of the world. A town that stands on a hill cannot be hidden.</q>
+<verse eID="Matt.5.14" />
+<verse sID="Matt.5.15" osisID="Matt.5.15" n="15" /><q who="Jesus" marker="">People do not light a lamp and put it under a basket, but on the lamp-stand, where it gives light to everyone in the house.</q>
+<verse eID="Matt.5.15" />
+<verse sID="Matt.5.16" osisID="Matt.5.16" n="16" /><q who="Jesus" marker="">Let your light so shine before the eyes of others so that, seeing your good actions, they will praise your Father who is in heaven.</q>
+<verse eID="Matt.5.16" />
+</p>
+<p>
+<verse sID="Matt.5.17" osisID="Matt.5.17" n="17" /><q who="Jesus" marker="">“Do not think that I have come to do away with the Law or the prophets; I have not come to do away with them, but to complete them.</q>
+<verse eID="Matt.5.17" />
+<verse sID="Matt.5.18" osisID="Matt.5.18" n="18" /><q who="Jesus" marker="">For I tell you, until the heavens and the earth disappear, not even the smallest letter, nor one stroke of a letter, will disappear from the Law until all is done.</q>
+<verse eID="Matt.5.18" />
+<verse sID="Matt.5.19" osisID="Matt.5.19" n="19" /><q who="Jesus" marker="">Whoever, therefore, breaks one of these commandments, even the least of them, and teaches others to do so, will be the least esteemed in the kingdom of heaven; but whoever keeps them, and teaches others to do so, will be esteemed great in the kingdom of heaven.</q>
+<verse eID="Matt.5.19" />
+<verse sID="Matt.5.20" osisID="Matt.5.20" n="20" /><q who="Jesus" marker="">Indeed I tell you that, unless you obey God’s commands better than of the teachers of the Law, and Pharisees, you will never enter the kingdom of heaven.</q>
+<verse eID="Matt.5.20" />
+</p>
+<p>
+<verse sID="Matt.5.21" osisID="Matt.5.21" n="21" /><q who="Jesus" marker="">“You have heard that to our ancestors it was said – ‘You must not commit murder,’ and ‘Whoever commits murder will be brought to trial.’</q>
+<verse eID="Matt.5.21" />
+<verse sID="Matt.5.22" osisID="Matt.5.22" n="22" /><q who="Jesus" marker="">But I say to you that anyone who is angry at their brother or sister will be brought to trial; and whoever insults their brother or sister will be brought before the High Council, while whoever calls them a fool will be in danger of the fires of Gehenna.</q>
+<verse eID="Matt.5.22" />
+<verse sID="Matt.5.23" osisID="Matt.5.23" n="23" /><q who="Jesus" marker="">Therefore, when presenting your gift at the altar, if even there you remember that your brother or sister has something against you,</q>
+<verse eID="Matt.5.23" />
+<verse sID="Matt.5.24" osisID="Matt.5.24" n="24" /><q who="Jesus" marker="">leave your gift there, before the altar, go and be reconciled to them, first, then come and present your gift.</q>
+<verse eID="Matt.5.24" />
+<verse sID="Matt.5.25" osisID="Matt.5.25" n="25" /><q who="Jesus" marker="">Be ready to make friends with your opponent, even when you meet them on your way to the court; otherwise they might hand you over to the judge, and the judge to the judicial officer, and you will be thrown into prison.</q>
+<verse eID="Matt.5.25" />
+<verse sID="Matt.5.26" osisID="Matt.5.26" n="26" /><q who="Jesus" marker="">I tell you, you will not come out until you have paid the last cent.</q>
+<verse eID="Matt.5.26" />
+</p>
+<p>
+<verse sID="Matt.5.27" osisID="Matt.5.27" n="27" /><q who="Jesus" marker="">“You have heard that it was said – ‘You must not commit adultery.’</q>
+<verse eID="Matt.5.27" />
+<verse sID="Matt.5.28" osisID="Matt.5.28" n="28" /><q who="Jesus" marker="">But I say to you that anyone who looks at a woman and desires her has already committed adultery with her in his heart.</q>
+<verse eID="Matt.5.28" />
+<verse sID="Matt.5.29" osisID="Matt.5.29" n="29" /><q who="Jesus" marker="">If your right eye causes you to sin, take it out and throw it away. It would be best for you to lose one part of your body, and not to have the whole of it thrown into Gehenna.</q>
+<verse eID="Matt.5.29" />
+<verse sID="Matt.5.30" osisID="Matt.5.30" n="30" /><q who="Jesus" marker="">And, if your right hand causes you to sin, cut it off and throw it away. It would be best for you to lose one part of your body, and not to have the whole of it go down to Gehenna.</q>
+<verse eID="Matt.5.30" />
+</p>
+<p>
+<verse sID="Matt.5.31" osisID="Matt.5.31" n="31" /><q who="Jesus" marker="">“It was also said – ‘Let anyone who divorces his wife serve her with a notice of separation.’</q>
+<verse eID="Matt.5.31" />
+<verse sID="Matt.5.32" osisID="Matt.5.32" n="32" /><q who="Jesus" marker="">But I say to you that anyone who divorces his wife, except on the ground of some serious sexual sin, leads to her committing adultery; while anyone who marries her after her divorce is guilty of adultery.</q>
+<verse eID="Matt.5.32" />
+<verse sID="Matt.5.33" osisID="Matt.5.33" n="33" /><q who="Jesus" marker="">Again, you have heard that our ancestors were told – ‘Do not break your oaths, keep your vows to the Lord.’</q>
+<verse eID="Matt.5.33" />
+<verse sID="Matt.5.34" osisID="Matt.5.34" n="34" /><q who="Jesus" marker="">But I say to you that you must not swear at all, either by heaven, since that is God’s throne,</q>
+<verse eID="Matt.5.34" />
+<verse sID="Matt.5.35" osisID="Matt.5.35" n="35" /><q who="Jesus" marker="">or by the earth, since that is his footstool, or by Jerusalem, since that is the city of the Great King.</q>
+<verse eID="Matt.5.35" />
+<verse sID="Matt.5.36" osisID="Matt.5.36" n="36" /><q who="Jesus" marker="">Nor should you swear by your head, since you cannot make a single hair either white or black.</q>
+<verse eID="Matt.5.36" />
+<verse sID="Matt.5.37" osisID="Matt.5.37" n="37" /><q who="Jesus" marker="">Let your words be simply ‘Yes’ or ‘No’; anything beyond this comes from what is evil.</q>
+<verse eID="Matt.5.37" />
+</p>
+<p>
+<verse sID="Matt.5.38" osisID="Matt.5.38" n="38" /><q who="Jesus" marker="">“You have heard that it was said – ‘An eye for an eye and a tooth for a tooth.’</q>
+<verse eID="Matt.5.38" />
+<verse sID="Matt.5.39" osisID="Matt.5.39" n="39" /><q who="Jesus" marker="">But I say to you that you must not resist those who wrong you; but, if anyone strikes you on the right cheek, turn the other to them also.</q>
+<verse eID="Matt.5.39" />
+<verse sID="Matt.5.40" osisID="Matt.5.40" n="40" /><q who="Jesus" marker="">If someone sues you for your shirt, let them have your cloak as well.</q>
+<verse eID="Matt.5.40" />
+<verse sID="Matt.5.41" osisID="Matt.5.41" n="41" /><q who="Jesus" marker="">If you are forced to carry a soldier’s pack for one mile, carry it two.</q>
+<verse eID="Matt.5.41" />
+<verse sID="Matt.5.42" osisID="Matt.5.42" n="42" /><q who="Jesus" marker="">Give to anyone who asks and, if someone wants to borrow from you, do not turn them away.</q>
+<verse eID="Matt.5.42" />
+</p>
+<p>
+<verse sID="Matt.5.43" osisID="Matt.5.43" n="43" /><q who="Jesus" marker="">You have heard that it was said – ‘You must love your neighbor and hate your enemy.’</q>
+<verse eID="Matt.5.43" />
+<verse sID="Matt.5.44" osisID="Matt.5.44" n="44" /><q who="Jesus" marker="">But what I tell you is this: love your enemies, and pray for those who persecute you,</q>
+<verse eID="Matt.5.44" />
+<verse sID="Matt.5.45" osisID="Matt.5.45" n="45" /><q who="Jesus" marker="">so that you may become children of your Father who is in heaven; for he causes his sun to rise on bad and good alike, and sends rain on the righteous and on the unrighteous.</q>
+<verse eID="Matt.5.45" />
+<verse sID="Matt.5.46" osisID="Matt.5.46" n="46" /><q who="Jesus" marker="">For, if you love only those who love you, what reward will you have? Even the tax-gatherers do this!</q>
+<verse eID="Matt.5.46" />
+<verse sID="Matt.5.47" osisID="Matt.5.47" n="47" /><q who="Jesus" marker="">And, if you only welcome your brothers and sisters, what are you doing more than others? Even the Gentiles do this!</q>
+<verse eID="Matt.5.47" />
+<verse sID="Matt.5.48" osisID="Matt.5.48" n="48" /><q who="Jesus" marker="">You, then, must become perfect – as your heavenly Father is perfect.</q>
+<verse eID="Matt.5.48" />
+<chapter eID="Matt.5" />
+</p>
+<p>
+</p></div>
+<div type="book" osisID="John" canonical="true">
+<milestone type="x-usfm-h" n="John" />
+<!-- mt2 --><title level="2" type="main">The</title>
+<!-- mt2 --><title level="2" type="main">Good News According to</title>
+<!-- mt --><title type="main">John</title>
+<chapter sID="John.3" osisID="John.3" n="3" />
+<verse sID="John.3.1" osisID="John.3.1" n="1" />Now there was a Pharisee named Nicodemus, who was a leading man among his people.
+<verse eID="John.3.1" />
+<verse sID="John.3.2" osisID="John.3.2" n="2" />This man came to Jesus by night, and said to him, “Rabbi, we know that you are a teacher come from God; for no one could give such signs as you are giving, unless God were with him.”
+<verse eID="John.3.2" />
+
+<p>
+<verse sID="John.3.3" osisID="John.3.3" n="3" /><q who="Jesus" marker="">“In truth I tell you,”</q>  exclaimed Jesus, <q who="Jesus" marker="">“unless a person is reborn, they cannot see the kingdom of God.”</q>
+<verse eID="John.3.3" />
+</p>
+<p>
+<verse sID="John.3.4" osisID="John.3.4" n="4" />“How can a person,” asked Nicodemus, “be born when they are old? Can they be born a second time?”
+<verse eID="John.3.4" />
+</p>
+<p>
+<verse sID="John.3.5" osisID="John.3.5" n="5" /><q who="Jesus" marker="">“In truth I tell you,”</q>  answered Jesus, <q who="Jesus" marker="">“unless a person owes their birth to water and Spirit, they cannot enter the kingdom of God.</q>
+<verse eID="John.3.5" />
+<verse sID="John.3.6" osisID="John.3.6" n="6" /><q who="Jesus" marker="">All that owes its birth to human nature is human, and all that owes its birth to the Spirit is spiritual.</q>
+<verse eID="John.3.6" />
+<verse sID="John.3.7" osisID="John.3.7" n="7" /><q who="Jesus" marker="">Do not wonder at my telling you that you all need to be reborn.</q>
+<verse eID="John.3.7" />
+<verse sID="John.3.8" osisID="John.3.8" n="8" /><q who="Jesus" marker="">The wind blows wherever it wants, and you can hear the sound it makes, but you do not know where it comes from, or where it goes; it is the same with everyone who owes his birth to the Spirit.”</q>
+<verse eID="John.3.8" />
+</p>
+<p>
+<verse sID="John.3.9" osisID="John.3.9" n="9" />“How can that be?” asked Nicodemus.
+<verse eID="John.3.9" />
+<verse sID="John.3.10" osisID="John.3.10" n="10" /><q who="Jesus" marker="">“What! You a teacher of Israel,”</q>  exclaimed Jesus, <q who="Jesus" marker="">“and yet do not understand this!</q>
+<verse eID="John.3.10" />
+<verse sID="John.3.11" osisID="John.3.11" n="11" /><q who="Jesus" marker="">In truth I tell you that we speak of what we know, and state what we have seen; and yet you do not accept our statements.</q>
+<verse eID="John.3.11" />
+<verse sID="John.3.12" osisID="John.3.12" n="12" /><q who="Jesus" marker="">If, when I tell you earthly things, you do not believe me, how will you believe me when I tell you of heavenly things?</q>
+<verse eID="John.3.12" />
+<verse sID="John.3.13" osisID="John.3.13" n="13" /><q who="Jesus" marker="">No one has ascended to heaven, except him who descended from heaven – the Son of Man himself.</q>
+<verse eID="John.3.13" />
+<verse sID="John.3.14" osisID="John.3.14" n="14" /><q who="Jesus" marker="">And, as Moses lifted up the snake in the desert, so must the Son of Man be lifted up;</q>
+<verse eID="John.3.14" />
+<verse sID="John.3.15" osisID="John.3.15" n="15" /><q who="Jesus" marker="">so that everyone who believes in him may have eternal life.”</q>
+<verse eID="John.3.15" />
+</p>
+<p>
+<verse sID="John.3.16" osisID="John.3.16" n="16" /><q who="Jesus" marker="">For God so loved the world, that he gave his only Son, so that everyone who believes in him may not be lost, but have eternal life.</q>
+<verse eID="John.3.16" />
+<verse sID="John.3.17" osisID="John.3.17" n="17" /><q who="Jesus" marker="">For God did not send his Son into the world to condemn the world, but so that the world might be saved through him.</q>
+<verse eID="John.3.17" />
+<verse sID="John.3.18" osisID="John.3.18" n="18" /><q who="Jesus" marker="">The person who believes in him escapes condemnation, while the person who does not believe in him is already condemned, because they have not believed in the only Son of God.</q>
+<verse eID="John.3.18" />
+<verse sID="John.3.19" osisID="John.3.19" n="19" /><q who="Jesus" marker="">The ground of their condemnation is this, that though the light has come into the world, people preferred the darkness to the light, because their actions were wicked.</q>
+<verse eID="John.3.19" />
+<verse sID="John.3.20" osisID="John.3.20" n="20" /><q who="Jesus" marker="">For the person who lives an evil life hates the light, and will not come to it, fearing that their actions will be exposed;</q>
+<verse eID="John.3.20" />
+<verse sID="John.3.21" osisID="John.3.21" n="21" /><q who="Jesus" marker="">but the person who lives by the truth comes into the light, so it can be clearly seen that God is in all they do.</q>
+<verse eID="John.3.21" />
+</p>
+<p>
+<verse sID="John.3.22" osisID="John.3.22" n="22" />After this, Jesus went with his disciples into the country parts of Judea; and there he stayed with them, and baptized.
+<verse eID="John.3.22" />
+<verse sID="John.3.23" osisID="John.3.23" n="23" />John, also, was baptizing at Aenon near Salim, because there were many streams there; and people were constantly coming and being baptized.
+<verse eID="John.3.23" />
+<verse sID="John.3.24" osisID="John.3.24" n="24" />(For John had not yet been imprisoned).
+<verse eID="John.3.24" />
+<verse sID="John.3.25" osisID="John.3.25" n="25" />Now a discussion arose between some of John’s disciples and a fellow Jew on the subject of purification;
+<verse eID="John.3.25" />
+<verse sID="John.3.26" osisID="John.3.26" n="26" />and the disciples came to John and said, “Rabbi, the man who was with you on the other side of the Jordan, and to whom you have yourself borne testimony – he, also, is baptizing, and everybody is going to him.”
+<verse eID="John.3.26" />
+<verse sID="John.3.27" osisID="John.3.27" n="27" />John’s answer was – “A person can gain nothing but what is given them from heaven.
+<verse eID="John.3.27" />
+<verse sID="John.3.28" osisID="John.3.28" n="28" />You are yourselves witnesses that I said ‘I am not the Christ,’ but ‘I have been sent before him as a messenger.’
+<verse eID="John.3.28" />
+<verse sID="John.3.29" osisID="John.3.29" n="29" />It is the groom who has the bride; but the groom’s friend, who stands by and listens to him, is filled with joy when he hears the groom’s voice. This joy I have felt to the full.
+<verse eID="John.3.29" />
+<verse sID="John.3.30" osisID="John.3.30" n="30" />He must become greater, and I less.”
+<verse eID="John.3.30" />
+</p>
+<p>
+<verse sID="John.3.31" osisID="John.3.31" n="31" />He who comes from above is above all others; but a child of earth is earthly, and his teaching is earthly, too. He who comes from heaven is above all others.
+<verse eID="John.3.31" />
+<verse sID="John.3.32" osisID="John.3.32" n="32" />He states what he has seen and what he heard, and yet no one accepts his statement.
+<verse eID="John.3.32" />
+<verse sID="John.3.33" osisID="John.3.33" n="33" />They who did accept his statement confirm the fact that God is true.
+<verse eID="John.3.33" />
+<verse sID="John.3.34" osisID="John.3.34" n="34" />For he whom God sent as his messenger gives us God’s own teaching, for God does not limit the gift of the Spirit.
+<verse eID="John.3.34" />
+<verse sID="John.3.35" osisID="John.3.35" n="35" />The Father loves his Son, and has put everything in his hands.
+<verse eID="John.3.35" />
+<verse sID="John.3.36" osisID="John.3.36" n="36" />The person who believes in the Son has eternal life, while a person who rejects the Son will not even see that life, but remains under God’s displeasure.
+<verse eID="John.3.36" />
+<chapter eID="John.3" />
+</p>
+<p>
+</p></div>
+</osisText>
+</osis>

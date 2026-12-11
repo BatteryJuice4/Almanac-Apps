@@ -1,9 +1,13 @@
 //! mkbible: a `.bible` file for the Almanac Bible app from a folder of USFM files (one
 //! book a file, such as eBible.org's `*_usfm.zip` unpacked), made by the same code the
-//! device uses (`crates/bible`), so both write identical files.
+//! device uses (`crates/bible`), so both write identical files. SRC may also be an OSIS,
+//! Zefania, USX or VPL file, a zip, or a folder of such files: those are imported as the
+//! device imports them (`convert::Import`), with the title, abbreviation, language and
+//! copyright the files give unless the options say otherwise.
 //!
-//!   mkbible SRC_DIR OUT.bible [--title T] [--abbr A] [--lang L] [--copyright C]
-//!                             [--source S] [--date YYYY-MM-DD]
+//!   mkbible SRC OUT.bible [--title T] [--abbr A] [--lang L] [--copyright C]
+//!                         [--source S] [--date YYYY-MM-DD]
+//!   mkbible --usfm SRC     prints the USFM text an OSIS, Zefania, USX or VPL source becomes
 //!   mkbible --show FILE.bible "John 3"     prints a chapter, to check a file
 //!   mkbible --find FILE.bible 'love "one another"'   searches it
 //!   mkbible --xref cross_references.txt|.zip xref.bin [--date D] [--only BOOK,BOOK:CH,...]
@@ -109,8 +113,104 @@ fn show_xref(path: &str, r: &str) {
     }
 }
 
+/// The files of SRC (a file, or a folder's files) in a store, by name.
+fn load(path: &str) -> (bible::convert::MemStore, Vec<String>) {
+    use bible::convert::{MemStore, Store};
+    let mut st = MemStore::default();
+    let mut names = Vec::new();
+    let p = std::path::Path::new(path);
+    let files: Vec<std::path::PathBuf> = if p.is_dir() {
+        let mut v: Vec<_> = fs::read_dir(p).unwrap_or_else(|e| fail(&format!("{path}: {e}"))).filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.is_file()).collect();
+        v.sort();
+        v
+    } else {
+        vec![p.to_path_buf()]
+    };
+    for f in files {
+        let name = f.file_name().unwrap().to_string_lossy().into_owned();
+        st.write(&name, &fs::read(&f).unwrap_or_else(|e| fail(&format!("{}: {e}", f.display()))));
+        names.push(name);
+    }
+    (st, names)
+}
+
+/// Prints the USFM text a source becomes.
+fn to_usfm(path: &str) {
+    use bible::convert::{self, At, Store};
+    let (mut st, names) = load(path);
+    let srcs = convert::sources(&mut st, &names);
+    if srcs.is_empty() {
+        fail("no source found");
+    }
+    for s in &srcs {
+        let data = match &s.at {
+            At::File(n) => st.read(n, 0, usize::MAX).unwrap(),
+            At::Zip(z, e) => bible::zip::read(&mut st, z, e, convert::MAX_SOURCE).unwrap_or_else(|| fail("can't unzip")),
+            At::Part { .. } => continue,
+        };
+        if s.kind.is_usfm() {
+            print!("{}", String::from_utf8_lossy(&data));
+            continue;
+        }
+        let mut out = bible::emit::Usfm::default();
+        bible::formats::converter(s.kind).feed(&data, true, &mut out);
+        print!("{}", out.take());
+    }
+}
+
+/// Makes OUT from sources the device imports (OSIS, Zefania, USX, VPL, zips).
+fn make_other(path: &str, out: &str, mut about: Vec<(String, String)>) {
+    use bible::convert::{self, Import, Step};
+    let (mut st, names) = load(path);
+    let srcs = convert::sources(&mut st, &names);
+    if srcs.is_empty() {
+        fail("no source found: USFM, USX, OSIS, Zefania or VPL files, or a zip of them");
+    }
+    let kind = srcs[0].kind;
+    let found = convert::describe(&mut st, &names, &srcs);
+    let stem = std::path::Path::new(path).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    for (k, v) in [("title", found.title.clone()), ("abbr", found.abbr.clone()), ("lang", found.lang.clone()), ("copyright", found.copyright.clone()), ("title", stem)] {
+        if !v.is_empty() && !about.iter().any(|(a, _)| a == k) {
+            about.push((k.to_string(), v));
+        }
+    }
+    if !about.iter().any(|(k, _)| k == "converted") {
+        about.push(("converted".into(), "mkbible 1.0".into()));
+    }
+    let about_ref: Vec<(&str, &str)> = about.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    let mut imp = Import::new(&mut st, srcs, &about_ref, "out.bible");
+    loop {
+        match imp.step(&mut st, u32::MAX) {
+            Step::Working(..) => {}
+            Step::Done => break,
+            Step::Failed(why) => fail(&why),
+        }
+    }
+    let data = st.files.remove("out.bible").unwrap();
+    fs::write(out, &data).unwrap_or_else(|e| fail(&format!("{out}: {e}")));
+    let mut src = data.as_slice();
+    let b = Bible::open(&mut src).unwrap_or_else(|| fail("the file written does not read back"));
+    println!(
+        "{out}: from {}, {} books, {} chapters, {} verses; {} KB ({} KB index){}; title \"{}\"",
+        kind.name(),
+        b.books.len(),
+        b.chapters.len(),
+        b.verse_count,
+        data.len() / 1024,
+        b.index_len / 1024,
+        if b.flags & file::F_RED != 0 { ", red letters" } else { "" },
+        b.about("title")
+    );
+    if !imp.skipped.is_empty() {
+        println!("left out: {}", imp.skipped.join(", "));
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
+    if args.len() == 2 && args[0] == "--usfm" {
+        return to_usfm(&args[1]);
+    }
     if args.len() >= 3 && args[0] == "--xref" {
         return make_xref(&args[1..]);
     }
@@ -142,7 +242,14 @@ fn main() {
         }
     }
     if pos.len() != 2 {
-        fail("usage: mkbible SRC_DIR OUT.bible [--title T] [--abbr A] [--lang L] [--copyright C] [--source S] [--date D]");
+        fail("usage: mkbible SRC OUT.bible [--title T] [--abbr A] [--lang L] [--copyright C] [--source S] [--date D]");
+    }
+    // anything but a folder of USFM files goes through the device's importer
+    let src_path = std::path::Path::new(&pos[0]);
+    let usfm_dir = src_path.is_dir()
+        && fs::read_dir(src_path).map(|d| d.filter_map(|e| e.ok()).any(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("usfm") || x.eq_ignore_ascii_case("sfm")))).unwrap_or(false);
+    if !usfm_dir {
+        return make_other(&pos[0], &pos[1], about);
     }
     let mut names: Vec<_> = fs::read_dir(&pos[0])
         .unwrap_or_else(|e| fail(&format!("{}: {e}", pos[0])))

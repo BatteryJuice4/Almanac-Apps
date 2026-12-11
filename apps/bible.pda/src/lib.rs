@@ -22,6 +22,7 @@ extern crate alloc;
 
 use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 use pda::ctl::{self, style, Kind, Rect};
 use pda::dialog;
@@ -289,7 +290,7 @@ impl BibleApp {
 
     fn no_bible(&mut self) {
         self.message(
-            "**No Bible yet.**\n\nCopy a translation to the card's PDA/appdata/bible folder: a .bible file (the Almanac Apps' getbibles tool makes the King James Version, the World English Bible and the Berean Standard Bible), or a translation's USFM files or a zip of them, such as eBible.org's, then choose Import.",
+            "**No Bible yet.**\n\nCopy a translation to the card's PDA/appdata/bible folder: a .bible file (the Almanac Apps' getbibles tool makes the King James Version, the World English Bible and the Berean Standard Bible), or a translation in USFM, USX, OSIS, Zefania or VPL, or a zip of it (such as eBible.org's), then choose Import.",
         );
     }
 
@@ -306,23 +307,27 @@ impl BibleApp {
             pda::alert(
                 AlertKind::Info,
                 "Import",
-                "Copy a translation's USFM files (.usfm or .sfm), or a zip of them such as eBible.org's, to the card's PDA/appdata/bible folder first.",
+                "Copy a translation to the card's PDA/appdata/bible folder first: USFM files (.usfm or .sfm), USX files, an OSIS or Zefania XML file, a VPL text (one verse a line), or a zip of any of them such as eBible.org's.",
                 "OK",
             );
             return;
         }
-        // the zip's name as the title to start from ("engwebp_usfm.zip": "engwebp")
         let used: Vec<String> = {
-            let mut v: Vec<String> = srcs.iter().map(|s| match s {
-                convert::Src::File(n) => n.clone(),
-                convert::Src::Zip(z, _) => z.clone(),
-            }).collect();
+            let mut v: Vec<String> = srcs.iter().map(|s| s.file().to_string()).collect();
             v.dedup();
             v
         };
-        let guess = match &srcs[0] {
-            convert::Src::Zip(z, _) => z.trim_end_matches(".zip").trim_end_matches(".ZIP").trim_end_matches("_usfm").to_string(),
-            convert::Src::File(_) => String::new(),
+        // what the files say about themselves (OSIS and Zefania headers, a USX bundle's
+        // metadata.xml); else the file's name ("engwebp_usfm.zip": "engwebp")
+        let found = convert::describe(&mut Folder, &names, &srcs);
+        let guess = if !found.title.is_empty() {
+            found.title.clone()
+        } else if srcs[0].kind.is_usfm() && !used[0].to_ascii_lowercase().ends_with(".zip") {
+            String::new()
+        } else {
+            let n = used[0].as_str();
+            let stem = n.rsplit_once('.').map(|(a, _)| a).unwrap_or(n);
+            ["_usfm", "_usx", "_vpl", "_osis", ".osis", "_zefania", ".zefania"].iter().fold(stem.to_string(), |s, t| s.trim_end_matches(t).to_string())
         };
         let Some(title) = dialog::prompt("Import", "Title:", &guess, dialog::Input::Text, 60) else { return };
         let title = title.trim().to_string();
@@ -330,7 +335,13 @@ impl BibleApp {
             return;
         }
         let first: String = title.split_whitespace().filter_map(|w| w.chars().next()).filter(|c| c.is_alphanumeric()).collect::<String>().to_uppercase();
-        let abbr0 = if first.len() >= 2 { first.chars().take(5).collect() } else { title.chars().filter(|c| c.is_ascii_alphanumeric()).take(5).collect::<String>().to_uppercase() };
+        let abbr0 = if !found.abbr.is_empty() && title == found.title {
+            found.abbr.chars().take(8).collect()
+        } else if first.len() >= 2 {
+            first.chars().take(5).collect()
+        } else {
+            title.chars().filter(|c| c.is_ascii_alphanumeric()).take(5).collect::<String>().to_uppercase()
+        };
         let Some(abbr) = dialog::prompt("Import", "Abbreviation:", &abbr0, dialog::Input::Text, 8) else { return };
         let abbr = abbr.trim().to_string();
         let out = file_name(&abbr);
@@ -339,7 +350,13 @@ impl BibleApp {
         }
         let date = today();
         let src_names = used.join(", ");
-        let about = [("title", title.as_str()), ("abbr", abbr.as_str()), ("source", src_names.as_str()), ("converted", date.as_str())];
+        let mut about = vec![("title", title.as_str()), ("abbr", abbr.as_str()), ("source", src_names.as_str()), ("converted", date.as_str())];
+        if !found.lang.is_empty() {
+            about.push(("lang", found.lang.as_str()));
+        }
+        if !found.copyright.is_empty() {
+            about.push(("copyright", found.copyright.as_str()));
+        }
         let mut imp = Import::new(&mut Folder, srcs, &about, &out);
         dialog::progress_open("Import", "Looking at the files");
         let mut shown = (u32::MAX, String::new());
