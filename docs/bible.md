@@ -26,7 +26,9 @@ seen**.
 - **Reading plans:** the whole Bible in a year, the New Testament in 90 days, Psalms and
   Proverbs in a month; today's reading, ticked off by day. A user's own plan is a text
   file. A verse of the day, from a list in the app.
-- **Cross-references** from the Treasury of Scripture Knowledge (public domain).
+- **Cross-references** from OpenBible.info's data (the Treasury of Scripture Knowledge
+  and others, ranked by readers' votes; CC BY 4.0, credited in the app; user's choice
+  2026-12-10).
 - **The app's own text** in the user's language through the OS's string files (`pda.h`
   revision 33, `os/docs/unicode.md`); English first.
 
@@ -154,7 +156,7 @@ being read.
 
 ## Built so far (2026-12-10)
 
-Steps 1 to 4, step 5's USFM half and step 6 but cross-references are done in the
+Steps 1 to 4, step 5's USFM half and step 6 are done in the
 simulator (untested on hardware):
 
 - `crates/bible`: the format (reader and writer, `file.rs`), USFM (`usfm.rs`), the search
@@ -199,9 +201,15 @@ simulator (untested on hardware):
 - **Side by side** (Options ▸ Side by Side...): from 320 pixels wide two text views;
   narrower, each verse followed by the second translation's, indented (no headings,
   notes, red letters or highlights in that view). Test `tests/biblewide.txt` (ls032).
-- Still to come in step 6: **cross-references**. The easy machine-readable source,
-  OpenBible.info's (the TSK plus votes), is CC BY 4.0, not public domain: which to use
-  is to ask.
+- **Cross-references** (a verse's menu ▸ Cross-References): up to 20 a verse, the most
+  voted first, each with its verse's first words in the translation shown; a tap opens
+  it, Back returns to the verse. The list ends with the data's source and licence (CC BY
+  4.0 asks for the credit). `xref.bin` in the app's folder, made on a PC by
+  `tools/getxrefs.sh` (it downloads OpenBible.info's `cross-references.zip`, checks its
+  SHA-256 and runs `mkbible --xref`): 29,321 verses, 307,824 references, 2 MB; read by
+  a binary search of its index (`crates/bible/src/xref.rs`, the format there). The tests
+  use a 20 KB cut (`tests/data/bible/xref/`, `--only`). References with no votes or
+  fewer are left out.
 
 Where it differs from the plan above, and why:
 

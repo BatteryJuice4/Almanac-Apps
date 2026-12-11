@@ -6,6 +6,10 @@
 //!                             [--source S] [--date YYYY-MM-DD]
 //!   mkbible --show FILE.bible "John 3"     prints a chapter, to check a file
 //!   mkbible --find FILE.bible 'love "one another"'   searches it
+//!   mkbible --xref cross_references.txt|.zip xref.bin [--date D] [--only BOOK,BOOK:CH,...]
+//!       the cross-references file from OpenBible.info's data (crates/bible/src/xref.rs);
+//!       --only keeps references from those books or chapters (the tests' small file)
+//!   mkbible --xref-show xref.bin "John 3:16"
 //!
 //! It checks that every `\v` in the sources became a verse, and prints the counts.
 
@@ -50,8 +54,69 @@ fn find(path: &str, q: &str) {
     println!("{} found{}", hits.len(), if more { " (and more)" } else { "" });
 }
 
+fn make_xref(args: &[String]) {
+    let (src, out) = (&args[0], &args[1]);
+    let mut date = String::from("unknown");
+    let mut only: Vec<String> = Vec::new();
+    let mut i = 2;
+    while i + 1 < args.len() {
+        match args[i].as_str() {
+            "--date" => date = args[i + 1].clone(),
+            "--only" => only = args[i + 1].split(',').map(|s| s.trim().to_string()).collect(),
+            o => fail(&format!("unknown option {o}")),
+        }
+        i += 2;
+    }
+    let data = fs::read(src).unwrap_or_else(|e| fail(&format!("{src}: {e}")));
+    let text = if src.ends_with(".zip") {
+        use bible::convert::{MemStore, Store};
+        let mut st = MemStore::default();
+        st.write("x.zip", &data);
+        let list = bible::zip::list(&mut st, "x.zip").unwrap_or_else(|| fail("not a zip"));
+        let e = list.iter().find(|e| e.name.ends_with(".txt")).unwrap_or_else(|| fail("no .txt in the zip"));
+        bible::zip::read(&mut st, "x.zip", e, 64 << 20).unwrap_or_else(|| fail("can't unzip"))
+    } else {
+        data
+    };
+    let mut rows = bible::xref::parse_openbible(&String::from_utf8_lossy(&text));
+    if !only.is_empty() {
+        // "JHN" or "JHN:3", by the USFM codes the file will hold
+        rows.retain(|r| {
+            let code = bible::xref::code_of(r.0 .0);
+            only.iter().any(|o| match o.split_once(':') {
+                Some((b, c)) => b == code && c.parse::<u16>().ok() == Some(r.0 .1),
+                None => o == code,
+            })
+        });
+    }
+    let about = bible::xref::openbible_about(&date);
+    let about: Vec<(&str, &str)> = about.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    let bin = bible::xref::write(&about, &rows, 0);
+    fs::write(out, &bin).unwrap_or_else(|e| fail(&format!("{out}: {e}")));
+    let mut s = bin.as_slice();
+    let x = bible::xref::Xrefs::open(&mut s).unwrap();
+    println!("{out}: {} rows read; {} verses, {} references kept; {} KB", rows.len(), x.verses(), x.total(), bin.len() / 1024);
+}
+
+fn show_xref(path: &str, r: &str) {
+    let data = fs::read(path).unwrap_or_else(|e| fail(&format!("{path}: {e}")));
+    let mut src = data.as_slice();
+    let x = bible::xref::Xrefs::open(&mut src).unwrap_or_else(|| fail("not an xref.bin"));
+    let (book, cv) = r.rsplit_once(' ').unwrap_or_else(|| fail("as \"JHN 3:16\""));
+    let (c, v) = cv.split_once(':').unwrap_or_else(|| fail("as \"JHN 3:16\""));
+    for x in x.lookup(&mut src, &book.to_uppercase(), c.parse().unwrap_or(0), v.parse().unwrap_or(0)) {
+        println!("{x}");
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
+    if args.len() >= 3 && args[0] == "--xref" {
+        return make_xref(&args[1..]);
+    }
+    if args.len() == 3 && args[0] == "--xref-show" {
+        return show_xref(&args[1], &args[2]);
+    }
     if args.len() == 3 && args[0] == "--show" {
         return show(&args[1], &args[2]);
     }

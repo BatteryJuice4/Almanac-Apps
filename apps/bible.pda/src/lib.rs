@@ -32,6 +32,7 @@ use bible::books::Group;
 use bible::markup::{notes, verse_text};
 use bible::marks::{self, Kind as MarkKind, Marks, Place};
 use bible::plans::{self, Day, Progress, Reading};
+use bible::xref::{XRef, Xrefs};
 use bible::search::{self, Index, Query};
 use bible::convert::{self, Import, Step, Store};
 use bible::{refs, render, Bible, Source};
@@ -100,6 +101,7 @@ enum Screen {
     Marks,
     Message,
     Today,
+    Xrefs,
 }
 
 /// The app's folder as the importer's store (`pda.h` revision 36's calls).
@@ -166,6 +168,11 @@ struct BibleApp {
     bible2: Option<Bible>,
     /// The text view whose link was tapped.
     link_view: u16,
+    /// Cross-references (xref.bin), opened when first wanted; those listed.
+    xrefs: Option<Xrefs>,
+    xref_list: Vec<XRef>,
+    /// The verse to go back to from Cross-References.
+    back_verse: u16,
 }
 
 /// Two text views fit side by side from this width; narrower, verses are interleaved.
@@ -583,7 +590,7 @@ impl BibleApp {
         let (book, ch) = self.here();
         let place = Place::new(&book, ch, n.num);
         let marked = self.marks.is_bookmarked(&place);
-        let items = [if marked { "Remove Bookmark" } else { "Bookmark" }, "Highlight...", "Note...", "Copy", "Compare"];
+        let items = [if marked { "Remove Bookmark" } else { "Bookmark" }, "Highlight...", "Note...", "Copy", "Compare", "Cross-References"];
         match dialog::choose(&r, &items, None) {
             Some(0) => {
                 self.marks.set_bookmark(&place, !marked, &today());
@@ -611,6 +618,7 @@ impl BibleApp {
                 dialog::status(Some("Verse copied"), 0);
             }
             Some(4) => self.compare(n.num),
+            Some(5) => self.show_xrefs(n.num),
             _ => {}
         }
     }
@@ -750,6 +758,66 @@ impl BibleApp {
         }
         let _ = ctl::set_long_text(VIEW, &md);
         pda::form_draw();
+    }
+
+    // ---- Cross-references ----
+
+    fn show_xrefs(&mut self, verse: u16) {
+        if self.xrefs.is_none() {
+            self.xrefs = Xrefs::open(&mut File("xref.bin".to_string()));
+        }
+        let (book, ch) = self.here();
+        let title = self.reference(self.chapter, Some(&verse.to_string()));
+        let list = match self.xrefs.as_ref() {
+            Some(x) => x.lookup(&mut File("xref.bin".to_string()), &book, ch, verse),
+            None => {
+                pda::alert(
+                    AlertKind::Info,
+                    "Cross-References",
+                    "Copy xref.bin to the card's PDA/appdata/bible folder first: the Almanac Apps' getxrefs tool makes it from OpenBible.info's cross-references.",
+                    "OK",
+                );
+                return;
+            }
+        };
+        self.back_verse = verse;
+        self.screen = Screen::Xrefs;
+        ctl::clear();
+        let s = pda::screen();
+        pda::title(&title);
+        let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, s.width, bottom() - 19), "", 0);
+        let x = 1 + button(B_CANCEL, 1, "Back") + 4;
+        self.status_label(x);
+        let mut md = String::new();
+        for (i, r) in list.iter().enumerate() {
+            let p = Place::new(&r.book, r.chapter, r.verse);
+            let mut name = self.place_name(&p);
+            if r.to_chapter != r.chapter {
+                name.push_str(&format!("-{}:{}", r.to_chapter, r.to_verse));
+            } else if r.to_verse != r.verse {
+                name.push_str(&format!("-{}", r.to_verse));
+            }
+            md.push_str("[**");
+            render::escape(&mut md, &name);
+            md.push_str(&format!("**](x:{}) ", i));
+            let words = self.verse_cut(&p, 90);
+            render::escape(&mut md, if words.is_empty() { "(not in this translation)" } else { &words });
+            md.push_str("\n\n");
+        }
+        if list.is_empty() {
+            md.push_str("No cross-references for this verse.");
+        } else if let Some(x) = self.xrefs.as_ref() {
+            md.push_str("{s|");
+            render::escape(&mut md, x.about("source"));
+            md.push_str(", ");
+            render::escape(&mut md, x.about("licence"));
+            md.push('}');
+        }
+        self.xref_list = list;
+        let _ = ctl::set_long_text(VIEW, &md);
+        pda::form_draw();
+        let n = self.xref_list.len();
+        self.status(&format!("{} reference{}", n, if n == 1 { "" } else { "s" }));
     }
 
     // ---- Today: the verse of the day and the reading plan ----
@@ -1116,6 +1184,11 @@ impl BibleApp {
                     self.go(i, None);
                 }
             }
+            (Screen::Xrefs, "x") => {
+                if let Some(r) = arg.parse::<usize>().ok().and_then(|i| self.xref_list.get(i).cloned()) {
+                    self.open_place(&Place::new(&r.book, r.chapter, r.verse));
+                }
+            }
             (Screen::Today, "p") => {
                 if let Ok(i) = arg.parse() {
                     self.open_reading(i);
@@ -1172,6 +1245,11 @@ impl BibleApp {
             (Screen::Marks, B_CANCEL) => self.show_read(),
             (Screen::Message, B_IMPORT) => self.import(),
             (Screen::Today, B_CANCEL) => self.show_read(),
+            (Screen::Xrefs, B_CANCEL) => {
+                let v = self.back_verse;
+                self.show_read();
+                self.show_verse(v);
+            }
             (Screen::Today, B_PREV) => {
                 self.plan_day = self.plan_day.saturating_sub(1).max(1);
                 self.today_text();
@@ -1328,6 +1406,9 @@ impl App for BibleApp {
             file2: File(String::new()),
             bible2: None,
             link_view: VIEW,
+            xrefs: None,
+            xref_list: Vec::new(),
+            back_verse: 0,
         };
         if pda::api_version().1 < 32 {
             a.message("This system is too old for Bible: update it first.");

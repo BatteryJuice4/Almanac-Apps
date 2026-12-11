@@ -23,6 +23,7 @@ pub mod refs;
 pub mod render;
 pub mod search;
 pub mod usfm;
+pub mod xref;
 pub mod zip;
 
 pub use convert::make;

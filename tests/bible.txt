@@ -6,6 +6,7 @@
 settime 2026-12-10T09:00
 copydir @HERE@/tests/data/bible/device /sd/PDA/appdata/bible
 copydir @HERE@/tests/data/bible/plans /sd/PDA/appdata/bible
+copydir @HERE@/tests/data/bible/xref /sd/PDA/appdata/bible
 copydir @BUILT@/bible.pda /sd/PDA/apps/bible.pda
 usb connect
 usb eject
@@ -59,7 +60,7 @@ check bible_red_$THEME
 tap 16 112                      # verse 3's number: its menu
 wait 100
 check bible_menu_$THEME
-tap 40 146                      # Highlight...
+tap 40 130                      # Highlight...
 tap 22 219                      # OK
 wait 100
 check bible_hlmenu_$THEME
@@ -69,7 +70,7 @@ wait 100
 check bible_highlight_$THEME
 tap 16 160                      # verse 4: Note...
 wait 100
-tap 40 162
+tap 40 146
 tap 22 219
 wait 100
 type Comfort for those who grieve.
@@ -80,7 +81,7 @@ wait 100
 check bible_noted_$THEME
 tap 16 208                      # verse 5: Bookmark
 wait 100
-tap 40 130
+tap 40 114
 tap 22 219
 wait 100
 key menu
@@ -123,3 +124,9 @@ tap 30 179                      # KJV, OK: each verse with the KJV's under it
 tap 22 219
 wait 200
 check bible_side_$THEME
+tap 4 27                        # verse 1's number: Cross-References
+wait 100
+tap 40 194
+tap 22 219
+wait 200
+check bible_xrefs_$THEME
