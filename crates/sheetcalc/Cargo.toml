@@ -3,7 +3,7 @@ name = "sheetcalc"
 description = "Spreadsheets for Almanac card apps: CSV files, cell references, formulas, inserting, deleting and sorting"
 version = "1.0.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]

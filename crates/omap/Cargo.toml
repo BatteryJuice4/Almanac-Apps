@@ -3,7 +3,7 @@ name = "omap"
 description = "Offline maps for Almanac card apps: the map file (tools/mkmap.py), drawing it in 1 bit, search, GPX, distances"
 version = "1.0.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]

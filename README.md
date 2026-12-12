@@ -129,4 +129,10 @@ wordnet with our own definitions, made into `device/english.dict` (checked by `c
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+GNU GPL version 3 or later ([LICENSE](LICENSE)): you may use, change, share and sell it, and who
+passes on a changed version shares its source under the same licence. [EXCEPTIONS.md](EXCEPTIONS.md)
+adds two permissions: it may be linked with the Pico's Bluetooth and Wi-Fi libraries, and
+**apps and plugins you make with it may have any licence**, also closed or paid ones.
+Contributions come under the same terms.
+The apps here are not covered by the second permission: a changed version of one stays under the
+GPL. Data made by others (Bible texts, map and dictionary data) keeps its own terms.

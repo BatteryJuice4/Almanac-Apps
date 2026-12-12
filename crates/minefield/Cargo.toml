@@ -3,7 +3,7 @@ name = "minefield"
 description = "A mine-finding puzzle for Almanac card apps: numbered deals, a safe first tap, opening, flags, the saved game"
 version = "1.0.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 publish = false
 
 # Its own workspace: the apps use it by path.

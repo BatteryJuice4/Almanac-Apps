@@ -3,7 +3,7 @@ name = "recipebook"
 description = "Recipes for Almanac card apps: Markdown recipe files, quantities scaled for the servings, recipes as text-view Markdown"
 version = "1.0.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]

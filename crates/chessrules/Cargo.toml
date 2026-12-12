@@ -3,7 +3,7 @@ name = "chessrules"
 description = "Chess for Almanac card apps: the rules, moves in algebraic notation, and a small engine"
 version = "1.0.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 publish = false
 
 # Its own workspace: the apps use it by path.

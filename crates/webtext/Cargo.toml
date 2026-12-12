@@ -3,7 +3,7 @@ name = "webtext"
 description = "Web text for Almanac card apps: HTML and Gemtext to the text view's light Markdown, addresses, text as the device shows it, RSS and Atom feeds"
 version = "1.0.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 publish = false
 
 # Its own workspace: the apps use it by path.

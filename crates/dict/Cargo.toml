@@ -3,7 +3,7 @@ name = "dict"
 description = "Dictionaries for Almanac card apps: the file tools/mkdict.py makes, looking words up, word forms, entries as text-view Markdown"
 version = "1.0.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]
