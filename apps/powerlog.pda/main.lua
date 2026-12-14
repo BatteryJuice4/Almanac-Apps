@@ -25,10 +25,7 @@ local made = {}        -- controls made for the current view
 local DAYS = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
 
 local function clock(t)
-  local d = pda.date(t)
-  local h = d.hour % 12
-  if h == 0 then h = 12 end
-  return string.format("%d:%02d %s", h, d.min, d.hour < 12 and "am" or "pm")
+  return pda.format("time", t)
 end
 
 local function span(secs)

@@ -1,0 +1,53 @@
+# Times and dates as the user writes them (pda.h revision 40): 24 hours, the day first and
+# weeks from Monday (Settings > Date and Time), in the apps that write them. Sunday,
+# 2026-12-13: the Time Sheet's week is the one before it, not the one after.
+tz America/New_York
+settime 2026-12-13T16:05
+copydir @HERE@/tests/data/trips/device /sd/PDA/appdata/trips
+copydir @HERE@/tests/data/timesheet/device /sd/PDA/appdata/timesheet
+copydir @HERE@/tests/data/journal /sd/PDA/appdata/journal
+copydir @HERE@/tests/data/powerlog /flash
+copydir @BUILT@/trips.pda /sd/PDA/apps/trips.pda
+copydir @BUILT@/timesheet.pda /sd/PDA/apps/timesheet.pda
+copydir @BUILT@/habits.pda /sd/PDA/apps/habits.pda
+copydir @APPS@/today.pda /sd/PDA/apps/today.pda
+copydir @APPS@/sky.pda /sd/PDA/apps/sky.pda
+copydir @APPS@/journal.pda /sd/PDA/apps/journal.pda
+copydir @APPS@/powerlog.pda /sd/PDA/apps/powerlog.pda
+usb connect
+usb eject
+wait 100
+app setdates
+tap 190 33                      # 13:00
+tap 130 58                      # 13.12.26
+wait 50
+tap 120 91
+tap 130 82                      # from Monday
+tap 120 98
+app trips
+wait 200
+check style_trips
+tap 60 24                       # Lisbon
+wait 200
+check style_trip
+app timesheet
+wait 200
+check style_day
+tap 118 30                      # Week
+wait 100
+check style_week
+app habits
+wait 200
+check style_habits
+app today
+wait 100
+check style_today
+app sky
+wait 200
+check style_sky
+app journal
+wait 200
+check style_journal
+app powerlog
+wait 200
+check style_powerlog

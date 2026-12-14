@@ -25,17 +25,6 @@ pub fn civil_from_days(z: i64) -> (i64, u32, u32) {
     (yoe + era * 400 + if m <= 2 { 1 } else { 0 }, m, d)
 }
 
-/// "Dec 9", or "Dec 9 2025" when the year is not `this_year`.
-pub fn short(t: i64, this_year: i64) -> alloc::string::String {
-    const NAMES: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    let (y, m, d) = civil_from_days(t.div_euclid(86400));
-    if y == this_year {
-        alloc::format!("{} {}", NAMES[m as usize - 1], d)
-    } else {
-        alloc::format!("{} {} {}", NAMES[m as usize - 1], d, y)
-    }
-}
-
 fn num(s: &str) -> Option<i64> {
     if s.is_empty() || !s.bytes().all(|c| c.is_ascii_digit()) {
         return None;
@@ -150,8 +139,6 @@ mod tests {
             let (y, m, dd) = civil_from_days(d);
             assert_eq!(days_from_civil(y, m, dd), d);
         }
-        assert_eq!(short(1796810400, 2026), "Dec 9");
-        assert_eq!(short(1796810400, 2027), "Dec 9 2026");
         assert_eq!(iso8601("2026-12-09T10:00:00Z"), Some(1796810400));
         assert_eq!(iso8601("2026-12-09T11:00:00+01:00"), Some(1796810400));
         assert_eq!(iso8601("2026-12-09T05:00:00.123-05:00"), Some(1796810400));

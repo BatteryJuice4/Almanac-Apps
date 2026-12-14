@@ -28,6 +28,7 @@ use pda::{settings, AlertKind, App, Event, Font};
 
 use webtext::doc::{escape, Doc};
 use webtext::feed::{self, Item};
+use pda::time::Form;
 use webtext::{date, html, url};
 
 const LIST: u16 = 1;
@@ -179,6 +180,12 @@ fn save_items(n: u32, items: &[Item]) {
     let _ = fs::write(&format!("f{}.txt", n), s);
 }
 
+/// "Dec 9" or "9 Dec", with the year when it is not `this_year`.
+fn short_date(t: i64, this_year: i64) -> String {
+    let own = date::civil_from_days(t.div_euclid(86400)).0 == this_year;
+    pda::time::format(if own { Form::MonthDay } else { Form::Long }, t)
+}
+
 impl Feeds {
     fn save_feeds(&self) {
         let mut s = String::new();
@@ -301,7 +308,7 @@ impl Feeds {
                 let it = &self.items[*k];
                 let icon = if self.is_read(n, it) { "" } else { "mail" };
                 let t = if it.title.is_empty() { "(no title)" } else { &it.title };
-                let d = it.date.map(|d| date::short(d, year)).unwrap_or_default();
+                let d = it.date.map(|d| short_date(d, year)).unwrap_or_default();
                 format!("{}\t{}\t{}", icon, t, d)
             })
             .collect();
@@ -351,7 +358,7 @@ impl Feeds {
         let year = date::civil_from_days(pda::time::now().div_euclid(86400)).0;
         let mut line = escape(&self.feeds[self.cur].title);
         if let Some(t) = it.date {
-            line.push_str(&format!(", {}", date::short(t, year)));
+            line.push_str(&format!(", {}", short_date(t, year)));
         }
         head.push(line);
         d.blocks.splice(0..0, head);

@@ -63,18 +63,17 @@ local function file_of(z)
   return string.format("%04d-%02d-%02d.md", y, m, d)
 end
 
-local function long_date(z)
+local function long_date(z, in_file) -- a page's first line stays the same for everybody
   local y, m, d = civil_from_days(z)
-  return string.format("%s, %s %d, %d", DAYS[weekday(z)], MONTHS[m], d, y)
+  if in_file or pda.time_style().order == "mdy" then
+    return string.format("%s, %s %d, %d", DAYS[weekday(z)], MONTHS[m], d, y)
+  end
+  return string.format("%s, %d %s %d", DAYS[weekday(z)], d, MONTHS[m], y)
 end
 
 local function short_date(z)
-  local y, m, d = civil_from_days(z)
-  local s = string.format("%s %s %d", DAYS[weekday(z)]:sub(1, 3), MONTHS[m]:sub(1, 3), d)
-  if y ~= civil_from_days(today()) then
-    s = s .. ", " .. y
-  end
-  return s
+  local own = civil_from_days(z) == civil_from_days(today())
+  return DAYS[weekday(z)]:sub(1, 3) .. " " .. pda.format(own and "day" or "long", z * 86400)
 end
 
 -- ---- Pages ----------------------------------------------------------------------------------
@@ -102,7 +101,7 @@ local function write_page(z, page)
     if pda.read(name) then pda.delete(name) end
     return
   end
-  local out = "# " .. long_date(z) .. "\n"
+  local out = "# " .. long_date(z, true) .. "\n"
   if page.mood > 0 then
     out = out .. string.format("Mood: %d/5\n", page.mood)
   end

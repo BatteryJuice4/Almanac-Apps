@@ -16,6 +16,7 @@ use pda::dialog;
 use pda::fs;
 use pda::{AlertKind, App, Event, Font};
 
+use pda::time::{format as format_time, style, Form, Order};
 use habitbook::{civil, day_of, weekday, Book, EVERY_DAY};
 
 // the day
@@ -92,7 +93,12 @@ fn day_words(day: i32) -> String {
         1 => "Tomorrow, ",
         _ => "",
     };
-    format!("{}{} {} {}", rel, WEEKDAYS[weekday(day) as usize], d, MONTHS[m as usize - 1])
+    let (wday, month) = (WEEKDAYS[weekday(day) as usize], MONTHS[m as usize - 1]);
+    if style().order == Order::MonthFirst {
+        format!("{}{}, {} {}", rel, wday, month, d)
+    } else {
+        format!("{}{} {} {}", rel, wday, d, month)
+    }
 }
 
 fn plural(n: u32, one: &str) -> String {
@@ -268,9 +274,8 @@ impl Habits {
             format!("{}: not due", MONTHS[m as usize - 1])
         };
         let _ = ctl::set_text(S_LINE2, &month);
-        let (sy, sm, sd) = civil(h.since);
         let _ = ctl::set_text(S_LINE3, &format!("Due: {}", h.days_text()));
-        let _ = ctl::set_text(S_LINE4, &format!("Done {} since {} {} {}", plural(st.total, "time"), sd, &MONTHS[sm as usize - 1][..3], sy));
+        let _ = ctl::set_text(S_LINE4, &format!("Done {} since {}", plural(st.total, "time"), format_time(Form::Long, h.since as i64 * 86400)));
         for id in [S_LINE1, S_LINE2, S_LINE3, S_LINE4] {
             ctl::draw(id);
         }

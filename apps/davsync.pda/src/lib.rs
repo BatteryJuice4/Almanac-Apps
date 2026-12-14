@@ -205,9 +205,8 @@ fn now_basic() -> String {
 }
 
 fn when(t: i64) -> String {
-    const M: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    let d = pda::time::datetime(t);
-    format!("{} {}, {:02}:{:02}", M[(d.month.clamp(1, 12) - 1) as usize], d.day, d.hour, d.min)
+    use pda::time::{format, Form};
+    format!("{}, {}", format(Form::MonthDay, t), format(Form::Time, t))
 }
 
 fn plural(n: u32, one: &str, many: &str) -> String {

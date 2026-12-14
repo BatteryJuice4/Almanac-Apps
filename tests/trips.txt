@@ -12,7 +12,7 @@ check trips_list_$THEME
 tap 60 24                       # Lisbon
 wait 200
 check trips_plan_$THEME
-tap 150 94                      # the flight
+tap 200 94                      # the flight
 wait 100
 check trips_entry_$THEME
 tap 70 193                      # In Date Book

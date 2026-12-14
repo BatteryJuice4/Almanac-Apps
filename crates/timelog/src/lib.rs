@@ -44,14 +44,19 @@ impl Entry {
         ((self.end.unwrap_or(now) - self.start).max(0) / 60).min(i32::MAX as i64) as i32
     }
 
+    /// "09:05" or "9:05 am"
+    pub fn since(&self) -> String {
+        time_words((self.start.rem_euclid(DAY) / 60) as i32)
+    }
+
     /// "09:05-10:20", "09:05-" while it runs, "(+1)" after the end of another day.
     pub fn times(&self) -> String {
-        let t = |s: i64| clock((s.rem_euclid(DAY) / 60) as i32);
+        let m = |s: i64| (s.rem_euclid(DAY) / 60) as i32;
         match self.end {
-            None => format!("{}-", t(self.start)),
+            None => format!("{}-", time_words(m(self.start))),
             Some(e) => {
                 let over = e.div_euclid(DAY) - self.start.div_euclid(DAY);
-                format!("{}-{}{}", t(self.start), t(e), if over > 0 { format!(" (+{})", over) } else { String::new() })
+                format!("{}{}", time_range(m(self.start), m(e)), if over > 0 { format!(" (+{})", over) } else { String::new() })
             }
         }
     }
@@ -251,7 +256,7 @@ mod tests {
         let now = at("2026-12-13 12:00:24");
         assert_eq!(l.total(d, d, now), 135);
         assert_eq!(l.on(d), [1, 2]);
-        assert_eq!(l.by_project(monday(d), monday(d) + 6, now), [("House".to_string(), 135), ("Garden".to_string(), 75)]);
+        assert_eq!(l.by_project(week_start(d), week_start(d) + 6, now), [("House".to_string(), 135), ("Garden".to_string(), 75)]);
         assert_eq!(
             l.csv(d - 1, d),
             "Date,Start,End,Hours,Project,Note\r\n2026-12-12,23:30,00:45,1.25,House,\r\n2026-12-13,09:05,10:20,1.25,Garden,\"Beds, paths\"\r\n"

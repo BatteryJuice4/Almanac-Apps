@@ -498,14 +498,14 @@ impl Trip {
                 let mut l = String::from("- ");
                 if leave {
                     if let Some(t) = e.end {
-                        l += &format!("**{}** ", clock(t));
+                        l += &format!("**{}** ", time_words(t));
                     }
                     *out += &format!("{}Leave [{}](e:{})\n", l, escape(&e.title), i);
                     continue;
                 }
                 match (e.start, e.end.filter(|_| e.until.is_none())) {
-                    (Some(a), Some(b)) => l += &format!("**{}-{}**{} ", clock(a), clock(b), if b < a { " (+1)" } else { "" }),
-                    (Some(a), None) => l += &format!("**{}** ", clock(a)),
+                    (Some(a), Some(b)) => l += &format!("**{}**{} ", time_range(a, b), if b < a { " (+1)" } else { "" }),
+                    (Some(a), None) => l += &format!("**{}** ", time_words(a)),
                     _ => {}
                 }
                 if e.kind != "Other" {
@@ -543,9 +543,9 @@ impl Trip {
             for (i, leave) in lines {
                 let e = &self.plan[i];
                 let t = match (leave, e.start, e.end) {
-                    (true, _, Some(t)) => format!("{} ", clock(t)),
-                    (false, Some(a), Some(b)) if e.until.is_none() => format!("{}-{} ", clock(a), clock(b)),
-                    (false, Some(a), _) => format!("{} ", clock(a)),
+                    (true, _, Some(t)) => format!("{} ", time_words(t)),
+                    (false, Some(a), Some(b)) if e.until.is_none() => format!("{} ", time_range(a, b)),
+                    (false, Some(a), _) => format!("{} ", time_words(a)),
                     _ => String::new(),
                 };
                 let mut l = match (leave, e.kind.as_str()) {

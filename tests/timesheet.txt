@@ -7,6 +7,9 @@ copydir @HERE@/tests/data/timesheet/device /sd/PDA/appdata/timesheet
 copydir @BUILT@/timesheet.pda /sd/PDA/apps/timesheet.pda
 usb connect
 usb eject
+app setdates                    # weeks from Monday
+tap 130 82
+tap 120 98
 app timesheet
 wait 200
 check timesheet_day_$THEME

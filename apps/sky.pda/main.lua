@@ -35,20 +35,19 @@ end
 
 local function clock(utc)
   if not utc then return "--" end
-  local d = pda.date(utc + offset())
-  local h = d.hour % 12
-  if h == 0 then h = 12 end
-  return string.format("%d:%02d %s", h, d.min, d.hour < 12 and "am" or "pm")
+  return pda.format("time", utc + offset())
 end
 
 local function day_title(z)
   local d = pda.date(z * 86400)
-  return string.format("%s, %s %d, %d", DAYS[d.wday], MONTHS[d.month], d.day, d.year)
+  if pda.time_style().order == "mdy" then
+    return string.format("%s, %s %d, %d", DAYS[d.wday], MONTHS[d.month], d.day, d.year)
+  end
+  return string.format("%s, %d %s %d", DAYS[d.wday], d.day, MONTHS[d.month], d.year)
 end
 
 local function short_date(utc)
-  local d = pda.date(utc + offset())
-  return string.format("%s %d", MONTHS[d.month]:sub(1, 3), d.day)
+  return pda.format("day", utc + offset())
 end
 
 local function span(s)
@@ -153,7 +152,7 @@ local function draw_bar(x, y, w, h)
   for hr = 6, 18, 6 do
     local tx = x + hr * w // 24
     pda.line(tx, y + h, tx, y + h + 2, pda.TEXT)
-    local s = hr == 12 and "noon" or (hr < 12 and (hr .. " am") or ((hr - 12) .. " pm"))
+    local s = hr == 12 and "noon" or pda.format("hour", hr * 3600)
     pda.text(tx - pda.text_width(s, "small") // 2, y + h + 3, s, "small")
   end
   if day == today() then -- now

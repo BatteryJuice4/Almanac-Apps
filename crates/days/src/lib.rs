@@ -7,6 +7,7 @@ extern crate alloc;
 
 use alloc::format;
 use alloc::string::{String, ToString};
+use core::sync::atomic::{AtomicU8, Ordering};
 
 const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -70,40 +71,81 @@ pub fn parse_time(s: &str) -> Option<i32> {
     (h < 24 && m < 60).then_some(h * 60 + m)
 }
 
+/// "09:40", as files have it.
 pub fn clock(min: i32) -> String {
     format!("{:02}:{:02}", min / 60 % 24, min % 60)
 }
 
-/// "12 Mar"
-pub fn day_month(day: i32) -> String {
-    let (_, m, d) = civil(day);
-    format!("{} {}", d, MONTHS[m as usize - 1])
+/// How the user writes times and dates (the app copies `pda::time::style()` here when it
+/// starts): bit 0 a 12-hour clock, bit 1 the month first, then the week's first day. The
+/// words below follow it; files are written with `iso` and `clock`, which don't.
+static STYLE: AtomicU8 = AtomicU8::new(1 << 2);
+
+pub fn set_style(h24: bool, month_first: bool, week_start: u8) {
+    STYLE.store(!h24 as u8 | (month_first as u8) << 1 | (week_start % 7) << 2, Ordering::Relaxed);
 }
 
-/// "Fri 12 Mar"
-pub fn short_day(day: i32) -> String {
-    format!("{} {}", WEEKDAYS[weekday(day)], day_month(day))
+fn month_first() -> bool {
+    STYLE.load(Ordering::Relaxed) & 2 != 0
 }
 
-/// "12-18 Mar 2027", "28 Feb-3 Mar 2027", "30 Dec 2026-2 Jan 2027", "12 Mar 2027"
-pub fn range_words(from: i32, to: i32) -> String {
-    let (y, m, d) = civil(from);
-    let (y2, m2, d2) = civil(to.max(from));
-    let (mn, mn2) = (MONTHS[m as usize - 1], MONTHS[m2 as usize - 1]);
-    if (y, m, d) == (y2, m2, d2) {
-        format!("{} {} {}", d, mn, y)
-    } else if (y, m) == (y2, m2) {
-        format!("{}-{} {} {}", d, d2, mn, y)
-    } else if y == y2 {
-        format!("{} {}-{} {} {}", d, mn, d2, mn2, y)
-    } else {
-        format!("{} {} {}-{} {} {}", d, mn, y, d2, mn2, y2)
+/// A time of day to read: "09:40", or "9:40 am".
+pub fn time_words(min: i32) -> String {
+    if STYLE.load(Ordering::Relaxed) & 1 == 0 {
+        return clock(min);
+    }
+    let h = min / 60 % 24;
+    format!("{}:{:02} {}", (h + 11) % 12 + 1, min % 60, if h < 12 { "am" } else { "pm" })
+}
+
+/// "09:40-12:20", "9:40 am-12:20 pm"; "9:05-10:20 am" when both are in the same half of the day.
+pub fn time_range(a: i32, b: i32) -> String {
+    let (from, to) = (time_words(a), time_words(b));
+    match from.split_once(' ') {
+        Some((t, half)) if to.ends_with(half) => format!("{}-{}", t, to),
+        _ => format!("{}-{}", from, to),
     }
 }
 
-/// Monday of a day's week.
-pub fn monday(day: i32) -> i32 {
-    day - (weekday(day) as i32 + 6) % 7
+/// "12 Mar", or "Mar 12"
+pub fn day_month(day: i32) -> String {
+    let (_, m, d) = civil(day);
+    let mn = MONTHS[m as usize - 1];
+    if month_first() {
+        format!("{} {}", mn, d)
+    } else {
+        format!("{} {}", d, mn)
+    }
+}
+
+/// "Fri 12 Mar", or "Fri, Mar 12"
+pub fn short_day(day: i32) -> String {
+    format!("{}{} {}", WEEKDAYS[weekday(day)], if month_first() { "," } else { "" }, day_month(day))
+}
+
+/// "12-18 Mar 2027", "28 Feb-3 Mar 2027", "30 Dec 2026-2 Jan 2027", "12 Mar 2027"; or
+/// "Mar 12-18, 2027", "Feb 28-Mar 3, 2027", "Dec 30, 2026-Jan 2, 2027", "Mar 12, 2027"
+pub fn range_words(from: i32, to: i32) -> String {
+    let to = to.max(from);
+    let ((y, m, d), (y2, m2, d2)) = (civil(from), civil(to));
+    let comma = if month_first() { "," } else { "" };
+    if from == to {
+        format!("{}{} {}", day_month(from), comma, y)
+    } else if y != y2 {
+        format!("{}{} {}-{}{} {}", day_month(from), comma, y, day_month(to), comma, y2)
+    } else if m != m2 {
+        format!("{}-{}{} {}", day_month(from), day_month(to), comma, y)
+    } else if month_first() {
+        format!("{} {}-{}, {}", MONTHS[m as usize - 1], d, d2, y)
+    } else {
+        format!("{}-{} {} {}", d, d2, MONTHS[m as usize - 1], y)
+    }
+}
+
+/// The first day of a day's week, as the user's calendars start it (Monday unless set).
+pub fn week_start(day: i32) -> i32 {
+    let first = (STYLE.load(Ordering::Relaxed) >> 2) as i32;
+    day - (weekday(day) as i32 + 7 - first) % 7
 }
 
 /// "2:05" for 125 minutes.
@@ -162,9 +204,20 @@ mod tests {
         assert_eq!(r("2027-03-12", "2027-03-12"), "12 Mar 2027");
         let m = parse_day("2026-12-07").unwrap(); // a Monday
         for d in m..m + 7 {
-            assert_eq!(monday(d), m);
+            assert_eq!(week_start(d), m);
         }
-        assert_eq!(monday(m - 1), m - 7);
+        assert_eq!(week_start(m - 1), m - 7);
+        assert_eq!((time_words(580), time_range(580, 740)), ("09:40".into(), "09:40-12:20".into()));
+        set_style(false, true, 0);
+        assert_eq!(week_start(m), m - 1); // from Sunday
+        assert_eq!(week_start(m - 1), m - 1);
+        assert_eq!(short_day(m), "Mon, Dec 7");
+        assert_eq!(r("2027-03-12", "2027-03-18"), "Mar 12-18, 2027");
+        assert_eq!(r("2027-02-28", "2027-03-03"), "Feb 28-Mar 3, 2027");
+        assert_eq!(r("2026-12-30", "2027-01-02"), "Dec 30, 2026-Jan 2, 2027");
+        assert_eq!(r("2027-03-12", "2027-03-12"), "Mar 12, 2027");
+        assert_eq!((time_range(545, 620), time_range(580, 740)), ("9:05-10:20 am".into(), "9:40 am-12:20 pm".into()));
+        assert_eq!([0, 725, 1439].map(time_words), ["12:00 am", "12:05 pm", "11:59 pm"]);
     }
 
     #[test]

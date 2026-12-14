@@ -20,25 +20,19 @@ local footer = nil
 
 -- ---- Text helpers ------------------------------------------------------------------
 
-local MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
-                "Nov", "Dec"}
 local DAYS = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
 
 local function midnight(t)
   return t - t % DAY
 end
 
--- 2:30 pm, as the system's apps show times
+-- 2:30 pm or 14:30, as the user writes times
 local function clock(t)
-  local d = pda.date(t)
-  local h = d.hour % 12
-  if h == 0 then h = 12 end
-  return string.format("%d:%02d %s", h, d.min, d.hour < 12 and "am" or "pm")
+  return pda.format("time", t)
 end
 
 local function date_text(t)
-  local d = pda.date(t)
-  return string.format("%s %s %d", DAYS[d.wday], MONTHS[d.month], d.day)
+  return DAYS[pda.date(t).wday] .. " " .. pda.format("day", t)
 end
 
 -- s cut with "..." to fit w pixels

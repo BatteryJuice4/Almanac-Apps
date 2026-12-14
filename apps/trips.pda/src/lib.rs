@@ -1006,6 +1006,8 @@ fn packing_list() -> String {
 
 impl App for Trips {
     fn start() -> Self {
+        let s = pda::time::style();
+        tripbook::set_style(s.h24, s.order == pda::time::Order::MonthFirst, s.week_start);
         for (m, id, label, key) in [
             ("Trip", M_NEW, "New Trip...", Some('N')),
             ("Trip", M_DETAILS, "Details...", Some('D')),

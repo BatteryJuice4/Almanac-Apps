@@ -17,7 +17,7 @@ use pda::dialog::{self, Input};
 use pda::fs;
 use pda::{AlertKind, App, Event, Font};
 
-use timelog::{civil, day_of, hours, iso, monday, range_words, seconds, short_day, Entry, Log};
+use timelog::{civil, day_of, hours, iso, range_words, seconds, short_day, week_start, Entry, Log};
 
 const TABS: u16 = 1;
 const P_PROJECT: u16 = 2;
@@ -207,8 +207,8 @@ impl TimeSheet {
         }
         let _ = ctl::set_text(B_GO, if run.is_some() { "Stop" } else { "Start" });
         let t = match run {
-            Some(r) if r.day() == today() => format!("Since {}", &r.times()[..5]),
-            Some(r) => format!("Since {} {}", short_day(r.day()), &r.times()[..5]),
+            Some(r) if r.day() == today() => format!("Since {}", r.since()),
+            Some(r) => format!("Since {} {}", short_day(r.day()), r.since()),
             None => "Not running".to_string(),
         };
         let _ = ctl::set_text(SINCE, &t);
@@ -243,7 +243,7 @@ impl TimeSheet {
                 status = format!("{} this day", hours(self.log.total(self.day, self.day, t)));
             }
             WEEK => {
-                let m = monday(self.day);
+                let m = week_start(self.day);
                 let _ = ctl::set_text(WHEN, &range_words(m, m + 6));
                 for (p, n) in self.log.by_project(m, m + 6, t) {
                     rows.push(format!("{}\t{}", p, hours(n)));
@@ -472,7 +472,7 @@ impl TimeSheet {
                 }
                 WEEK => {
                     // a day's row opens that day
-                    let m = monday(self.day);
+                    let m = week_start(self.day);
                     let p = self.log.by_project(m, m + 6, now()).len() as i32;
                     if value > p {
                         self.day = m + value - p - 1;
@@ -591,7 +591,7 @@ impl TimeSheet {
                 }
             }
             M_WEEK_CSV => {
-                let m = monday(self.day);
+                let m = week_start(self.day);
                 self.csv(m, m + 6, &format!("week-{}.csv", iso(m)));
             }
             M_MONTH_CSV => {
@@ -606,6 +606,8 @@ impl TimeSheet {
 
 impl App for TimeSheet {
     fn start() -> Self {
+        let s = pda::time::style();
+        timelog::set_style(s.h24, s.order == pda::time::Order::MonthFirst, s.week_start);
         for (m, id, label, key) in [
             ("Time", M_TODAY, "Today", Some('T')),
             ("Time", M_PROJECT, "New Project...", Some('N')),
