@@ -73,6 +73,11 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - `crates/recipebook` (recipes, no device calls: the Markdown recipe format, quantities
   scaled for the servings, recipes as text-view Markdown with
   `webtext::doc`; `search_key` for searching and sorting, `plain` for file names). Used by Recipes (`apps/recipes.pda`).
+- `crates/tripbook` (journeys, no device calls: the trip file (format at its top; lines it
+  can't read are put at the end of the notes, never dropped), the plan as text-view Markdown
+  with links `e:N`, amounts in hundredths, an entry as a VEVENT with floating times that keeps
+  the old event's alarm and unknown lines). Used by Trips (`apps/trips.pda`; the event's UID
+  is kept in the entry's `Event:` line).
 - `crates/bible` (Bibles, no device calls): `books.rs` (USFM book codes in listing order,
   English names), `usfm.rs` (one book a file into chapters in `markup.rs`'s form: control
   bytes for blocks, verses, red letters and footnotes), `file.rs` (the `.bible` file,

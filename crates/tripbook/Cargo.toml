@@ -1,0 +1,13 @@
+[package]
+name = "tripbook"
+description = "Journeys for Almanac card apps: the trip file, its plan by day, packing, spending, and bookings as calendar events"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+webtext = { path = "../webtext" }
+
+# Its own workspace: the apps use it by path.
+[workspace]

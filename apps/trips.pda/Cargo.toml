@@ -1,0 +1,17 @@
+[package]
+name = "trips"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+tripbook = { path = "../../crates/tripbook" }
+webtext = { path = "../../crates/webtext" }
+
+# Its own workspace (cargo-pda sets the profiles).
+[workspace]

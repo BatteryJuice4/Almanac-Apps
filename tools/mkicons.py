@@ -444,6 +444,22 @@ def bible():
     return g
 
 
+def trips():
+    g = new()
+    # A suitcase with straps, its handle up and a tag hanging from it.
+    rect(g, 2, 10, 29, 28)
+    rect(g, 3, 11, 28, 27)
+    fill(g, 7, 11, 9, 27)
+    fill(g, 22, 11, 24, 27)
+    rect(g, 11, 5, 20, 10)
+    rect(g, 12, 6, 19, 10)
+    fill(g, 13, 7, 18, 9, 0)
+    rect(g, 13, 15, 18, 22)
+    hline(g, 15, 16, 17)
+    vline(g, 15, 10, 15)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -473,4 +489,5 @@ write(os.path.join(apps, "chess.pda", "icon.pbm"), chess(), "Chess")
 write(os.path.join(apps, "mines.pda", "icon.pbm"), mines(), "Mines")
 write(os.path.join(apps, "mancala.pda", "icon.pbm"), mancala(), "Mancala")
 write(os.path.join(apps, "bible.pda", "icon.pbm"), bible(), "Bible")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible")
+write(os.path.join(apps, "trips.pda", "icon.pbm"), trips(), "Trips")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips")

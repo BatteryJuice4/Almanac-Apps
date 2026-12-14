@@ -1,0 +1,95 @@
+# themes: both
+# Trips (apps/trips.pda, Rust): two trips (tests/data/trips) in December before one of
+# them: the list, the plan, its entry's form put in Date Book, packing, money, notes.
+settime 2026-12-13T09:00
+copydir @HERE@/tests/data/trips/device /sd/PDA/appdata/trips
+copydir @BUILT@/trips.pda /sd/PDA/apps/trips.pda
+usb connect
+usb eject
+app trips
+wait 200
+check trips_list_$THEME
+tap 60 24                       # Lisbon
+wait 200
+check trips_plan_$THEME
+tap 150 94                      # the flight
+wait 100
+check trips_entry_$THEME
+tap 70 193                      # In Date Book
+tap 18 231                      # OK
+wait 100
+check trips_ask_$THEME
+tap 30 220                      # Allow
+wait 200
+filehas /sd/PDA/datebook.ics SUMMARY:Flight: TP 1363 to Lisbon
+filehas /sd/PDA/datebook.ics DTSTART:20270312T094000
+filehas /sd/PDA/appdata/trips/Lisbon.md   Event: 
+tap 62 231                      # New
+wait 100
+check trips_new_$THEME
+tap 100 28                      # Kind
+wait 50
+check trips_kinds_$THEME
+tap 80 111                      # Stay
+wait 50
+check trips_stay_$THEME
+tap 50 231                      # Cancel
+wait 100
+tap 110 30                      # Packing
+wait 100
+tap 9 69                        # tick Charger
+wait 50
+check trips_packing_$THEME
+down 60 85                      # hold Umbrella
+wait 600
+up 60 85
+wait 50
+check trips_rowmenu_$THEME
+tap 60 120                      # Add to To Do
+wait 100
+check trips_todo_$THEME
+tap 170 30                      # Money
+wait 100
+check trips_money_$THEME
+tap 62 231                      # New
+wait 100
+type 9.5
+check trips_spend_$THEME
+tap 18 231                      # OK
+wait 100
+check trips_spent_$THEME
+tap 215 30                      # Notes
+wait 100
+check trips_notes_$THEME
+type 's number: 555 010 2020
+tap 18 231                      # Done
+wait 100
+filehas /sd/PDA/appdata/trips/Lisbon.md - 2026-12-13 9.50 Food
+filehas /sd/PDA/appdata/trips/Lisbon.md - [x] Charger
+filehas /sd/PDA/appdata/trips/Lisbon.md for fado.'s number: 555 010 2020
+filehas /sd/PDA/todo.json Umbrella (Lisbon)
+tap 18 231                      # New
+wait 100
+type York
+check trips_newtrip_$THEME
+tap 18 231                      # OK: its packing list from packing.txt
+wait 100
+check trips_empty_$THEME
+tap 110 30
+wait 100
+check trips_mylist_$THEME
+key menu
+wait 50
+check trips_menu_$THEME
+key menu
+wait 50
+settime 2027-03-14T08:00        # during the trip: the app opens on it, today first
+app datebook
+wait 100
+app trips
+wait 200
+check trips_today_$THEME
+settime 2027-03-12T08:00
+app datebook
+wait 200
+check trips_datebook_$THEME
