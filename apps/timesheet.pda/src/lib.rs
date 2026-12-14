@@ -636,6 +636,16 @@ impl App for TimeSheet {
             }
         }
         let mut a = TimeSheet { screen: Screen::Main, tab: DAY, log, projects, day: today(), rows: Vec::new(), chosen: String::new(), locked };
+        // opened from hours the Find button found: their day
+        if let Some(t) = pda::find_target() {
+            let b = fs::read(&t.file).unwrap_or_default();
+            let at = (t.offset as usize).min(b.len());
+            let from = b[..at].iter().rposition(|&c| c == b'\n').map_or(0, |i| i + 1);
+            let line = String::from_utf8_lossy(&b[from..]);
+            if let Some(d) = line.get(..10).and_then(timelog::parse_day) {
+                a.day = d;
+            }
+        }
         a.show();
         a
     }

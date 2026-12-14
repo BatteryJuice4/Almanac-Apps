@@ -118,7 +118,7 @@ end
 local function estimate(pct)
   local s = work_out(7 * DAY, 2) -- the week's rate is steadier than the day's
   if not pct or s.hours < 2 or s.used < 1 then
-    return "Not enough readings for an estimate yet"
+    return "Too few readings to estimate yet"
   end
   local left = pct / (s.used / s.hours)
   if left >= 48 then

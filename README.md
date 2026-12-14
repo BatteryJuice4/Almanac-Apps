@@ -41,6 +41,8 @@ so does Trips when an entry goes to Date Book or To Do (it needs revision 36);
 Maps needs revision 32 (the card's maps and GPS tracks) and asks once before reading tracks;
 Dictionary, Bible and Transit need revision 32 (reading their own files in parts);
 Metronome and Tuner need revision 39 (Tuner asks once before it listens);
+From system revision 41 the Find button also looks in Journal, Flashcards, Recipes, Sheets,
+Trips and Time Sheet, and opens what it finds there;
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
 

@@ -999,6 +999,19 @@ impl Trips {
     }
 }
 
+/// The page of a trip (plan, packing, spending, notes) that a place in its file is on: its
+/// last "## " heading before it.
+fn tab_at(f: &pda::FindTarget) -> i32 {
+    let b = fs::read(&f.file).unwrap_or_default();
+    let before = String::from_utf8_lossy(&b[..(f.offset as usize).min(b.len())]).into_owned();
+    match before.lines().rev().find_map(|l| l.strip_prefix("## ")) {
+        Some("Packing") => PACK,
+        Some("Spending") => MONEY,
+        Some("Notes") => NOTE,
+        _ => PLAN,
+    }
+}
+
 /// The list new trips start with: the user's, else a first one.
 fn packing_list() -> String {
     fs::read(PACK_FILE).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_else(|_| PACKING.to_string())
@@ -1026,6 +1039,15 @@ impl App for Trips {
         let mut a = Trips { screen: Screen::List, all: Vec::new(), open: 0, tab: PLAN, kind: String::new() };
         a.load();
         let t = today();
+        // opened from a trip the Find button found: the page the match is on
+        if let Some(f) = pda::find_target() {
+            if let Some(i) = a.all.iter().position(|i| i.file == f.file) {
+                a.open = i;
+                a.tab = tab_at(&f);
+                a.show_trip();
+                return a;
+            }
+        }
         // during a trip, the app opens on it
         match a.all.iter().position(|i| matches!(i.trip.when(t), When::Day(..))) {
             Some(i) => {

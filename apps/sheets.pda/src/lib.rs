@@ -364,6 +364,21 @@ impl Sheets {
         true
     }
 
+    /// The cell at a place in the file (quoted cells may hold separators and line ends).
+    fn cell_of(&self, file: &str, offset: usize) -> (usize, usize) {
+        let text = fs::read(file).unwrap_or_default();
+        let (mut r, mut c, mut quoted) = (0, 0, false);
+        for &b in &text[..offset.min(text.len())] {
+            match b {
+                b'"' => quoted = !quoted,
+                b'\n' if !quoted => (r, c) = (r + 1, 0),
+                _ if !quoted && b == self.sep as u8 => c += 1,
+                _ => {}
+            }
+        }
+        (r.min(MAX_ROWS - 1), c.min(MAX_COLS - 1))
+    }
+
     fn save(&self) {
         if fs::write(&self.name, self.sheet.to_csv(self.sep)).is_err() {
             dialog::status(Some("The sheet couldn't be saved."), 0);
@@ -711,6 +726,15 @@ impl App for Sheets {
             shown: Vec::new(),
             pen: None,
         };
+        // opened from a cell the Find button found
+        if let Some(t) = pda::find_target() {
+            if s.open(&t.file) {
+                s.sel = s.cell_of(&t.file, t.offset as usize);
+                s.reveal();
+                s.show_sheet();
+                return s;
+            }
+        }
         let last = fs::read_to_string("state.txt").unwrap_or_default();
         if !last.is_empty() && fs::size(&last).is_ok() && s.open(&last) {
             s.show_sheet();

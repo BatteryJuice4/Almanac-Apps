@@ -4,6 +4,7 @@
   "api": 1,
   "author": "Almanac Apps",
   "categories": ["Organizer"],
+  "find": ["*.md"],
   "screen": "any",
   "records": true,
   "native": "app.bin"

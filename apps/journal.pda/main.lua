@@ -247,7 +247,12 @@ function app.start()
               text = "Journal needs a newer system (pda.h revision 15)."}
     return
   end
-  show_day(today())
+  local z = today()
+  if pda.API_REVISION >= 41 then -- opened from a page the Find button found
+    local y, m, d = (pda.find_target() or ""):match("^(%d%d%d%d)%-(%d%d)%-(%d%d)%.md$")
+    if y then z = days_from_civil(tonumber(y), tonumber(m), tonumber(d)) end
+  end
+  show_day(z)
 end
 
 function app.stop()

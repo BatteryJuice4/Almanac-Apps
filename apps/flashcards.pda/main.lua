@@ -382,6 +382,24 @@ local function delete_deck(d)
   end
 end
 
+-- opened from a card the Find button found: its deck's cards, with it chosen
+local function found()
+  local file, pos = pda.find_target()
+  for _, d in ipairs(file and decks or {}) do
+    if d.file == file then
+      local text = pda.read(file) or ""
+      local from = pos
+      while from > 1 and text:byte(from - 1) ~= 10 do from = from - 1 end
+      local front = unesc(text:match("^([^\t\n]*)", from) or "")
+      for i, c in ipairs(d.cards) do
+        if c.front == front then show_cards(d, i) return end
+      end
+      show_cards(d)
+      return
+    end
+  end
+end
+
 -- ---- Events ------------------------------------------------------------------------------------
 
 function app.start()
@@ -400,6 +418,7 @@ function app.start()
   end
   load_all()
   show_decks()
+  if pda.API_REVISION >= 41 then found() end
 end
 
 function app.stop()

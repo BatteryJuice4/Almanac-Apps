@@ -20,7 +20,15 @@ pub fn unfold(text: &str) -> Vec<String> {
 
 /// A line's name (without parameters, upper case) and value.
 pub fn split(line: &str) -> (String, &str) {
-    let colon = line.find(':').unwrap_or(line.len());
+    // the first colon outside quotes: CONTACT;X="urn:uuid:1":Ada
+    let mut quoted = false;
+    let colon = line
+        .bytes()
+        .position(|c| {
+            quoted ^= c == b'"';
+            c == b':' && !quoted
+        })
+        .unwrap_or(line.len());
     let head = &line[..colon];
     let name = head.split(';').next().unwrap_or("").to_ascii_uppercase();
     (name, line.get(colon + 1..).unwrap_or(""))
@@ -111,6 +119,8 @@ pub struct Todo {
     pub private: bool,
     /// "2026-12-09T09:00:00Z".
     pub changed: Option<String>,
+    /// Who it is with: the contact's UID ("" = only the name is known) and name.
+    pub contact: Option<(String, String)>,
 }
 
 fn json_string(s: &str, i: &mut usize) -> Option<String> {
@@ -150,6 +160,26 @@ fn json_string(s: &str, i: &mut usize) -> Option<String> {
 fn skip_ws(s: &str, i: &mut usize) {
     while s.as_bytes().get(*i).is_some_and(|c| c.is_ascii_whitespace()) {
         *i += 1;
+    }
+}
+
+/// Past an object or array, whatever is in it.
+fn skip_nested(s: &str, i: &mut usize) -> Option<()> {
+    let mut depth = 0;
+    loop {
+        match s.as_bytes().get(*i)? {
+            b'"' => {
+                json_string(s, i)?;
+                continue;
+            }
+            b'{' | b'[' => depth += 1,
+            b'}' | b']' => depth -= 1,
+            _ => {}
+        }
+        *i += 1;
+        if depth == 0 {
+            return Some(());
+        }
     }
 }
 
@@ -201,6 +231,35 @@ pub fn todo_from_json(s: &str) -> Option<Todo> {
                     _ => {}
                 }
             }
+            b'{' | b'[' => {
+                let from = i;
+                skip_nested(s, &mut i)?;
+                if key == "contact" {
+                    // {"id": "...", "name": "..."}: the same reader, for two other keys
+                    let (mut k, mut id, mut name) = (0, String::new(), String::new());
+                    let o = &s[from..i];
+                    while let Some(q) = o[k..].find('"') {
+                        k += q;
+                        let Some(what) = json_string(o, &mut k) else { break };
+                        skip_ws(o, &mut k);
+                        if o.as_bytes().get(k) != Some(&b':') {
+                            continue;
+                        }
+                        k += 1;
+                        skip_ws(o, &mut k);
+                        if let Some(v) = json_string(o, &mut k) {
+                            match what.as_str() {
+                                "id" => id = v,
+                                "name" => name = v,
+                                _ => {}
+                            }
+                        }
+                    }
+                    if !name.is_empty() {
+                        t.contact = Some((id, name));
+                    }
+                }
+            }
             _ => {
                 let e = s[i..].find([',', '}']).map_or(s.len(), |e| i + e);
                 if key == "priority" {
@@ -243,6 +302,9 @@ pub fn todo_to_json(t: &Todo) -> String {
     }
     if t.private {
         s.push_str(", \"private\": true");
+    }
+    if let Some((id, name)) = &t.contact {
+        s.push_str(&format!(", \"contact\": {{\"id\": \"{}\", \"name\": \"{}\"}}", json_escape(id), json_escape(name)));
     }
     s.push('}');
     s
@@ -300,6 +362,12 @@ pub fn todo_to_vtodo(t: &Todo, now: &str) -> String {
     if t.private {
         s.push_str("CLASS:PRIVATE\r\n");
     }
+    if let Some((id, name)) = &t.contact {
+        // as the device writes an event's
+        let id: String = id.chars().filter(|c| *c != '"' && !c.is_control()).collect();
+        let uid = if id.is_empty() { String::new() } else { format!(";X-ALMANAC-UID=\"{}\"", id) };
+        s.push_str(&format!("CONTACT{}:{}\r\n", uid, escape_text(name)));
+    }
     if let Some(c) = t.changed.as_deref().and_then(basic_time) {
         s.push_str(&format!("LAST-MODIFIED:{}\r\n", c));
     }
@@ -343,6 +411,10 @@ pub fn vtodo_to_todo(ics: &str) -> Option<Todo> {
             }
             "RRULE" if !v.trim().is_empty() => t.repeat = Some(v.trim().to_string()),
             "CLASS" => t.private = !v.eq_ignore_ascii_case("PUBLIC"),
+            "CONTACT" if t.contact.is_none() && !v.trim().is_empty() => {
+                let uid = l.split_once("X-ALMANAC-UID=\"").and_then(|(_, r)| r.split_once('"'));
+                t.contact = Some((uid.map_or(String::new(), |(u, _)| u.to_string()), unescape_text(v)));
+            }
             _ => {}
         }
     }
@@ -383,6 +455,13 @@ mod tests {
         let v = todo_to_vtodo(&todo_from_json(j).unwrap(), "20261209T100000Z");
         assert!(v.contains("DTSTART;VALUE=DATE:20261214\r\nDUE;VALUE=DATE:20261214\r\nRRULE:FREQ=WEEKLY;INTERVAL=2\r\n"));
         assert_eq!(todo_to_json(&vtodo_to_todo(&v).unwrap()), j);
+        let j = r#"{"id": "t3", "text": "Ring", "done": false, "priority": 3, "private": true, "contact": {"id": "ada:1", "name": "Ada, \"O\""}}"#;
+        let v = todo_to_vtodo(&todo_from_json(j).unwrap(), "20261209T100000Z");
+        assert!(v.contains("CONTACT;X-ALMANAC-UID=\"ada:1\":Ada\\, \"O\"\r\n"), "{v}");
+        assert_eq!(todo_to_json(&vtodo_to_todo(&v).unwrap()), j);
+        let odd = r#"{"contact": {"x": [1, {"a": "}"}], "name": "Bo"}, "text": "Ring", "private": true}"#;
+        let t = todo_from_json(odd).unwrap();
+        assert_eq!((t.contact, t.private, t.text.as_str()), (Some((String::new(), "Bo".to_string())), true, "Ring"));
         let other = "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:x\r\nSUMMARY:Done\r\nCOMPLETED:20261201T000000Z\r\nPRIORITY:0\r\nDUE:20261205T170000Z\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
         let o = vtodo_to_todo(other).unwrap();
         assert_eq!((o.done, o.priority, o.due.as_deref()), (true, 3, Some("2026-12-05")));

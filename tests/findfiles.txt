@@ -1,0 +1,69 @@
+# themes: both
+# The Find button in the apps' files (system revision 41): each app's matches under
+# its name, and one tapped opens in its app: a cell, a card, a day, a page of a trip.
+settime 2026-12-14T09:00
+copydir @HERE@/tests/data/journal /sd/PDA/appdata/journal
+copydir @HERE@/tests/data/flashcards /sd/PDA/appdata/flashcards
+copydir @HERE@/tests/data/recipes/device /sd/PDA/appdata/recipes
+copydir @HERE@/tests/data/sheets/device /sd/PDA/appdata/sheets
+copydir @HERE@/tests/data/trips/device /sd/PDA/appdata/trips
+copydir @HERE@/tests/data/timesheet/device /sd/PDA/appdata/timesheet
+copydir @APPS@/journal.pda /sd/PDA/apps/journal.pda
+copydir @APPS@/flashcards.pda /sd/PDA/apps/flashcards.pda
+copydir @BUILT@/recipes.pda /sd/PDA/apps/recipes.pda
+copydir @BUILT@/sheets.pda /sd/PDA/apps/sheets.pda
+copydir @BUILT@/trips.pda /sd/PDA/apps/trips.pda
+copydir @BUILT@/timesheet.pda /sd/PDA/apps/timesheet.pda
+usb connect
+usb eject
+wait 100
+app calc
+wait 50
+key find
+wait 50
+type \b\b\b\b\b\b\b\bsnow\n
+wait 100
+check findfiles_journal_list_$THEME
+tap 80 57                  # the page of a year ago
+wait 150
+check findfiles_journal_$THEME
+key find
+wait 50
+type \b\b\b\b\b\b\b\blibrary\n
+wait 100
+check findfiles_card_list_$THEME
+tap 80 57                  # the card, in its deck
+wait 150
+check findfiles_card_$THEME
+key find
+wait 50
+type \b\b\b\b\b\b\b\bpancake\n
+wait 100
+check findfiles_recipe_list_$THEME
+tap 80 57                  # the recipe
+wait 150
+check findfiles_recipe_$THEME
+key find
+wait 50
+type \b\b\b\b\b\b\b\bwren\n
+wait 100
+check findfiles_sheet_list_$THEME
+tap 80 57                  # the cell
+wait 150
+check findfiles_sheet_$THEME
+key find
+wait 50
+type \b\b\b\b\b\b\b\bcharger\n
+wait 100
+check findfiles_trip_list_$THEME
+tap 80 57                  # the packing list
+wait 150
+check findfiles_trip_$THEME
+key find
+wait 50
+type \b\b\b\b\b\b\b\bpaint\n
+wait 100
+check findfiles_hours_list_$THEME
+tap 80 57                  # the day
+wait 150
+check findfiles_hours_$THEME

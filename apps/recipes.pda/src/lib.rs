@@ -431,7 +431,11 @@ impl App for Recipes {
         }
         let mut r = Recipes { screen: Screen::Recipe, all: Vec::new(), rows: Vec::new(), open: None, serves: 1, shop: Vec::new() };
         r.load();
-        r.show_list();
+        // opened from a recipe the Find button found
+        match pda::find_target().and_then(|t| r.all.iter().position(|e| e.file == t.file)) {
+            Some(i) => r.show_recipe(i),
+            None => r.show_list(),
+        }
         r
     }
 
