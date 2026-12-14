@@ -30,7 +30,8 @@ if [ -z "$sim" ]; then
     git -C os -c protocol.file.allow=always submodule update --init -q third_party/littlefs \
         third_party/rv3032-driver third_party/sharp-memory-lcd-driver \
         third_party/st25r3916b-driver third_party/tca8418-driver third_party/tsc2007-driver \
-        third_party/sht4x-driver third_party/bme280-driver third_party/scd4x-driver
+        third_party/sht4x-driver third_party/bme280-driver third_party/scd4x-driver \
+        third_party/mipi-dbi-lcd-driver third_party/ft6x36-driver
     sim="$here/build/os-sim"
     gen=""; command -v ninja >/dev/null 2>&1 && gen="-G Ninja"
     cmake -S os/sim -B "$sim" $gen >/dev/null
@@ -38,13 +39,14 @@ if [ -z "$sim" ]; then
 fi
 
 # Native apps (Rust): cargo-pda from the rust/ submodule, which needs only its os/'s
-# sdk/native (a sparse checkout, made once from this repo's os/ objects).
+# sdk/native (a sparse checkout from this repo's os/ objects, made again when its pin moves).
 pkg="$here/build/pkg"
 natives=$(ls -d apps/*.pda/Cargo.toml 2>/dev/null | sed 's#/Cargo.toml##')
 if [ -n "$natives" ]; then
     [ -d "$HOME/.cargo/bin" ] && PATH="$HOME/.cargo/bin:$PATH"
     export CARGO_TARGET_DIR="$here/build/rust" CARGO_INCREMENTAL=0
-    if [ ! -f rust/os/sdk/native/pda_app.ld ]; then
+    if [ ! -f rust/os/sdk/native/pda_app.ld ] ||
+        [ "$(git -C rust/os rev-parse HEAD)" != "$(git -C rust ls-tree HEAD os | awk '{print $3}')" ]; then
         git -c protocol.file.allow=always submodule update --init -q rust
         rm -rf rust/os
         git clone -q --no-checkout --reference "$here/os" \
