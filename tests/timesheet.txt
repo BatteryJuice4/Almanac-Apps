@@ -1,0 +1,62 @@
+# themes: both
+# Time Sheet (apps/timesheet.pda, Rust): a week's log (tests/data/timesheet) on Sunday
+# 2026-12-13: the day, starting the clock, another project while it runs, the app left and
+# opened an hour later, stopping, an entry's form, the week, the projects, a CSV file.
+settime 2026-12-13T14:20
+copydir @HERE@/tests/data/timesheet/device /sd/PDA/appdata/timesheet
+copydir @BUILT@/timesheet.pda /sd/PDA/apps/timesheet.pda
+usb connect
+usb eject
+app timesheet
+wait 200
+check timesheet_day_$THEME
+tap 206 51                      # Start: Garden
+wait 100
+check timesheet_running_$THEME
+app memo
+wait 100
+settime 2026-12-13T15:25:30
+app timesheet
+wait 200
+check timesheet_later_$THEME
+filehas /sd/PDA/appdata/timesheet/log.csv 2026-12-13 14:20
+tap 60 55                       # the popup
+wait 50
+check timesheet_popup_$THEME
+tap 30 71                       # House: the clock goes on with it
+wait 100
+filehas /sd/PDA/appdata/timesheet/log.csv 2026-12-13 14:20,2026-12-13 15:25,Garden
+settime 2026-12-13T16:10
+tap 206 55                      # Stop
+wait 100
+check timesheet_stopped_$THEME
+filehas /sd/PDA/appdata/timesheet/log.csv 2026-12-13 15:25,2026-12-13 16:09,House
+tap 18 231                      # New
+wait 100
+check timesheet_new_$THEME
+tap 45 231                      # Cancel
+wait 100
+tap 100 128                     # the first entry
+wait 100
+check timesheet_edit_$THEME
+tap 18 231                      # OK
+wait 100
+tap 118 30                      # Week
+wait 100
+check timesheet_week_$THEME
+key menu
+wait 50
+tap 20 8
+wait 50
+check timesheet_menu_$THEME
+tap 40 56                       # Week as CSV
+wait 100
+check timesheet_csv_$THEME
+tap 22 220                      # OK
+wait 100
+filehas /sd/PDA/appdata/timesheet/week-2026-12-07.csv 2026-12-11,22:10,00:40,2.50,House,Paint
+tap 60 128                      # Tuesday
+wait 100
+tap 198 30                      # Projects
+wait 100
+check timesheet_projects_$THEME

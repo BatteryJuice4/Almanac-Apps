@@ -38,107 +38,14 @@ extern crate alloc;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
+pub use days::*;
 use webtext::doc::{escape, fold};
 
 pub const KINDS: [&str; 9] = ["Flight", "Train", "Bus", "Boat", "Car", "Stay", "Eat", "See", "Other"];
 pub const STAY: &str = "Stay";
 pub const SPEND_KINDS: [&str; 6] = ["Travel", "Stay", "Food", "Fun", "Shopping", "Other"];
-const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /// The most an amount may be, in hundredths.
 pub const AMOUNT_MAX: i64 = 99_999_999_999;
-
-// ---- Days ----
-
-/// The weekday of a day since 1970-01-01 (0 = Sunday).
-pub fn weekday(day: i32) -> usize {
-    (day as i64 + 4).rem_euclid(7) as usize
-}
-
-/// (year, month, day of the month) of a day (Howard Hinnant's civil_from_days).
-pub fn civil(day: i32) -> (i32, u32, u32) {
-    let z = day as i64 + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
-    ((yoe + era * 400 + if m <= 2 { 1 } else { 0 }) as i32, m, d)
-}
-
-/// The day of a date (days_from_civil).
-pub fn day_of(y: i32, m: u32, d: u32) -> i32 {
-    let y = y as i64 - if m <= 2 { 1 } else { 0 };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let mp = (m as i64 + 9) % 12;
-    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    (era * 146_097 + doe - 719_468) as i32
-}
-
-/// "2027-03-12"
-pub fn iso(day: i32) -> String {
-    let (y, m, d) = civil(day);
-    format!("{:04}-{:02}-{:02}", y, m, d)
-}
-
-/// A whole date, "2027-03-12"; nothing for a day that doesn't exist.
-pub fn parse_day(s: &str) -> Option<i32> {
-    let b = s.as_bytes();
-    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' || !b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit()) {
-        return None;
-    }
-    let (y, m, d) = (s[..4].parse().ok()?, s[5..7].parse().ok()?, s[8..].parse().ok()?);
-    if !(1..=12).contains(&m) || d == 0 {
-        return None;
-    }
-    let day = day_of(y, m, d);
-    (civil(day) == (y, m, d)).then_some(day)
-}
-
-/// "9:40" or "09:40" in minutes after midnight.
-pub fn parse_time(s: &str) -> Option<i32> {
-    let (h, m) = s.split_once(':')?;
-    if h.is_empty() || h.len() > 2 || m.len() != 2 || !h.bytes().chain(m.bytes()).all(|c| c.is_ascii_digit()) {
-        return None;
-    }
-    let (h, m): (i32, i32) = (h.parse().ok()?, m.parse().ok()?);
-    (h < 24 && m < 60).then_some(h * 60 + m)
-}
-
-pub fn clock(min: i32) -> String {
-    format!("{:02}:{:02}", min / 60 % 24, min % 60)
-}
-
-/// "12 Mar"
-pub fn day_month(day: i32) -> String {
-    let (_, m, d) = civil(day);
-    format!("{} {}", d, MONTHS[m as usize - 1])
-}
-
-/// "Fri 12 Mar"
-pub fn short_day(day: i32) -> String {
-    format!("{} {}", WEEKDAYS[weekday(day)], day_month(day))
-}
-
-/// "12-18 Mar 2027", "28 Feb-3 Mar 2027", "30 Dec 2026-2 Jan 2027", "12 Mar 2027"
-pub fn range_words(from: i32, to: i32) -> String {
-    let (y, m, d) = civil(from);
-    let (y2, m2, d2) = civil(to.max(from));
-    let (mn, mn2) = (MONTHS[m as usize - 1], MONTHS[m2 as usize - 1]);
-    if (y, m, d) == (y2, m2, d2) {
-        format!("{} {} {}", d, mn, y)
-    } else if (y, m) == (y2, m2) {
-        format!("{}-{} {} {}", d, d2, mn, y)
-    } else if y == y2 {
-        format!("{} {}-{} {} {}", d, mn, d2, mn2, y)
-    } else {
-        format!("{} {} {}-{} {} {}", d, mn, y, d2, mn2, y2)
-    }
-}
 
 // ---- Amounts ----
 
@@ -538,16 +445,9 @@ impl Trip {
 
     /// The spending as a table for a spreadsheet (RFC 4180).
     pub fn csv(&self) -> String {
-        let q = |s: &str| {
-            if s.contains([',', '"']) {
-                format!("\"{}\"", s.replace('"', "\"\""))
-            } else {
-                s.to_string()
-            }
-        };
         let mut o = String::from("Date,Amount,Currency,Category,Description\r\n");
         for s in &self.spending {
-            o += &format!("{},{},{},{},{}\r\n", iso(s.day), amount(s.amount, false), q(&self.currency), q(&s.kind), q(&s.text));
+            o += &format!("{},{},{},{},{}\r\n", iso(s.day), amount(s.amount, false), csv_field(&self.currency), csv_field(&s.kind), csv_field(&s.text));
         }
         o
     }

@@ -476,6 +476,23 @@ def crossword():
     return g
 
 
+def timesheet():
+    g = new()
+    # A sheet with lines of hours, and a clock over its corner.
+    rect(g, 3, 2, 22, 29)
+    for y in (7, 12, 17, 22):
+        hline(g, 6, 13, y)
+        hline(g, 16, 19, y)
+    for y in range(12, 32):
+        for x in range(12, 32):
+            d = math.hypot(x - 21.5, y - 21.5)
+            if d < 10:
+                g[y][x] = 1 if d > 7.8 else 0
+    vline(g, 21, 16, 22)
+    hline(g, 21, 26, 22)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -507,4 +524,5 @@ write(os.path.join(apps, "mancala.pda", "icon.pbm"), mancala(), "Mancala")
 write(os.path.join(apps, "bible.pda", "icon.pbm"), bible(), "Bible")
 write(os.path.join(apps, "trips.pda", "icon.pbm"), trips(), "Trips")
 write(os.path.join(apps, "crossword.pda", "icon.pbm"), crossword(), "Crossword")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword")
+write(os.path.join(apps, "timesheet.pda", "icon.pbm"), timesheet(), "Time Sheet")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet")

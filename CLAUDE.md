@@ -73,6 +73,10 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - `crates/recipebook` (recipes, no device calls: the Markdown recipe format, quantities
   scaled for the servings, recipes as text-view Markdown with
   `webtext::doc`; `search_key` for searching and sorting, `plain` for file names). Used by Recipes (`apps/recipes.pda`).
+- `crates/days` (dates, times of day, CSV fields, no device calls): use it for anything with
+  days rather than writing it again (Trips, Time Sheet; Habits has its own, older copy).
+- `crates/timelog` (Time Sheet's log, no device calls: `log.csv`, starting and stopping,
+  totals; the format at its top). Used by Time Sheet (`apps/timesheet.pda`).
 - `crates/tripbook` (journeys, no device calls: the trip file (format at its top; lines it
   can't read are put at the end of the notes, never dropped), the plan as text-view Markdown
   with links `e:N`, amounts in hundredths, an entry as a VEVENT with floating times that keeps

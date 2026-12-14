@@ -32,17 +32,7 @@ fn nothing_is_lost() {
 }
 
 #[test]
-fn dates_and_amounts() {
-    assert_eq!(parse_day("1970-01-01"), Some(0));
-    assert_eq!(short_day(parse_day("2027-03-12").unwrap()), "Fri 12 Mar");
-    for s in ["2027-02-29", "2027-13-01", "2027-00-10", "27-01-01", "2027-03-1é"] {
-        assert_eq!(parse_day(s), None, "{}", s);
-    }
-    let r = |a: &str, b: &str| range_words(parse_day(a).unwrap(), parse_day(b).unwrap());
-    assert_eq!(r("2027-03-12", "2027-03-18"), "12-18 Mar 2027");
-    assert_eq!(r("2027-02-28", "2027-03-03"), "28 Feb-3 Mar 2027");
-    assert_eq!(r("2026-12-30", "2027-01-02"), "30 Dec 2026-2 Jan 2027");
-    assert_eq!(r("2027-03-12", "2027-03-12"), "12 Mar 2027");
+fn amounts() {
     for (s, v) in [("12.50", 1250), ("12,5", 1250), ("1200", 120000), (".5", 50), ("-3.20", -320), ("-0.05", -5)] {
         assert_eq!(parse_amount(s), Some(v), "{}", s);
     }

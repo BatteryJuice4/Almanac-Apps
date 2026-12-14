@@ -1,0 +1,13 @@
+[package]
+name = "timelog"
+description = "Hours worked on projects, for Almanac card apps: the log as a CSV file, totals by day and week"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+days = { path = "../days" }
+
+# Its own workspace: the apps use it by path.
+[workspace]
