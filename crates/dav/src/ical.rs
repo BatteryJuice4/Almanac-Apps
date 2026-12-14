@@ -106,6 +106,8 @@ pub struct Todo {
     pub priority: u8,
     /// "2026-12-24".
     pub due: Option<String>,
+    /// An iCalendar rule as it is, "FREQ=WEEKLY;INTERVAL=2".
+    pub repeat: Option<String>,
     pub private: bool,
     /// "2026-12-09T09:00:00Z".
     pub changed: Option<String>,
@@ -185,6 +187,7 @@ pub fn todo_from_json(s: &str) -> Option<Todo> {
                     "id" => t.id = v,
                     "text" => t.text = v,
                     "due" => t.due = Some(v),
+                    "repeat" if !v.is_empty() => t.repeat = Some(v),
                     "changed" => t.changed = Some(v),
                     _ => {}
                 }
@@ -235,6 +238,9 @@ pub fn todo_to_json(t: &Todo) -> String {
     if let Some(d) = &t.due {
         s.push_str(&format!(", \"due\": \"{}\"", json_escape(d)));
     }
+    if let Some(r) = &t.repeat {
+        s.push_str(&format!(", \"repeat\": \"{}\"", json_escape(r)));
+    }
     if t.private {
         s.push_str(", \"private\": true");
     }
@@ -280,8 +286,16 @@ pub fn todo_to_vtodo(t: &Todo, now: &str) -> String {
     if let Some(d) = &t.due {
         let digits: String = d.chars().filter(|c| c.is_ascii_digit()).collect();
         if digits.len() == 8 {
+            if t.repeat.is_some() {
+                // a rule counts from DTSTART (RFC 5545 3.8.2.4)
+                s.push_str(&format!("DTSTART;VALUE=DATE:{}\r\n", digits));
+            }
             s.push_str(&format!("DUE;VALUE=DATE:{}\r\n", digits));
         }
+    }
+    if let Some(r) = &t.repeat {
+        let r: String = r.chars().filter(|c| !c.is_control()).collect();
+        s.push_str(&format!("RRULE:{}\r\n", r));
     }
     if t.private {
         s.push_str("CLASS:PRIVATE\r\n");
@@ -327,6 +341,7 @@ pub fn vtodo_to_todo(ics: &str) -> Option<Todo> {
                     t.due = Some(format!("{}-{}-{}", &d[..4], &d[4..6], &d[6..8]));
                 }
             }
+            "RRULE" if !v.trim().is_empty() => t.repeat = Some(v.trim().to_string()),
             "CLASS" => t.private = !v.eq_ignore_ascii_case("PUBLIC"),
             _ => {}
         }
@@ -364,6 +379,10 @@ mod tests {
         assert_eq!((back.done, back.priority, back.private, back.due.clone()), (false, 2, true, t.due.clone()));
         let j2 = todo_to_json(&back);
         assert_eq!(j2, r#"{"id": "t1", "text": "Buy \"stamps\"", "done": false, "priority": 2, "due": "2026-12-11", "private": true}"#);
+        let j = r#"{"id": "t2", "text": "Water the plants", "done": false, "priority": 3, "due": "2026-12-14", "repeat": "FREQ=WEEKLY;INTERVAL=2"}"#;
+        let v = todo_to_vtodo(&todo_from_json(j).unwrap(), "20261209T100000Z");
+        assert!(v.contains("DTSTART;VALUE=DATE:20261214\r\nDUE;VALUE=DATE:20261214\r\nRRULE:FREQ=WEEKLY;INTERVAL=2\r\n"));
+        assert_eq!(todo_to_json(&vtodo_to_todo(&v).unwrap()), j);
         let other = "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:x\r\nSUMMARY:Done\r\nCOMPLETED:20261201T000000Z\r\nPRIORITY:0\r\nDUE:20261205T170000Z\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
         let o = vtodo_to_todo(other).unwrap();
         assert_eq!((o.done, o.priority, o.due.as_deref()), (true, 3, Some("2026-12-05")));

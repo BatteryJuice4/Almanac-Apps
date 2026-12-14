@@ -37,6 +37,7 @@ dav count /dav/cal/sam/home/ 3
 dav has /dav/cal/sam/home/e1.ics SUMMARY:Dentist
 dav has /dav/cal/sam/tasks/t1.ics SUMMARY:Buy stamps
 dav has /dav/cal/sam/tasks/t1.ics PRIORITY:1
+dav has /dav/cal/sam/tasks/t1.ics RRULE:FREQ=WEEKLY;INTERVAL=2
 dav has /dav/card/sam/contacts/u-bob.vcf FN:Bob Ross
 filehas /sd/PDA/datebook.ics SUMMARY:Tea with Ana
 filehas /sd/PDA/todo.json Mend the fence
@@ -58,6 +59,7 @@ wait 2000
 check davsync_second_$THEME
 filehas /sd/PDA/datebook.ics SUMMARY:Tea with Ana and Jo
 filehas /sd/PDA/todo.json Paint the shed
+filehas /sd/PDA/todo.json "repeat": "FREQ=MONTHLY"
 filehas /sd/PDA/contacts.vcf 555-0199
 dav missing /dav/card/sam/contacts/u-bob.vcf
 dav has /dav/card/sam/contacts/u-ann.vcf 555-0111
