@@ -78,6 +78,12 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   with links `e:N`, amounts in hundredths, an entry as a VEVENT with floating times that keeps
   the old event's alarm and unknown lines). Used by Trips (`apps/trips.pda`; the event's UID
   is kept in the entry's `Event:` line).
+- `crates/crossgrid` (crosswords, no device calls: `json.rs`, a small JSON reader; `.ipuz`
+  files into squares and words; the game and the text it is kept as, at its top). Used by
+  Crossword (`apps/crossword.pda`; its own puzzles are made by `tools/mkpuzzles.py`: our own
+  grids and clues only, never somebody else's puzzle, nor in tests).
+- A status line (`dialog::status`) holds about 40 letters: longer messages need `pda::alert`
+  (`say()` in Trips and Crossword picks).
 - `crates/bible` (Bibles, no device calls): `books.rs` (USFM book codes in listing order,
   English names), `usfm.rs` (one book a file into chapters in `markup.rs`'s form: control
   bytes for blocks, verses, red letters and footnotes), `file.rs` (the `.bible` file,

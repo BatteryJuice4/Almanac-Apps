@@ -164,8 +164,13 @@ fn ask(title: &str, text: &str, yes: &str) -> bool {
     pda::alert(AlertKind::Confirm, title, text, &format!("{}|Cancel", yes)) == Some(0)
 }
 
+/// A line at the bottom, or a dialog for more than fits there.
 fn say(text: &str) {
-    dialog::status(Some(text), 0);
+    if pda::text_width(Font::Std, text) < pda::screen().width - 10 {
+        dialog::status(Some(text), 0);
+    } else {
+        pda::alert(AlertKind::Info, "Trips", text, "OK");
+    }
 }
 
 const DENIED: &str = "Trips may not use your records: allow it in the launcher's Info.";
@@ -939,7 +944,7 @@ impl Trips {
             }
             M_COPY => {
                 dialog::clipboard_set(&t.plain());
-                dialog::status(Some("The plan is on the clipboard: paste it anywhere."), 1500);
+                dialog::status(Some("The plan is on the clipboard."), 1500);
             }
             M_EVENTS => self.all_events(),
             M_TODO => {

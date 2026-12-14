@@ -1,0 +1,11 @@
+{
+"version": "http://ipuz.org/v2",
+"kind": ["http://ipuz.org/crossword#1"],
+"title": "Safe and Sound",
+"author": "Almanac Apps",
+"copyright": "Part of Almanac Apps, GPL-3.0-or-later",
+"dimensions": {"width": 9, "height": 9},
+"puzzle": [[1, 2, 3, 4, "#", 5, 6, 7, 8], [9, 0, 0, 0, "#", 10, 0, 0, 0], [11, 0, 0, 0, "#", 12, 0, 0, 0], [13, 0, 0, 0, 14, 0, 0, 0, 0], ["#", "#", "#", 15, 0, 0, "#", "#", "#"], [16, 17, 18, 0, 0, 0, 19, 20, 21], [22, 0, 0, 0, "#", 23, 0, 0, 0], [24, 0, 0, 0, "#", 25, 0, 0, 0], [26, 0, 0, 0, "#", 27, 0, 0, 0]],
+"solution": [["N", "A", "P", "S", "#", "I", "T", "E", "M"], ["A", "R", "I", "A", "#", "N", "O", "V", "A"], ["R", "E", "E", "F", "#", "J", "O", "I", "N"], ["C", "A", "R", "E", "F", "U", "L", "L", "Y"], ["#", "#", "#", "G", "A", "S", "#", "#", "#"], ["A", "M", "O", "U", "N", "T", "I", "N", "G"], ["C", "O", "M", "A", "#", "I", "D", "O", "L"], ["E", "V", "E", "R", "#", "C", "E", "D", "E"], ["S", "E", "N", "D", "#", "E", "A", "S", "E"]],
+"clues": {"Across": [[1, "Afternoon rests"], [5, "Thing on a list"], [9, "Song at the opera"], [10, "Suddenly bright star"], [11, "Coral home"], [12, "Become a member"], [13, "How to carry eggs"], [15, "Neither solid nor liquid"], [16, "Adding up (to)"], [22, "Haze round a comet's head"], [23, "One who is worshipped"], [24, "At any time"], [25, "Give up, as land"], [26, "Post"], [27, "Lack of effort"]], "Down": [[1, "Drugs officer, in slang"], [2, "Length times width"], [3, "Place to walk over the waves"], [4, "Protection"], [5, "Wrong that a court should right"], [6, "Hammer or saw"], [7, "Wicked"], [8, "A lot"], [14, "Summer breeze maker"], [16, "Highest cards"], [17, "Player's turn at chess"], [18, "Sign of things to come"], [19, "Light bulb, in a cartoon"], [20, "Agrees without a word"], [21, "Great delight"]]}
+}

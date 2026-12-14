@@ -460,6 +460,22 @@ def trips():
     return g
 
 
+def crossword():
+    g = new()
+    # A corner of a grid: four by four squares, some dark, one with a letter.
+    for i in range(5):
+        hline(g, 2, 30, 2 + 7 * i)
+        vline(g, 2 + 7 * i, 2, 30)
+    for c, r in ((1, 0), (3, 1), (0, 2), (2, 3)):
+        fill(g, 2 + 7 * c, 2 + 7 * r, 9 + 7 * c, 9 + 7 * r)
+    for c, r, bits in ((1, 1, ("010", "101", "111", "101")), (2, 2, ("110", "101", "101", "110"))):
+        for y, row in enumerate(bits):
+            for x, b in enumerate(row):
+                if b == "1":
+                    px(g, 4 + 7 * c + x, 4 + 7 * r + y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -490,4 +506,5 @@ write(os.path.join(apps, "mines.pda", "icon.pbm"), mines(), "Mines")
 write(os.path.join(apps, "mancala.pda", "icon.pbm"), mancala(), "Mancala")
 write(os.path.join(apps, "bible.pda", "icon.pbm"), bible(), "Bible")
 write(os.path.join(apps, "trips.pda", "icon.pbm"), trips(), "Trips")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips")
+write(os.path.join(apps, "crossword.pda", "icon.pbm"), crossword(), "Crossword")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword")

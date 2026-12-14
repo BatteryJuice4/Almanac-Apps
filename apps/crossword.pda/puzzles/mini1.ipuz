@@ -1,0 +1,11 @@
+{
+"version": "http://ipuz.org/v2",
+"kind": ["http://ipuz.org/crossword#1"],
+"title": "Mini 1",
+"author": "Almanac Apps",
+"copyright": "Part of Almanac Apps, GPL-3.0-or-later",
+"dimensions": {"width": 5, "height": 5},
+"puzzle": [["#", 1, 2, 3, "#"], [4, 0, 0, 0, 5], [6, 0, 0, 0, 0], [7, 0, 0, 0, 0], ["#", 8, 0, 0, "#"]],
+"solution": [["#", "A", "G", "O", "#"], ["F", "L", "U", "F", "F"], ["E", "L", "I", "T", "E"], ["N", "O", "S", "E", "D"], ["#", "T", "E", "N", "#"]],
+"clues": {"Across": [[1, "In the past"], [4, "Pocket lint"], [6, "The chosen few"], [7, "Moved forward slowly, as a car"], [8, "Fingers, all told"]], "Down": [[1, "Share out"], [2, "False appearance"], [3, "Many a time"], [4, "Marshy land"], [5, "Gave dinner to"]]}
+}

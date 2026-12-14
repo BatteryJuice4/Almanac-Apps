@@ -1,0 +1,11 @@
+{
+"version": "http://ipuz.org/v2",
+"kind": ["http://ipuz.org/crossword#1"],
+"title": "A Busy Week",
+"author": "Almanac Apps",
+"copyright": "Part of Almanac Apps, GPL-3.0-or-later",
+"dimensions": {"width": 7, "height": 7},
+"puzzle": [[1, 2, 3, "#", 4, 5, 6], [7, 0, 0, "#", 8, 0, 0], [9, 0, 0, 10, 0, 0, 0], ["#", "#", 11, 0, 0, "#", "#"], [12, 13, 0, 0, 0, 14, 15], [16, 0, 0, "#", 17, 0, 0], [18, 0, 0, "#", 19, 0, 0]],
+"solution": [["W", "A", "S", "#", "F", "O", "R"], ["A", "R", "T", "#", "R", "A", "Y"], ["R", "E", "U", "N", "I", "T", "E"], ["#", "#", "D", "O", "E", "#", "#"], ["B", "L", "I", "T", "Z", "E", "D"], ["A", "Y", "E", "#", "E", "R", "R"], ["R", "E", "D", "#", "S", "A", "Y"]],
+"clues": {"Across": [[1, "Used to be"], [4, "Not against"], [7, "Gallery hangings"], [8, "Bit of sunshine"], [9, "Bring together again"], [11, "She has no antlers"], [12, "Dealt with in one intense go"], [16, "Sailor's yes"], [17, "Slip up"], [18, "Stop light"], [19, "Put into words"]], "Down": [[1, "Card game that is all luck"], [2, "Exist, for more than one"], [3, "Got ready for the exam"], [4, "Decorated bands along walls"], [5, "Porridge grain"], [6, "Dark bread grain"], [10, "Word of denial"], [12, "Piece of chocolate, or of soap"], [13, "Soap maker's need"], [14, "Long stretch of history"], [15, "In need of rain"]]}
+}

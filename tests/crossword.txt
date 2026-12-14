@@ -1,0 +1,79 @@
+# themes: both
+# Crossword (apps/crossword.pda, Rust): our own puzzles and two files (tests/data/crossword,
+# one broken): the list, Mini 1 written in and solved, a check, the clues; a 15 x 15 grid in
+# both sizes.
+copydir @HERE@/tests/data/crossword/device /sd/PDA/appdata/crossword
+copydir @BUILT@/crossword.pda /sd/PDA/apps/crossword.pda
+usb connect
+usb eject
+app crossword
+wait 200
+check crossword_list_$THEME
+tap 60 24                       # Mini 1
+wait 200
+check crossword_mini_$THEME
+type agx
+wait 50
+check crossword_typed_$THEME
+key menu
+wait 50
+tap 60 8
+wait 50
+check crossword_help_$THEME
+tap 60 26                       # Check Word
+wait 100
+check crossword_wrong_$THEME
+wait 1700
+type \b
+type o
+type \n
+type fluff\nelite\nnosed\nten
+wait 100
+check crossword_solved_$THEME
+tap 22 220                      # OK
+wait 50
+tap 120 222                     # the clue: all of them
+wait 100
+check crossword_clues_$THEME
+tap 18 231                      # Done
+wait 50
+tap 225 7                       # Done
+wait 100
+filehas /sd/PDA/appdata/crossword/own-mini1.sav done solved
+tap 60 88                       # Big one
+wait 200
+check crossword_fit_$THEME
+type ab
+key down
+key down
+wait 50
+key menu
+wait 50
+tap 25 8
+wait 50
+check crossword_puzzlemenu_$THEME
+tap 60 42                       # Bigger or Smaller
+wait 100
+check crossword_big_$THEME
+down 150 150                    # drag the grid
+move 60 80
+up 60 80
+wait 50
+check crossword_dragged_$THEME
+tap 100 100
+type q
+wait 50
+check crossword_tapped_$THEME
+app crossword                   # left and opened again: the same place
+wait 200
+app memo
+wait 100
+filehas /sd/PDA/appdata/crossword/Big_one.sav done 3 of
+app crossword
+wait 200
+check crossword_again_$THEME
+tap 225 7                       # Done
+wait 100
+tap 60 104                      # broken
+wait 100
+check crossword_broken_$THEME
