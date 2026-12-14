@@ -2,7 +2,7 @@
 -- length and how it is changing, the moon's phase, its rise and set, and the next full and
 -- new moons; a bar across the top shows the day's light hour by hour.
 --
--- The place is the home city (Settings > Date & Time) or the GPS module's position
+-- The place is the home city (Settings > Time Zone) or the GPS module's position
 -- (Preferences). The arrows (or left and right) change the day; a tap on the date goes
 -- back to today. Times are local; on a day the clocks change, they follow the offset at
 -- the moment shown. astro.lua has the formulas.

@@ -46,9 +46,9 @@ sound was beep
 key up
 wait 50
 check metronome_faster_$THEME
-app settings                    # Auto-off after a minute
-tap 120 198
-tap 110 197
+app setpower                    # Auto-off after a minute
+tap 120 114
+tap 120 115
 app metronome
 wait 100
 check metronome_again_$THEME
