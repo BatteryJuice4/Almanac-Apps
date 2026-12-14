@@ -1,0 +1,50 @@
+# themes: both
+# Tuner (apps/tuner.pda, Rust) with the simulated audio module playing steady tones: any
+# note, a guitar's strings, one held, another A, silence, the module taken out.
+copydir @BUILT@/tuner.pda /sd/PDA/apps/tuner.pda
+usb connect
+usb eject
+exp insert audio                # opens Voice Memo
+wait 200
+audio level 60
+audio tone 448
+app tuner
+wait 200
+check tuner_ask_$THEME
+tap 30 220                      # Allow
+wait 1500
+check tuner_sharp_$THEME
+audio tone 440
+wait 1500
+check tuner_good_$THEME
+tap 40 32                       # what to tune
+wait 100
+check tuner_tunings_$THEME
+tap 40 49                       # Guitar
+audio tone 81                   # a flat low E (82.4 Hz)
+wait 1500
+check tuner_guitar_$THEME
+audio tone 200                  # the G string, the nearest
+wait 1500
+check tuner_gstring_$THEME
+tap 63 168                      # keep to A2
+wait 300
+check tuner_held_$THEME
+tap 63 168                      # and no longer
+tap 226 32                      # A4 = 441
+audio tone 185
+wait 1500
+tap 100 226                     # flats
+wait 100
+check tuner_flats_$THEME
+audio level 0
+wait 3000
+check tuner_silent_$THEME
+exp remove
+wait 200
+check tuner_gone_$THEME
+exp insert audio
+wait 300
+app tuner                       # it listens by itself, the choices are kept
+wait 300
+check tuner_back_$THEME

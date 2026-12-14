@@ -1,0 +1,60 @@
+# themes: both
+# Metronome (apps/metronome.pda, Rust): the beats heard and seen, the tempo tapped and
+# changed while it runs, beats in parts, Auto-off waiting only while it runs.
+copydir @BUILT@/metronome.pda /sd/PDA/apps/metronome.pda
+usb connect
+usb eject
+app metronome
+wait 100
+check metronome_start_$THEME
+tap 60 222                      # Start
+wait 100
+check metronome_one_$THEME
+sound was beep sound
+wait 300
+sound was none
+wait 300                        # 100 a minute: the second beat at 600 ms
+sound was beep
+check metronome_two_$THEME
+tap 60 222                      # Stop
+wait 1000
+sound was none
+tap 180 222                     # four taps, 400 ms apart: 150
+wait 400
+tap 180 222
+wait 400
+tap 180 222
+wait 400
+tap 180 222
+wait 100
+check metronome_tapped_$THEME
+key menu
+wait 50
+check metronome_menu_$THEME
+tap 200 100                     # closes it
+wait 50
+tap 215 166                     # each beat in...
+wait 50
+check metronome_parts_$THEME
+tap 215 198                     # 3 parts
+wait 50
+tap 60 222                      # Start: 150 a minute in 3, a tick every 133 ms
+wait 50
+sound was beep
+wait 100
+sound was beep
+key up
+wait 50
+check metronome_faster_$THEME
+app settings                    # Auto-off after a minute
+tap 120 198
+tap 110 197
+app metronome
+wait 100
+check metronome_again_$THEME
+tap 60 222
+wait 90000
+power state on                  # it runs: Auto-off waits
+tap 60 222
+wait 62000
+power state off

@@ -1,0 +1,10 @@
+{
+  "name": "Metronome",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Utilities"],
+  "screen": "any",
+  "uses": {"sound": "optional"},
+  "native": "app.bin"
+}

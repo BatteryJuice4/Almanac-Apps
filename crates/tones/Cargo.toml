@@ -1,0 +1,13 @@
+[package]
+name = "tones"
+description = "Beats and pitch for Almanac card apps: a metronome's ticks, tapping a tempo, the pitch of a sound and its note"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+libm = "0.2"
+
+# Its own workspace: the apps use it by path.
+[workspace]

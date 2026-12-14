@@ -75,6 +75,10 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `webtext::doc`; `search_key` for searching and sorting, `plain` for file names). Used by Recipes (`apps/recipes.pda`).
 - `crates/days` (dates, times of day, CSV fields, no device calls): use it for anything with
   days rather than writing it again (Trips, Time Sheet; Habits has its own, older copy).
+- `crates/tones` (no device calls: `beat.rs`, a metronome's ticks worked out from the first one
+  so they never drift, and tapping a tempo; `pitch.rs`, the pitch of 4,096 samples, notes and
+  tunings; its tests hold every note from 41 to 1,480 Hz to 2 cents). Used by Metronome and
+  Tuner, which need `pda.h` revision 39.
 - `crates/timelog` (Time Sheet's log, no device calls: `log.csv`, starting and stopping,
   totals; the format at its top). Used by Time Sheet (`apps/timesheet.pda`).
 - `crates/tripbook` (journeys, no device calls: the trip file (format at its top; lines it

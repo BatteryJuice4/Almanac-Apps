@@ -493,6 +493,47 @@ def timesheet():
     return g
 
 
+def metronome():
+    g = new()
+    # The pyramid with its pendulum swung to the right.
+    for y in range(3, 29):
+        d = 4 + (y - 3) * 8 // 25
+        g[y][15 - d] = g[y][16 + d] = 1
+        g[y][14 - d + 1] = 1
+    hline(g, 11, 20, 2)
+    hline(g, 3, 28, 28)
+    hline(g, 3, 28, 29)
+    hline(g, 5, 26, 21)
+    for y in range(5, 21):
+        x = 15 + (20 - y) * 6 // 15
+        g[y][x] = g[y][x + 1] = 1
+    rect(g, 17, 9, 22, 13)
+    for y in range(10, 13):
+        hline(g, 17, 22, y)
+    return g
+
+
+def tuner():
+    g = new()
+    # A tuning fork, sounding.
+    for y in range(3, 17):
+        hline(g, 11, 12, y)
+        hline(g, 19, 20, y)
+    for y in range(15, 22):
+        for x in range(32):
+            d = math.hypot(x - 15.5, y - 15)
+            if 3 <= d < 5.4:
+                g[y][x] = 1
+    for y in range(19, 30):
+        hline(g, 15, 16, y)
+    for r in (6, 9):
+        for y in range(4, 15):
+            e = int(math.sqrt(max(0, 36 - (y - 9) ** 2)) / 2)
+            g[y][11 - r + 3 - e] = 1
+            g[y][20 + r - 3 + e] = 1
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -525,4 +566,6 @@ write(os.path.join(apps, "bible.pda", "icon.pbm"), bible(), "Bible")
 write(os.path.join(apps, "trips.pda", "icon.pbm"), trips(), "Trips")
 write(os.path.join(apps, "crossword.pda", "icon.pbm"), crossword(), "Crossword")
 write(os.path.join(apps, "timesheet.pda", "icon.pbm"), timesheet(), "Time Sheet")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet")
+write(os.path.join(apps, "metronome.pda", "icon.pbm"), metronome(), "Metronome")
+write(os.path.join(apps, "tuner.pda", "icon.pbm"), tuner(), "Tuner")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner")
