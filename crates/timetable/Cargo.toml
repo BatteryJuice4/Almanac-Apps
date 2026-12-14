@@ -1,0 +1,13 @@
+[package]
+name = "timetable"
+description = "Timetables for Almanac card apps: the file tools/mktransit.py makes, finding stops, departures, and planning journeys"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+dict = { path = "../dict" }
+
+# Its own workspace: the apps use it by path.
+[workspace]

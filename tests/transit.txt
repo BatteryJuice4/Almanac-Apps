@@ -1,0 +1,83 @@
+# themes: both
+# Transit (apps/transit.pda, Rust): the made-up buses, train and ferry of Hedgely
+# (tests/data/transit/mkhedgely.py, made into device/hedgely.transit by tools/mktransit.py):
+# finding a stop, what leaves next, a run's stops, saving a stop, the stops near the GPS's
+# position, and a journey with a change.
+exp insert gps                  # the GPS module (its app opens and sets the clock)
+gps at 51.7605 -1.2340
+gps fix 3d
+gps sats 9
+settime 2026-12-11T09:00        # a Friday
+copydir @HERE@/tests/data/transit/device /sd/PDA/appdata/transit
+copydir @BUILT@/transit.pda /sd/PDA/apps/transit.pda
+usb connect
+usb eject
+app transit
+wait 200
+check transit_start_$THEME
+type mark
+wait 100
+check transit_found_$THEME
+tap 60 70                       # Market Place
+wait 100
+check transit_board_$THEME
+tap 60 70
+wait 100
+check transit_run_$THEME
+tap 18 231                      # Back: the stop
+wait 100
+tap 62 231                      # Save
+wait 100
+check transit_saved_$THEME
+tap 18 231                      # Back
+wait 100
+check transit_start2_$THEME
+tap 30 231                      # Near Me
+wait 1500
+check transit_near_$THEME
+tap 180 28                      # Journey
+wait 100
+check transit_journey_$THEME
+tap 140 49                      # From
+wait 100
+type caf
+wait 100
+check transit_from_$THEME
+tap 60 48
+wait 100
+tap 140 72                      # To: by the train
+wait 100
+type wendm
+wait 100
+tap 60 48
+wait 100
+tap 18 231                      # Find
+wait 300
+check transit_ways_$THEME
+tap 60 124                      # the first one
+wait 100
+check transit_way_$THEME
+tap 60 44                       # its first ride
+wait 100
+check transit_leg_$THEME
+tap 18 231                      # Back
+wait 100
+tap 18 231                      # Back
+wait 100
+check transit_ways2_$THEME
+tap 55 231                      # Swap
+wait 100
+key menu
+tap 60 8                        # Options: About
+wait 100
+tap 60 42
+wait 100
+check transit_about_$THEME
+tap 32 221                      # OK
+wait 100
+settime 2027-05-01T10:00        # after the timetable's end
+tap 60 28                       # Stops
+wait 100
+tap 60 70
+wait 100
+check transit_ended_$THEME

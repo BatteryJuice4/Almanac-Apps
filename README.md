@@ -31,6 +31,7 @@ API, `pda.h` and its Lua bindings.
 | [Tuner](apps/tuner.pda) | Rust | Hears one note through the microphone (the audio or camera module's, or one built in) and shows how far off it is: any note, or the strings of a guitar, bass, ukulele, violin, viola, cello or mandolin; A4 from 430 to 450 Hz. |
 | [Bible](apps/bible.pda) | Rust | Translations on the card, read a chapter at a time: headings, paragraphs, poetry, verse numbers and footnotes (tap a mark for its note); Prev and Next (or the left and right buttons), the up and down buttons scroll, the place is kept. Go To by a typed reference ("jn 3:16", "1 Cor 13", "Ps 23") or by a book and its chapters; the translation's popup switches at the same place; tap a verse number to bookmark, highlight (three marks), write a note on, copy or compare it in every translation on the card, or see its cross-references; Bookmarks lists them all. Today shows a verse of the day and a reading plan (three built in, or your own `plan-NAME.txt`); Side by Side shows a second translation beside (two columns on wide screens, verse by verse on narrow ones). From system revision 35 verse numbers are small and raised, poetry is indented and the words of Jesus are red on colour screens. Search for words or a "quoted phrase" in the whole Bible, a testament or the book being read (case and accents ignored). The KJV, WEB and BSB are made on a computer (below); any other translation in USFM, USX, OSIS, Zefania XML, VPL (one verse a line) or a tab-separated table, or a zip of it such as eBible.org's, copied to the app's folder is imported on the device (Options ▸ Import Translation...), its title and language taken from the file when it gives them. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
+| [Transit](apps/transit.pda) | Rust | Timetables of buses, trains and ferries without a connection, made on a computer (below) from the GTFS file an agency publishes: find a stop by part of its name or by the GPS's position, see what leaves next (or at another day and time), tap a departure for the run's stops, save stops. Journey plans the way from one stop to another with up to five rides and short walks: up to four journeys, each with its changes and waits. It can't know about delays. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
@@ -38,7 +39,7 @@ older system; Browser and Feeds need revision 29 (the network) and 30 for Save f
 DAV Sync needs revision 31 (the built-in apps' records) and asks once before using them, and
 so does Trips when an entry goes to Date Book or To Do (it needs revision 36);
 Maps needs revision 32 (the card's maps and GPS tracks) and asks once before reading tracks;
-Dictionary and Bible need revision 32 (reading their own files in parts);
+Dictionary, Bible and Transit need revision 32 (reading their own files in parts);
 Metronome and Tuner need revision 39 (Tuner asks once before it listens);
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
@@ -99,12 +100,30 @@ It needs only Python 3; the file's format is described at the top of `tools/mkdi
 Open English WordNet is under CC BY 4.0: the app's About shows the credit stored in the
 file.
 
+**Making a timetable for Transit:** download the GTFS file (a zip) of your buses, trains or
+ferries, from the agency's own site or through a list such as the Mobility Database
+(https://mobilitydatabase.org), turn it into a timetable file and copy that to
+`PDA/appdata/transit/` on the card (Transit makes the folder when it first runs; deleting the
+app deletes it):
+
+```sh
+python3 tools/mktransit.py gtfs.zip mytown.transit --title "My Town"
+python3 tools/mktransit.py gtfs.zip part.transit --bbox 51.70,-1.35,51.80,-1.15  # S,W,N,E
+python3 tools/mktransit.py gtfs.zip trains.transit --lines "Red,Blue" --to 2027-03-01
+```
+
+It needs only Python 3; the file's format is described at the top of `tools/mktransit.py`. A
+timetable ends when its feed does (often after a few weeks or months): make a new one then, and
+the saved stops are found again by name. Keep to a town or a city: a made-up city of 2,700 stops and
+58,000 runs is a 700 KB file; a whole country's feed needs `--bbox`, `--agency` or `--lines`.
+Each feed has its own terms: if they ask for a credit, give it with `--credit` (About shows it).
+
 ## Installing
 
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes, Chess, Mines and Mancala are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes, Chess, Mines, Mancala, Bible, Trips, Crossword, Time Sheet, Metronome, Tuner and Transit are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh
@@ -133,6 +152,9 @@ and, with `# themes: both`, in color as well; the pictures it is compared with a
 `tests/data/maps/device/maps/hedgely.map` is `tools/mkmap.py`'s output (`crates/omap`'s
 unit test fails if it is stale). Dictionary's is `tests/data/dict/tiny-wn.xml`, a made-up
 wordnet with our own definitions, made into `device/english.dict` (checked by `crates/dict`).
+Transit's are `tests/data/transit/mkhedgely.py`'s made-up buses, train and ferry of the same town,
+and a tangle of random lines with the answers of a plain search over every run, which
+`crates/timetable`'s planner must agree with.
 
 ## License
 

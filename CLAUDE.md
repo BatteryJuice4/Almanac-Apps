@@ -74,13 +74,21 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   scaled for the servings, recipes as text-view Markdown with
   `webtext::doc`; `search_key` for searching and sorting, `plain` for file names). Used by Recipes (`apps/recipes.pda`).
 - `crates/days` (dates, times of day, CSV fields, no device calls): use it for anything with
-  days rather than writing it again (Trips, Time Sheet; Habits has its own, older copy).
+  days rather than writing it again; call `set_style` from `pda::time::style()` at the start, then
+  `time_words`, `short_day`, `range_words` follow the user's 24-hour and date settings, while
+  `clock` and `iso` stay for files (Trips, Time Sheet; Habits has its own, older copy).
 - `crates/tones` (no device calls: `beat.rs`, a metronome's ticks worked out from the first one
   so they never drift, and tapping a tempo; `pitch.rs`, the pitch of 4,096 samples, notes and
   tunings; its tests hold every note from 41 to 1,480 Hz to 2 cents). Used by Metronome and
   Tuner, which need `pda.h` revision 39.
 - `crates/timelog` (Time Sheet's log, no device calls: `log.csv`, starting and stopping,
   totals; the format at its top). Used by Time Sheet (`apps/timesheet.pda`).
+- `crates/timetable` (timetables, no device calls: `file.rs` pages of the file kept in memory
+  (640 KB at most), `lib.rs` stops, search, departures, `plan.rs` journeys by RAPTOR, from the
+  paper). The file is `tools/mktransit.py`'s (format at its top, the only writer; a new version
+  number for changes), made from GTFS. Tests compare the planner with a plain search's answers
+  (`tests/data/transit/mkhedgely.py random`); `BIG=file cargo test --release -- --ignored
+  --nocapture big` counts what a real city costs. Used by Transit (`apps/transit.pda`).
 - `crates/tripbook` (journeys, no device calls: the trip file (format at its top; lines it
   can't read are put at the end of the notes, never dropped), the plan as text-view Markdown
   with links `e:N`, amounts in hundredths, an entry as a VEVENT with floating times that keeps

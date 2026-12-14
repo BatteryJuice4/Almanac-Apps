@@ -534,6 +534,38 @@ def tuner():
     return g
 
 
+def transit():
+    g = new()
+    # A bus from the front, and the sign of its stop.
+    for x0, x1, y0, y1 in ((2, 19, 7, 25),):
+        for x in range(x0 + 1, x1):
+            g[y0][x] = g[y1][x] = 1
+        for y in range(y0 + 1, y1):
+            g[y][x0] = g[y][x1] = 1
+    hline(g, 6, 15, 9)  # where it goes
+    for y in range(11, 18):  # the windscreen
+        hline(g, 4, 17, y)
+    for y in range(12, 17):
+        g[y][10] = g[y][11] = 0
+    for y in (20, 21, 22):  # lamps
+        hline(g, 4, 6, y)
+        hline(g, 15, 17, y)
+    hline(g, 9, 12, 22)
+    for y in (26, 27, 28):  # wheels
+        hline(g, 4, 6, y)
+        hline(g, 15, 17, y)
+    for y in range(2, 12):  # the sign
+        for x in range(21, 31):
+            if math.hypot(x - 25.5, y - 6.5) < 5:
+                g[y][x] = 1
+    for x in range(23, 29):
+        g[6][x] = g[7][x] = 0
+    for y in range(12, 29):
+        hline(g, 25, 26, y)
+    hline(g, 22, 29, 29)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -568,4 +600,5 @@ write(os.path.join(apps, "crossword.pda", "icon.pbm"), crossword(), "Crossword")
 write(os.path.join(apps, "timesheet.pda", "icon.pbm"), timesheet(), "Time Sheet")
 write(os.path.join(apps, "metronome.pda", "icon.pbm"), metronome(), "Metronome")
 write(os.path.join(apps, "tuner.pda", "icon.pbm"), tuner(), "Tuner")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner")
+write(os.path.join(apps, "transit.pda", "icon.pbm"), transit(), "Transit")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit")
