@@ -37,6 +37,7 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Atom; finding a page's feed), `date.rs` (RFC 822 and ISO 8601 dates), `gopher.rs` (Gopher addresses, menus, text files), `dom.rs` (a page as a tree, 12,000 nodes at most), `css.rs` (the CSS that changes text: selectors, cascade, `@media` for a 360-pixel screen; rules indexed by their last id/class/tag, other declarations dropped); `html.rs` reads a page as it goes (`to_doc`) or walks a tree with its styles (`tree_to_doc`), and the two must agree on a page without CSS (its `trees_as_text` test). Used by Browser
   and Feeds (`apps/feeds.pda`; its file formats at the top of its `lib.rs`). Test pages
   in `tests/data/browser/` and `tests/data/feeds/`, served by the simulator's `web serve`.
+- `crates/js` (JavaScript for the Browser: Duktape 2.7, MIT, with our overrides at the end of `duktape/duk_config.h`; a C shim, a small C library for the device, the page model in `src/prelude.js`; see its README). Its tests share one global engine: they take turns (`turn()`), and a looping script needs a host whose clock moves.
 - `crates/dav` (CalDAV/CardDAV, no device calls): `xml.rs` (a small XML reader), `ms.rs`
   (WebDAV multistatus, the PROPFIND bodies), `ical.rs` (iCalendar/vCard lines, to-dos as
   VTODOs and back), `plan.rs` (what a sync does from the last state, the device's records

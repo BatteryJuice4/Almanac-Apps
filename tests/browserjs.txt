@@ -1,0 +1,45 @@
+# themes: both
+# Browser (apps/browser.pda): JavaScript. A page with an external script, document.write,
+# handlers and a timer: first with scripts off (the setting's default: its <noscript> text),
+# then Page, JavaScript on This Site..., On: the page again, scripted; a button's handler
+# counts, a link's handler shows a dialog instead of leaving, a timer changes the text.
+settime 2026-12-15T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /script.html @HERE@/tests/data/browser/script.html
+web serve www.test /count.js @HERE@/tests/data/browser/count.js
+wait 100
+app browser
+wait 100
+tap 200 24
+type www.test/script.html
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 200
+check bjs_off_$THEME
+key menu
+wait 50
+tap 60 106                      # JavaScript on This Site...
+wait 50
+check bjs_site_$THEME
+tap 60 179                      # On for www.test
+tap 22 220                      # OK: the page again, its scripts run
+wait 300
+check bjs_on_$THEME
+tap 40 116                      # Add a bean (a button's onclick)
+wait 50
+tap 40 116
+wait 50
+check bjs_two_$THEME
+tap 40 136                      # Leave the page: its handler says stay
+wait 50
+check bjs_alert_$THEME
+tap 24 220                      # OK: still on the page
+wait 1600                       # the timer
+check bjs_timer_$THEME
+tap 88 116                      # Clear (an added listener)
+wait 50
+check bjs_clear_$THEME

@@ -559,6 +559,7 @@ fn parse_selector(s: &str) -> Option<Selector> {
     let mut cur = String::new();
     let mut comb = ' ';
     let mut depth = 0;
+    let mut dangling = false;
     let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {
         match c {
@@ -574,7 +575,11 @@ fn parse_selector(s: &str) -> Option<Selector> {
                 if !cur.is_empty() {
                     items.push((core::mem::take(&mut cur), comb));
                 }
+                if items.is_empty() || dangling {
+                    return None; // "> p", "p > > q"
+                }
                 comb = c;
+                dangling = true;
             }
             c if c.is_whitespace() && depth == 0 => {
                 if !cur.is_empty() {
@@ -582,8 +587,14 @@ fn parse_selector(s: &str) -> Option<Selector> {
                     comb = ' ';
                 }
             }
-            c => cur.push(c),
+            c => {
+                cur.push(c);
+                dangling = false;
+            }
         }
+    }
+    if dangling {
+        return None; // "p >"
     }
     if !cur.is_empty() {
         items.push((cur, comb));
@@ -691,6 +702,28 @@ fn chain_matches(dom: &Dom, n: usize, chain: &[(Compound, char)]) -> bool {
             false
         }
     }
+}
+
+/// The elements under `root` (not `root` itself) that a selector list matches, in document
+/// order; None if it could not be read. `:hover` and pseudo-elements never match.
+pub fn select(dom: &Dom, root: usize, selectors: &str, first_only: bool) -> Option<Vec<usize>> {
+    let mut sels = Vec::new();
+    for s in split_top(selectors, ',') {
+        let sel = parse_selector(s.trim())?;
+        if sel.pseudo == Pseudo::None {
+            sels.push(sel);
+        }
+    }
+    let mut out = Vec::new();
+    for n in dom.descendants(root).into_iter().skip(1) {
+        if sels.iter().any(|s| chain_matches(dom, n, &s.chain)) {
+            out.push(n);
+            if first_only {
+                break;
+            }
+        }
+    }
+    Some(out)
 }
 
 /// A `content:` value as text: strings joined, `attr(x)` read, the rest left out; None for
@@ -986,6 +1019,18 @@ mod tests {
         assert!(!style_of("<div id=s>b</div>", "div { background: yellow }", "s").mark);
         assert_eq!(parse_color("rgba(10, 20, 30, 0.5)"), Some((10, 20, 30, 127)));
         assert_eq!(parse_color("#fA0"), Some((255, 170, 0, 255)));
+    }
+
+    #[test]
+    fn selecting() {
+        let d = dom::parse("<div id=m><p class=a>1</p><p>2</p><span class=a>3</span></div><p class=a>4</p>");
+        let texts = |v: Vec<usize>| v.into_iter().map(|n| d.text_of(n)).collect::<Vec<_>>();
+        assert_eq!(texts(select(&d, 0, "#m .a", false).unwrap()), ["1", "3"]);
+        assert_eq!(texts(select(&d, 0, "p.a, span", false).unwrap()), ["1", "3", "4"]);
+        assert_eq!(texts(select(&d, 0, "p", true).unwrap()), ["1"]);
+        assert!(select(&d, 0, "p >", false).is_none());
+        assert!(select(&d, 0, "> p", false).is_none());
+        assert_eq!(texts(select(&d, 0, "div>p + p", false).unwrap()), ["2"]);
     }
 
     #[test]

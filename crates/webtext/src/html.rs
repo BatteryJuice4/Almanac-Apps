@@ -7,6 +7,7 @@
 //! `dom::Dom`, with the computed styles of `css::compute` if given (CSS's text-relevant
 //! rules: hidden elements, display, bold, text-transform, white-space, list markers,
 //! `::before` / `::after`, red text and highlighted backgrounds as the text view's spans).
+use alloc::collections::BTreeSet;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -172,6 +173,8 @@ struct Conv {
     /// written into the line.
     spans: Vec<char>,
     spans_shown: usize,
+    /// Scripts ran: `javascript:` links are kept.
+    scripting: bool,
 }
 
 impl Conv {
@@ -268,6 +271,21 @@ impl Conv {
             }
             self.bold_shown = false;
         }
+    }
+
+    /// Starts a link's text (`[`); `close_link` ends it.
+    fn open_link(&mut self, target: String) {
+        let n = self.d.link(target);
+        if self.space && !self.line.is_empty() && !self.line.ends_with(' ') {
+            self.line.push(' ');
+            self.space = false;
+        }
+        if self.bold_shown {
+            self.line.push_str("**");
+            self.bold_shown = false;
+        }
+        self.link = Some((n, self.line.len()));
+        self.line.push('[');
     }
 
     fn close_link(&mut self) {
@@ -398,21 +416,16 @@ impl Conv {
                 self.reopen_link = None;
                 let href = attr(attrs, "href").unwrap_or("").trim();
                 let sch = url::scheme(href);
+                if self.scripting && sch.as_deref() == Some("javascript") {
+                    self.open_link(String::from(href));
+                    return;
+                }
                 let ok = !href.is_empty()
                     && !href.starts_with('#')
                     && !matches!(sch.as_deref(), Some("javascript" | "mailto" | "tel" | "data"));
                 if ok {
-                    let n = self.d.link(url::resolve(&self.base, href));
-                    if self.space && !self.line.is_empty() && !self.line.ends_with(' ') {
-                        self.line.push(' ');
-                        self.space = false;
-                    }
-                    if self.bold_shown {
-                        self.line.push_str("**");
-                        self.bold_shown = false;
-                    }
-                    self.link = Some((n, self.line.len()));
-                    self.line.push('[');
+                    let u = url::resolve(&self.base, href);
+                    self.open_link(u);
                 }
             }
             "img" => {
@@ -562,6 +575,7 @@ fn conv(base: &str) -> Conv {
         title: String::new(),
         spans: Vec::new(),
         spans_shown: 0,
+        scripting: false,
     }
 }
 
@@ -706,12 +720,21 @@ struct Opened {
     pre: bool,
     spans: u8,
     gap: bool,
+    link: bool,
 }
 
 /// A tree (from `base`) as a page: `styles` from `css::compute` (None: no CSS); `scripting`
-/// true when scripts ran, so `<noscript>` is left out.
-pub fn tree_to_doc(base: &str, dom: &Dom, styles: Option<&[Option<Style>]>, scripting: bool) -> Doc {
+/// true when scripts ran, so `<noscript>` is left out and `javascript:` links kept; elements
+/// in `actions` (those with click handlers) become links to `js:N`, N the node.
+pub fn tree_to_doc(
+    base: &str,
+    dom: &Dom,
+    styles: Option<&[Option<Style>]>,
+    scripting: bool,
+    actions: Option<&BTreeSet<usize>>,
+) -> Doc {
     let mut c = conv(base);
+    c.scripting = scripting;
     if let Some(t) = dom.find_tag("title") {
         c.title = dom.text_of(t).split_whitespace().collect::<Vec<_>>().join(" ");
     }
@@ -741,6 +764,8 @@ pub fn tree_to_doc(base: &str, dom: &Dom, styles: Option<&[Option<Style>]>, scri
                     continue;
                 }
                 let tag = if tag == "xmp" { "pre" } else { tag };
+                let act = actions.is_some_and(|a| a.contains(&n));
+                let tag = if act && tag == "a" { "span" } else { tag };
                 let pst = style(dom.nodes[n].parent);
                 let tag = match st.and_then(|s| s.bold) {
                     Some(false) if matches!(tag, "b" | "strong") => "span",
@@ -752,6 +777,17 @@ pub fn tree_to_doc(base: &str, dom: &Dom, styles: Option<&[Option<Style>]>, scri
                     o.gap = true;
                 }
                 c.start(tag, attrs);
+                if act {
+                    c.close_link();
+                    c.reopen_link = None;
+                    c.open_link(format!("js:{}", n));
+                    o.link = true;
+                    let ty = dom.attr(n, "type").unwrap_or("").to_ascii_lowercase();
+                    if tag == "input" && matches!(ty.as_str(), "button" | "submit" | "reset" | "image") {
+                        let v = dom.attr(n, "value").unwrap_or(if ty == "submit" { "Submit" } else { "Button" });
+                        c.push_text(v);
+                    }
+                }
                 if let Some(st) = st {
                     if tag == "li" && st.marker == Some(false) {
                         c.marker = None;
@@ -794,6 +830,10 @@ pub fn tree_to_doc(base: &str, dom: &Dom, styles: Option<&[Option<Style>]>, scri
                 }
                 if opened.bold {
                     c.bold_off();
+                }
+                if opened.link {
+                    c.close_link();
+                    c.reopen_link = None;
                 }
                 c.end(tag);
                 if opened.gap {
@@ -841,7 +881,7 @@ mod tests {
             include_str!("../../../tests/data/browser/long.html"),
         ] {
             let a = to_doc("https://www.test/a/", page);
-            let t = tree_to_doc("https://www.test/a/", &dom::parse(page), None, false);
+            let t = tree_to_doc("https://www.test/a/", &dom::parse(page), None, false, None);
             assert_eq!(a.blocks, t.blocks);
             assert_eq!(a.title, t.title);
             assert_eq!(a.links, t.links);
@@ -853,7 +893,7 @@ mod tests {
             let (inline, _) = css::sheets_in(&d, "https://www.test/");
             s.add(&inline);
             let st = css::compute(&d, &s);
-            tree_to_doc("https://www.test/", &d, Some(&st), false).blocks
+            tree_to_doc("https://www.test/", &d, Some(&st), false, None).blocks
         };
         assert_eq!(
             styled(

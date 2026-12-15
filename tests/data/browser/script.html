@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><title>Bean Counter</title>
+<script src="/count.js"></script>
+</head>
+<body>
+<h1 id="head">Bean Counter</h1>
+<noscript><p>Turn on JavaScript to count beans.</p></noscript>
+<script>document.write('<p id="hello">Written by a script on ' + location.hostname + '.</p>');</script>
+<p>Beans: <span id="n">0</span></p>
+<p><button onclick="add(1)">Add a bean</button> <button id="clear">Clear</button></p>
+<p><a id="away" href="/elsewhere.html">Leave the page</a></p>
+<p id="later">Waiting for the timer...</p>
+<ul id="list"></ul>
+<script>
+  document.getElementById('clear').addEventListener('click', function () { set(0); });
+  document.getElementById('away').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    alert('You have ' + beans + ' beans. Stay a while.');
+  });
+  setTimeout(function () { document.getElementById('later').textContent = 'The timer rang.'; }, 1500);
+  ['Broad', 'Runner', 'French'].forEach(function (k) {
+    var li = document.createElement('li'); li.textContent = k + ' beans'; document.getElementById('list').appendChild(li);
+  });
+</script>
+</body></html>

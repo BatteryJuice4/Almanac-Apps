@@ -1,0 +1,17 @@
+[package]
+name = "js"
+description = "JavaScript for the Almanac's Browser: Duktape (MIT) and a page model over webtext's tree"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+webtext = { path = "../webtext" }
+libm = "0.2"
+
+[build-dependencies]
+cc = "1"
+
+# Its own workspace, wherever the folder is.
+[workspace]

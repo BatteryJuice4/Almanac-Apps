@@ -283,6 +283,137 @@ impl Dom {
         }
     }
 
+    /// Replaces `n`'s children with one text node (none for "").
+    pub fn set_text(&mut self, n: usize, t: &str) {
+        for c in core::mem::take(&mut self.nodes[n].children) {
+            self.nodes[c].parent = c; // unreachable
+        }
+        if matches!(self.nodes[n].kind, Kind::Text(_)) {
+            self.nodes[n].kind = Kind::Text(t.to_string());
+            return;
+        }
+        if !t.is_empty() {
+            let _ = self.add(n, Kind::Text(t.to_string()));
+        }
+    }
+
+    /// Replaces `n`'s children with `html` parsed.
+    pub fn set_html(&mut self, n: usize, html: &str) {
+        self.set_text(n, "");
+        self.parse_into(n, html);
+    }
+
+    /// A copy of `n` (with everything under it if `deep`), not yet in the tree.
+    pub fn clone_node(&mut self, n: usize, deep: bool) -> Option<usize> {
+        let kind = self.nodes[n].kind.clone();
+        if self.nodes.len() >= NODES_MAX {
+            self.cut = true;
+            return None;
+        }
+        let id = self.nodes.len();
+        self.nodes.push(Node { kind, parent: id, children: Vec::new() });
+        if deep {
+            for c in self.nodes[n].children.clone() {
+                let k = self.clone_node(c, true)?;
+                self.nodes[k].parent = id;
+                self.nodes[id].children.push(k);
+            }
+        }
+        Some(id)
+    }
+
+    /// A new node not yet in the tree.
+    pub fn create(&mut self, kind: Kind) -> Option<usize> {
+        if self.nodes.len() >= NODES_MAX {
+            self.cut = true;
+            return None;
+        }
+        let id = self.nodes.len();
+        self.nodes.push(Node { kind, parent: id, children: Vec::new() });
+        Some(id)
+    }
+
+    /// True if `n` is in the document (its parents lead to node 0).
+    pub fn attached(&self, mut n: usize) -> bool {
+        for _ in 0..self.nodes.len() {
+            if n == 0 {
+                return true;
+            }
+            let p = self.nodes[n].parent;
+            if p == n || !self.nodes[p].children.contains(&n) {
+                return false;
+            }
+            n = p;
+        }
+        false
+    }
+
+    /// `n` as HTML: its children only, or itself too if `outer`.
+    pub fn serialize(&self, n: usize, outer: bool) -> String {
+        let mut out = String::new();
+        if outer {
+            self.write_node(n, &mut out);
+        } else {
+            for &c in &self.nodes[n].children {
+                self.write_node(c, &mut out);
+            }
+        }
+        out
+    }
+
+    fn write_node(&self, n: usize, out: &mut String) {
+        match &self.nodes[n].kind {
+            Kind::Document => {
+                for &c in &self.nodes[n].children {
+                    self.write_node(c, out);
+                }
+            }
+            Kind::Text(t) => {
+                let raw = self.tag(self.nodes[n].parent).is_some_and(|t| matches!(t, "script" | "style"));
+                if raw {
+                    out.push_str(t);
+                } else {
+                    for c in t.chars() {
+                        match c {
+                            '&' => out.push_str("&amp;"),
+                            '<' => out.push_str("&lt;"),
+                            '>' => out.push_str("&gt;"),
+                            '\u{A0}' => out.push_str("&nbsp;"),
+                            c => out.push(c),
+                        }
+                    }
+                }
+            }
+            Kind::Element { tag, attrs } => {
+                out.push('<');
+                out.push_str(tag);
+                for (k, v) in attrs {
+                    out.push(' ');
+                    out.push_str(k);
+                    out.push_str("=\"");
+                    for c in v.chars() {
+                        match c {
+                            '&' => out.push_str("&amp;"),
+                            '"' => out.push_str("&quot;"),
+                            c => out.push(c),
+                        }
+                    }
+                    out.push('"');
+                }
+                out.push('>');
+                if VOID.contains(&tag.as_str()) {
+                    return;
+                }
+                for &c in &self.nodes[n].children {
+                    self.write_node(c, out);
+                }
+                out.push_str("</");
+                out.push_str(tag);
+                out.push('>');
+            }
+        }
+    }
+
     fn text(&mut self, parent: usize, t: &str) {
         if t.is_empty() {
             return;
@@ -344,5 +475,15 @@ mod tests {
         let d = parse("<a href='u' class=\"k l\">x</a>");
         assert_eq!(d.attr(1, "class"), Some("k l"));
         assert_eq!(d.text_of(0), "x");
+        let mut d = parse("<div id=a><p class='x'>one &amp; <b>two</b></p><br></div>");
+        assert_eq!(d.serialize(1, false), "<p class=\"x\">one &amp; <b>two</b></p><br>");
+        let c = d.clone_node(2, true).unwrap();
+        d.insert(1, c, None);
+        assert_eq!(d.text_of(1), "one & twoone & two");
+        d.set_html(c, "<i>new</i>");
+        assert_eq!(d.serialize(1, false), "<p class=\"x\">one &amp; <b>two</b></p><br><p class=\"x\"><i>new</i></p>");
+        assert!(d.attached(c));
+        d.detach(c);
+        assert!(!d.attached(c));
     }
 }

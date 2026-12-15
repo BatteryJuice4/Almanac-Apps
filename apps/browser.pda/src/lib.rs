@@ -6,16 +6,24 @@
 //! to DOM_MAX bytes becomes a tree, its style sheets (`<style>`, and up to SHEETS_MAX linked
 //! ones, fetched first) are applied with `css`, and the tree is made text: hidden parts left
 //! out, bold, upper case, list markers, `::before`/`::after` and red text as the page says.
+//! With scripts on (the settings page's `js`, off by default, or the site's own choice in
+//! `js_sites.txt`) the tree goes to the `js` crate (Duktape) with up to js::SCRIPTS_MAX
+//! external scripts fetched first; the engine stays with the page, so taps on elements with
+//! click handlers (`js:N` links), `javascript:` links and timers run there and the page is
+//! made text again when they change it.
 //! Long pages come a part at a time. Back and Forward, a start page with the bookmarks and
 //! recent pages, Find, Save for Reader (a book in PDA/books/).
 //!
 //! The app's files: `bookmarks.txt` and `history.txt` (a page a line: address, a tab, the
-//! title), `home.txt` (the home page's address; none: the start page).
+//! title), `home.txt` (the home page's address; none: the start page), `js_sites.txt` (a site
+//! a line: its host, a tab, `on` or `off`: scripts there whatever the setting says).
 #![no_std]
 
 extern crate alloc;
 
 use webtext::{css, doc, dom, gem, gopher, html, url};
+
+use alloc::collections::BTreeSet;
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -51,6 +59,7 @@ const M_START_HOME: u16 = 21;
 const M_COOKIES: u16 = 22;
 const M_ABOUT: u16 = 23;
 const M_PREFS: u16 = 24;
+const M_JS_SITE: u16 = 6;
 
 const START: &str = "about:start";
 const HISTORY_MAX: usize = 50;
@@ -78,7 +87,7 @@ enum Loading {
     Web(i32),
     Gemini { id: i32, url: String, data: Vec<u8>, redirects: u32 },
     Gopher { id: i32, target: gopher::Target, data: Vec<u8> },
-    /// A page's linked style sheets, fetched one at a time before it is shown.
+    /// A page's linked style sheets and scripts, fetched one at a time before it is shown.
     Styles(StylesWait),
 }
 
@@ -86,10 +95,36 @@ struct StylesWait {
     id: i32,
     dom: dom::Dom,
     status: u16,
-    /// The sheets still to fetch, and the text of those fetched, in order.
-    todo: Vec<String>,
+    /// What is still to fetch (an address, true for a script) and the text of what came, in
+    /// order.
+    todo: Vec<(String, bool)>,
     got: Vec<String>,
+    scripts: bool,
 }
+
+/// Scripts' dialogs and clocks, from the device.
+struct PdaHost;
+
+impl js::Host for PdaHost {
+    fn alert(&mut self, msg: &str) {
+        pda::alert(AlertKind::Info, "The page says", msg, "OK");
+    }
+    fn confirm(&mut self, msg: &str) -> bool {
+        pda::alert(AlertKind::Confirm, "The page asks", msg, "OK|Cancel") == Some(0)
+    }
+    fn prompt(&mut self, msg: &str, default: &str) -> Option<String> {
+        dialog::prompt("The page asks", msg, default, dialog::Input::Text, 255)
+    }
+    fn now_ms(&self) -> f64 {
+        pda::time::now() as f64 * 1000.0 // local time, shown as if it were UTC
+    }
+    fn ticks(&self) -> u32 {
+        pda::time::millis()
+    }
+}
+
+/// The shortest wait between a page's timers (they keep the device awake).
+const TIMER_MIN_MS: u32 = 250;
 
 struct Page {
     url: String,
@@ -107,11 +142,20 @@ struct Browser {
     home: String,
     /// Recently fetched style sheets: address, text.
     sheets: Vec<(String, String)>,
+    /// The page's scripts and tree, and its style sheets, while it is shown.
+    engine: Option<js::Engine>,
+    sheet: Option<css::Sheet>,
+    /// Sites whose scripts are on or off whatever the setting says.
+    js_sites: Vec<(String, String)>,
 }
 
 /// Page styles: on unless switched off (and on for systems without settings pages).
 fn css_on() -> bool {
     pda::api_version().1 < 19 || settings::switch("css")
+}
+
+fn host_of(u: &str) -> String {
+    url::host_port(u).map(|(h, _)| h.to_ascii_lowercase()).unwrap_or_default()
 }
 
 fn read_list(name: &str) -> Vec<(String, String)> {
@@ -354,6 +398,9 @@ impl Browser {
 
     /// A page has come (or failed): it is shown, and Back, Forward and history follow.
     fn arrive(&mut self, u: String, doc: Doc, nav: Nav) {
+        self.engine = None;
+        self.sheet = None;
+        pda::set_timer(None);
         let old = core::mem::replace(&mut self.page, Page { url: u, doc, part: 0 });
         if old.url != self.page.url || nav != Nav::Reload {
             match nav {
@@ -401,7 +448,7 @@ impl Browser {
         let u = if final_url.is_empty() { u } else { final_url };
         let ty = a.content_type.to_ascii_lowercase();
         let is_html = ty.starts_with("text/html") || ty.starts_with("application/xhtml") || (ty.is_empty() && a.body.starts_with(b"<"));
-        if is_html && css_on() && a.body.len() <= DOM_MAX {
+        if is_html && (css_on() || self.js_on(&u)) && a.body.len() <= DOM_MAX {
             let text = html::decode(&a.body, &a.content_type);
             drop(a.body);
             return self.styled(u, &text, a.status, nav);
@@ -440,26 +487,35 @@ impl Browser {
             let d = html::to_doc(&u, text); // too many elements: read as it goes
             return self.finish_web(u, d, status, nav);
         }
-        let (_, links) = css::sheets_in(&tree, &u);
-        let todo: Vec<String> = links.into_iter().filter(|l| l.starts_with("http")).take(SHEETS_MAX).collect();
-        let w = StylesWait { id: -1, dom: tree, status, todo, got: Vec::new() };
+        let mut todo: Vec<(String, bool)> = Vec::new();
+        if css_on() {
+            let (_, links) = css::sheets_in(&tree, &u);
+            todo.extend(links.into_iter().filter(|l| l.starts_with("http")).take(SHEETS_MAX).map(|l| (l, false)));
+        }
+        let scripts = self.js_on(&u);
+        if scripts {
+            todo.extend(js::script_urls(&tree, &u).into_iter().map(|l| (l, true)));
+        }
+        let w = StylesWait { id: -1, dom: tree, status, todo, got: Vec::new(), scripts };
         self.next_sheet(u, w, nav);
     }
 
     /// Fetches the next sheet still needed, or shows the page when all are in.
     fn next_sheet(&mut self, u: String, mut w: StylesWait, nav: Nav) {
         while w.got.len() < w.todo.len() {
-            let want = &w.todo[w.got.len()];
+            let (want, script) = &w.todo[w.got.len()];
             if let Some(i) = self.sheets.iter().position(|(a, _)| a == want) {
                 let kept = self.sheets.remove(i);
                 w.got.push(kept.1.clone());
                 self.sheets.push(kept); // the most recent last
                 continue;
             }
-            match Request::get(want).max_bytes(SHEET_MAX).send() {
+            let max = if *script { js::SCRIPT_MAX } else { SHEET_MAX };
+            let words = if *script { "Loading scripts..." } else { "Loading styles..." };
+            match Request::get(want).max_bytes(max).send() {
                 Ok(id) => {
                     w.id = id;
-                    self.status("Loading styles...");
+                    self.status(words);
                     self.loading = Some((Loading::Styles(w), u, nav));
                     return;
                 }
@@ -467,18 +523,151 @@ impl Browser {
             }
         }
         let mut sheet = css::Sheet::default();
-        for t in &w.got {
-            sheet.add(t);
+        let mut code: Vec<(String, String)> = Vec::new();
+        for ((addr, script), t) in w.todo.iter().zip(w.got.iter_mut()) {
+            if *script {
+                code.push((addr.clone(), core::mem::take(t)));
+            } else {
+                sheet.add(t);
+            }
         }
-        let (inline, _) = css::sheets_in(&w.dom, &u);
-        sheet.add(&inline);
-        let styles = css::compute(&w.dom, &sheet);
-        let d = html::tree_to_doc(&u, &w.dom, Some(&styles), false);
         let status = w.status;
-        drop(styles);
-        drop(w);
+        let StylesWait { dom: tree, scripts, got, .. } = w;
+        drop(got);
+        let mut engine = None;
+        let tree = if scripts {
+            self.status("Running scripts...");
+            match js::Engine::new(tree, &u) {
+                Some(mut e) => {
+                    e.run(&mut PdaHost, &|a| code.iter().find(|(c, _)| c == a).map(|(_, t)| t.clone()));
+                    engine = Some(e);
+                    None
+                }
+                None => None, // no memory for scripts: the page without them
+            }
+        } else {
+            Some(tree)
+        };
+        drop(code);
+        let empty = dom::Dom::new();
+        let shown = match (&engine, &tree) {
+            (Some(e), _) => &e.dom,
+            (None, Some(t)) => t,
+            (None, None) => &empty,
+        };
+        if css_on() {
+            let (inline, _) = css::sheets_in(shown, &u);
+            sheet.add(&inline);
+        }
+        let d = self.render(&u, shown, &sheet, engine.as_ref());
         self.status("");
         self.finish_web(u, d, status, nav);
+        if let Some(e) = engine {
+            let errors = e.errors.len();
+            self.engine = Some(e);
+            self.sheet = Some(sheet);
+            if errors > 0 {
+                self.status(&format!("{} script error{}", errors, if errors == 1 { "" } else { "s" }));
+            }
+            self.after_scripts();
+        }
+    }
+
+    /// A tree as the page's text: its styles if page styles are on, scripted elements as links.
+    fn render(&self, u: &str, tree: &dom::Dom, sheet: &css::Sheet, engine: Option<&js::Engine>) -> Doc {
+        let styles = if css_on() { Some(css::compute(tree, sheet)) } else { None };
+        let acts: Option<BTreeSet<usize>> = engine.map(|e| e.actions());
+        let mut d = html::tree_to_doc(u, tree, styles.as_deref(), engine.is_some(), acts.as_ref());
+        if d.blocks.is_empty() {
+            d.text("The page is empty.");
+        }
+        d
+    }
+
+    /// Whether scripts run on `u`'s site: its own choice, else the setting.
+    fn js_on(&self, u: &str) -> bool {
+        let h = host_of(u);
+        match self.js_sites.iter().find(|(s, _)| *s == h) {
+            Some((_, v)) => v == "on",
+            None => pda::api_version().1 >= 19 && settings::switch("js"),
+        }
+    }
+
+    /// After scripts ran: where they asked to go, the page again if they changed it, and the
+    /// next timer.
+    fn after_scripts(&mut self) {
+        let Some(e) = self.engine.as_mut() else {
+            return;
+        };
+        if let Some(to) = e.navigate.take() {
+            return self.go(&to, Nav::New);
+        }
+        let hist = core::mem::take(&mut e.history);
+        if hist != 0 {
+            let id = if hist < 0 { BACK } else { FWD };
+            return self.event(&Event::Control { id, value: 0, x: 0 });
+        }
+        if e.take_changed() {
+            let e = self.engine.as_ref().unwrap();
+            let empty = css::Sheet::default();
+            let d = self.render(&self.page.url, &e.dom, self.sheet.as_ref().unwrap_or(&empty), Some(e));
+            let title = d.title.clone();
+            self.page.doc = d;
+            let parts = self.page.doc.parts().len().max(1);
+            self.page.part = self.page.part.min(parts - 1);
+            let _ = ctl::set_long_text(VIEW, &self.page.doc.part_text(self.page.part));
+            ctl::draw(VIEW);
+            if !title.is_empty() {
+                pda::title(&title);
+            }
+        }
+        let next = self.engine.as_ref().and_then(|e| e.next_timer_ms(pda::time::millis()));
+        pda::set_timer(next.map(|ms| ms.max(TIMER_MIN_MS)));
+    }
+
+    /// A tap on a scripted element: its handlers, then its link if they let it.
+    fn tap_action(&mut self, n: usize) {
+        let Some(e) = self.engine.as_mut() else {
+            return;
+        };
+        let c = e.click(&mut PdaHost, n);
+        let href = if c.default && e.dom.tag(n) == Some("a") { e.dom.attr(n, "href").map(|h| h.trim().to_string()) } else { None };
+        if let Some(h) = href.filter(|h| !h.is_empty() && !h.starts_with('#') && !h.starts_with("javascript:")) {
+            let to = url::resolve(&self.page.url, &h);
+            return self.go(&to, Nav::New);
+        }
+        self.after_scripts();
+    }
+
+    /// Page, JavaScript on This Site...: the site's own choice over the setting.
+    fn js_site_menu(&mut self) {
+        let h = host_of(&self.page.url);
+        if h.is_empty() || self.page.url == START {
+            return dialog::status(Some("Open a web page first."), 0);
+        }
+        let main = pda::api_version().1 >= 19 && settings::switch("js");
+        let items = [
+            format!("As the setting says ({})", if main { "on" } else { "off" }),
+            format!("On for {}", h),
+            format!("Off for {}", h),
+        ];
+        let now = match self.js_sites.iter().find(|(s, _)| *s == h) {
+            Some((_, v)) if v == "on" => 1,
+            Some(_) => 2,
+            None => 0,
+        };
+        let Some(i) = dialog::choose("JavaScript on This Site", &items, Some(now)) else {
+            return;
+        };
+        self.js_sites.retain(|(s, _)| *s != h);
+        if i > 0 {
+            self.js_sites.push((h, if i == 1 { "on" } else { "off" }.to_string()));
+        }
+        write_list("js_sites.txt", &self.js_sites);
+        if i != now {
+            let u = self.page.url.clone();
+            self.go(&u, Nav::Reload);
+        }
     }
 
     fn sheet_done(&mut self, id: i32) {
@@ -491,8 +680,8 @@ impl Browser {
             Ok(a) if a.error.is_none() && a.status < 400 => html::decode(&a.body, &a.content_type),
             _ => String::new(), // a sheet that did not come: the page without it
         };
-        let addr = w.todo[w.got.len()].clone();
-        if !text.is_empty() {
+        let (addr, script) = w.todo[w.got.len()].clone();
+        if !text.is_empty() && !script {
             if self.sheets.len() >= SHEET_CACHE {
                 self.sheets.remove(0);
             }
@@ -709,6 +898,7 @@ impl Browser {
                 net::clear_cookies();
                 dialog::status(Some("Cookies forgotten"), 0);
             }
+            M_JS_SITE => self.js_site_menu(),
             M_PREFS => {
                 if !settings::open() {
                     return;
@@ -722,7 +912,7 @@ impl Browser {
                 pda::alert(
                     AlertKind::Info,
                     "About Browser",
-                    "Browser 1.1 shows web pages as text, without pictures, following their styles where they change the text, and reads Gemini capsules and Gopher holes.",
+                    "Browser 1.2 shows web pages as text, without pictures, following their styles where they change the text and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
                     "OK",
                 );
             }
@@ -739,6 +929,15 @@ impl Browser {
             let _ = ctl::set_long_text(VIEW, &self.page.doc.part_text(p));
             ctl::draw(VIEW);
         } else if let Some(u) = t.strip_prefix("l:").and_then(|i| i.parse::<usize>().ok()).and_then(|i| self.page.doc.links.get(i)).cloned() {
+            if let Some(n) = u.strip_prefix("js:").and_then(|n| n.parse::<usize>().ok()) {
+                return self.tap_action(n);
+            }
+            if let Some(code) = u.strip_prefix("javascript:") {
+                if let Some(e) = self.engine.as_mut() {
+                    e.run_url(&mut PdaHost, code);
+                }
+                return self.after_scripts();
+            }
             self.go(&u, Nav::New);
         }
     }
@@ -754,6 +953,7 @@ impl App for Browser {
             ("Page", M_FIND, "Find...", Some('F')),
             ("Page", M_BOOKMARK, "Add Bookmark", Some('D')),
             ("Page", M_SAVE, "Save for Reader", None),
+            ("Page", M_JS_SITE, "JavaScript on This Site...", None),
             ("Go", M_HOME, "Home", None),
             ("Go", M_BOOKMARKS, "Bookmarks...", Some('B')),
             ("Go", M_HISTORY, "History...", Some('H')),
@@ -788,6 +988,9 @@ impl App for Browser {
             history: read_list("history.txt"),
             home,
             sheets: Vec::new(),
+            engine: None,
+            sheet: None,
+            js_sites: read_list("js_sites.txt"),
         };
         b.page.doc = b.start_doc();
         b.show_page();
@@ -841,6 +1044,12 @@ impl App for Browser {
                 }
             }
             Event::Menu(id) => self.menu(id),
+            Event::Timer => {
+                if let Some(e) = self.engine.as_mut() {
+                    e.run_timers(&mut PdaHost);
+                    self.after_scripts();
+                }
+            }
             _ => {}
         }
     }

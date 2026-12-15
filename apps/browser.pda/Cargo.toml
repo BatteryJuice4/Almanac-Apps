@@ -1,6 +1,6 @@
 [package]
 name = "browser"
-description = "Browser: web pages as text and Gemini capsules, for the Almanac"
+description = "Browser: web pages as text, Gemini capsules and Gopher holes, for the Almanac"
 version = "1.0.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
@@ -12,6 +12,7 @@ path = "src/lib.rs"
 [dependencies]
 pda = { path = "../../rust/pda" }
 webtext = { path = "../../crates/webtext" }
+js = { path = "../../crates/js" }
 
 # Its own workspace, wherever the folder is.
 [workspace]
