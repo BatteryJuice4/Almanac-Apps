@@ -47,8 +47,8 @@ key up
 wait 50
 check metronome_faster_$THEME
 app setpower                    # Auto-off after a minute
-tap 120 114
-tap 120 115
+tap 120 99
+tap 120 100
 app metronome
 wait 100
 check metronome_again_$THEME
