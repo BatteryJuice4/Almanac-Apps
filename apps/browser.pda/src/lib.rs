@@ -1,9 +1,13 @@
 //! Browser: web pages as text, Gemini capsules and Gopher holes (pda.h revisions 29 and 30).
 //!
 //! Pages are made into the text view's light Markdown by our own converters (`html`,
-//! `gem`, in the Apps repo's `crates/webtext`): headings, paragraphs, lists, quotes, bold, links, tables as lines. No CSS,
-//! scripts or pictures. Long pages come a part at a time. Back and Forward, a start page
-//! with the bookmarks and recent pages, Find, Save for Reader (a book in PDA/books/).
+//! `gem`, `gopher`, in the Apps repo's `crates/webtext`): headings, paragraphs, lists, quotes, bold, links, tables as lines. No
+//! pictures. With page styles on (the settings page's `css`, on by default) a web page of up
+//! to DOM_MAX bytes becomes a tree, its style sheets (`<style>`, and up to SHEETS_MAX linked
+//! ones, fetched first) are applied with `css`, and the tree is made text: hidden parts left
+//! out, bold, upper case, list markers, `::before`/`::after` and red text as the page says.
+//! Long pages come a part at a time. Back and Forward, a start page with the bookmarks and
+//! recent pages, Find, Save for Reader (a book in PDA/books/).
 //!
 //! The app's files: `bookmarks.txt` and `history.txt` (a page a line: address, a tab, the
 //! title), `home.txt` (the home page's address; none: the start page).
@@ -11,7 +15,7 @@
 
 extern crate alloc;
 
-use webtext::{doc, gem, gopher, html, url};
+use webtext::{css, doc, dom, gem, gopher, html, url};
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -20,7 +24,7 @@ use pda::ctl::{self, Kind, Rect};
 use pda::dialog;
 use pda::fs::{self, DocKind};
 use pda::net::{self, NetError, News, Request};
-use pda::{AlertKind, App, Event, Font};
+use pda::{settings, AlertKind, App, Event, Font};
 
 use doc::{escape, fold, Doc};
 
@@ -46,12 +50,20 @@ const M_SET_HOME: u16 = 20;
 const M_START_HOME: u16 = 21;
 const M_COOKIES: u16 = 22;
 const M_ABOUT: u16 = 23;
+const M_PREFS: u16 = 24;
 
 const START: &str = "about:start";
 const HISTORY_MAX: usize = 50;
 const BOOKMARKS_MAX: usize = 100;
 const BODY_MAX: u32 = 512 * 1024;
 const REDIRECTS_MAX: u32 = 5;
+/// Pages up to this size get their styles (a bigger one is read as it goes, without CSS).
+const DOM_MAX: usize = 256 * 1024;
+/// Linked style sheets fetched for a page, each up to SHEET_MAX bytes.
+const SHEETS_MAX: usize = 6;
+const SHEET_MAX: u32 = 96 * 1024;
+/// Style sheets kept for the next pages (most sites use the same ones on every page).
+const SHEET_CACHE: usize = 6;
 
 /// How a page was reached: what happens to Back and Forward once it has come.
 #[derive(Clone, Copy, PartialEq)]
@@ -66,6 +78,17 @@ enum Loading {
     Web(i32),
     Gemini { id: i32, url: String, data: Vec<u8>, redirects: u32 },
     Gopher { id: i32, target: gopher::Target, data: Vec<u8> },
+    /// A page's linked style sheets, fetched one at a time before it is shown.
+    Styles(StylesWait),
+}
+
+struct StylesWait {
+    id: i32,
+    dom: dom::Dom,
+    status: u16,
+    /// The sheets still to fetch, and the text of those fetched, in order.
+    todo: Vec<String>,
+    got: Vec<String>,
 }
 
 struct Page {
@@ -82,6 +105,13 @@ struct Browser {
     bookmarks: Vec<(String, String)>,
     history: Vec<(String, String)>,
     home: String,
+    /// Recently fetched style sheets: address, text.
+    sheets: Vec<(String, String)>,
+}
+
+/// Page styles: on unless switched off (and on for systems without settings pages).
+fn css_on() -> bool {
+    pda::api_version().1 < 19 || settings::switch("css")
 }
 
 fn read_list(name: &str) -> Vec<(String, String)> {
@@ -188,6 +218,7 @@ impl Browser {
     fn stop(&mut self) {
         match self.loading.take() {
             Some((Loading::Web(id), ..)) => net::close(id),
+            Some((Loading::Styles(w), ..)) => net::close(w.id),
             Some((Loading::Gemini { id, .. } | Loading::Gopher { id, .. }, ..)) => net::disconnect(id),
             None => {}
         }
@@ -369,7 +400,13 @@ impl Browser {
         }
         let u = if final_url.is_empty() { u } else { final_url };
         let ty = a.content_type.to_ascii_lowercase();
-        let mut d = if ty.starts_with("text/html") || ty.starts_with("application/xhtml") || (ty.is_empty() && a.body.starts_with(b"<")) {
+        let is_html = ty.starts_with("text/html") || ty.starts_with("application/xhtml") || (ty.is_empty() && a.body.starts_with(b"<"));
+        if is_html && css_on() && a.body.len() <= DOM_MAX {
+            let text = html::decode(&a.body, &a.content_type);
+            drop(a.body);
+            return self.styled(u, &text, a.status, nav);
+        }
+        let d = if is_html {
             html::to_doc(&u, &html::decode(&a.body, &a.content_type))
         } else if ty.starts_with("text/gemini") {
             gem::to_doc(&u, &String::from_utf8_lossy(&a.body))
@@ -379,16 +416,90 @@ impl Browser {
             let kb = (a.body.len() + 1023) / 1024;
             error_doc("Not shown", &format!("This is {} ({} KB): the Browser shows text pages only.", a.content_type, kb))
         };
-        if a.status >= 400 {
-            d.blocks.insert(0, format!("**The site answered {}.**", a.status));
+        self.finish_web(u, d, a.status, nav);
+    }
+
+    fn finish_web(&mut self, u: String, mut d: Doc, status: u16, nav: Nav) {
+        if status >= 400 {
+            d.blocks.insert(0, format!("**The site answered {}.**", status));
             if d.title.is_empty() {
-                d.title = format!("Error {}", a.status);
+                d.title = format!("Error {}", status);
             }
         }
         if d.blocks.is_empty() {
             d.text("The page is empty.");
         }
         self.arrive(u, d, nav);
+    }
+
+    /// An HTML page with its styles: its tree, then its linked sheets fetched (those not
+    /// kept from earlier pages), then shown.
+    fn styled(&mut self, u: String, text: &str, status: u16, nav: Nav) {
+        let tree = dom::parse(text);
+        if tree.cut {
+            let d = html::to_doc(&u, text); // too many elements: read as it goes
+            return self.finish_web(u, d, status, nav);
+        }
+        let (_, links) = css::sheets_in(&tree, &u);
+        let todo: Vec<String> = links.into_iter().filter(|l| l.starts_with("http")).take(SHEETS_MAX).collect();
+        let w = StylesWait { id: -1, dom: tree, status, todo, got: Vec::new() };
+        self.next_sheet(u, w, nav);
+    }
+
+    /// Fetches the next sheet still needed, or shows the page when all are in.
+    fn next_sheet(&mut self, u: String, mut w: StylesWait, nav: Nav) {
+        while w.got.len() < w.todo.len() {
+            let want = &w.todo[w.got.len()];
+            if let Some(i) = self.sheets.iter().position(|(a, _)| a == want) {
+                let kept = self.sheets.remove(i);
+                w.got.push(kept.1.clone());
+                self.sheets.push(kept); // the most recent last
+                continue;
+            }
+            match Request::get(want).max_bytes(SHEET_MAX).send() {
+                Ok(id) => {
+                    w.id = id;
+                    self.status("Loading styles...");
+                    self.loading = Some((Loading::Styles(w), u, nav));
+                    return;
+                }
+                Err(_) => w.got.push(String::new()),
+            }
+        }
+        let mut sheet = css::Sheet::default();
+        for t in &w.got {
+            sheet.add(t);
+        }
+        let (inline, _) = css::sheets_in(&w.dom, &u);
+        sheet.add(&inline);
+        let styles = css::compute(&w.dom, &sheet);
+        let d = html::tree_to_doc(&u, &w.dom, Some(&styles), false);
+        let status = w.status;
+        drop(styles);
+        drop(w);
+        self.status("");
+        self.finish_web(u, d, status, nav);
+    }
+
+    fn sheet_done(&mut self, id: i32) {
+        let Some((Loading::Styles(mut w), u, nav)) = self.loading.take() else {
+            return;
+        };
+        let a = net::answer(id);
+        net::close(id);
+        let text = match a {
+            Ok(a) if a.error.is_none() && a.status < 400 => html::decode(&a.body, &a.content_type),
+            _ => String::new(), // a sheet that did not come: the page without it
+        };
+        let addr = w.todo[w.got.len()].clone();
+        if !text.is_empty() {
+            if self.sheets.len() >= SHEET_CACHE {
+                self.sheets.remove(0);
+            }
+            self.sheets.push((addr, text.clone()));
+        }
+        w.got.push(text);
+        self.next_sheet(u, w, nav);
     }
 
     fn gemini_news(&mut self, id: i32, news: News) {
@@ -598,11 +709,20 @@ impl Browser {
                 net::clear_cookies();
                 dialog::status(Some("Cookies forgotten"), 0);
             }
+            M_PREFS => {
+                if !settings::open() {
+                    return;
+                }
+                if self.page.url != START {
+                    let u = self.page.url.clone();
+                    self.go(&u, Nav::Reload);
+                }
+            }
             M_ABOUT => {
                 pda::alert(
                     AlertKind::Info,
                     "About Browser",
-                    "Browser 1.1 shows web pages as text, without pictures, styles or scripts, and reads Gemini capsules and Gopher holes.",
+                    "Browser 1.1 shows web pages as text, without pictures, following their styles where they change the text, and reads Gemini capsules and Gopher holes.",
                     "OK",
                 );
             }
@@ -641,6 +761,7 @@ impl App for Browser {
             ("Go", M_CLEAR_HISTORY, "Clear History...", None),
             ("Options", M_SET_HOME, "Use Page as Home", None),
             ("Options", M_START_HOME, "Use Start Page as Home", None),
+            ("Options", M_PREFS, "Preferences...", None),
             ("Options", M_COOKIES, "Forget Cookies", None),
             ("Options", M_ABOUT, "About Browser", None),
         ] {
@@ -666,6 +787,7 @@ impl App for Browser {
             bookmarks: read_list("bookmarks.txt"),
             history: read_list("history.txt"),
             home,
+            sheets: Vec::new(),
         };
         b.page.doc = b.start_doc();
         b.show_page();
@@ -683,6 +805,11 @@ impl App for Browser {
                     if *lid == id {
                         let Some((_, u, nav)) = self.loading.take() else { return };
                         return self.web_done(id, u, nav);
+                    }
+                }
+                if let Some((Loading::Styles(w), ..)) = &self.loading {
+                    if w.id == id {
+                        return self.sheet_done(id);
                     }
                 }
                 net::close(id);

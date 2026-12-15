@@ -1,12 +1,19 @@
-//! HTML to a page, our own small converter: no CSS, no scripts, no layout. It keeps what
-//! reads well as text: the title, headings, paragraphs, lists, quotes, bold, links,
-//! preformatted text, rules, tables a row a line (cells between " | "), images' alt
-//! text. Scripts, styles, forms' fields and embedded things are left out.
+//! HTML to a page, our own small converter: no layout. It keeps what reads well as text:
+//! the title, headings, paragraphs, lists, quotes, bold, links, preformatted text, rules,
+//! tables a row a line (cells between " | "), images' alt text. Scripts, styles, forms'
+//! fields and embedded things are left out.
+//!
+//! Two ways in: `to_doc` reads the page as it goes (any size, no CSS); `tree_to_doc` walks a
+//! `dom::Dom`, with the computed styles of `css::compute` if given (CSS's text-relevant
+//! rules: hidden elements, display, bold, text-transform, white-space, list markers,
+//! `::before` / `::after`, red text and highlighted backgrounds as the text view's spans).
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use crate::css::{Display, Style, Transform};
 use crate::doc::{escape_into, fold, guard_start, Doc};
+use crate::dom::{Dom, Kind};
 use crate::url;
 
 /// Windows-1252's 0x80..0x9F (ISO-8859-1 labels mean it in practice).
@@ -161,6 +168,10 @@ struct Conv {
     marker: Option<String>,
     cell: u32,
     title: String,
+    /// The text view's spans open now ('r' red, '1' a highlight), and how many of them are
+    /// written into the line.
+    spans: Vec<char>,
+    spans_shown: usize,
 }
 
 impl Conv {
@@ -195,8 +206,18 @@ impl Conv {
         }
     }
 
-    /// Bold and a link that a paragraph break cut, opened again before the next text.
+    /// Bold, spans and a link that a paragraph break cut, opened again before the next text.
     fn open_pending(&mut self) {
+        while self.spans_shown < self.spans.len() {
+            if self.space && !self.line.is_empty() && !self.line.ends_with(' ') {
+                self.line.push(' ');
+                self.space = false;
+            }
+            self.line.push('{');
+            self.line.push(self.spans[self.spans_shown]);
+            self.line.push('|');
+            self.spans_shown += 1;
+        }
         if let Some(n) = self.reopen_link.take() {
             self.link = Some((n, self.line.len()));
             self.line.push('[');
@@ -208,6 +229,24 @@ impl Conv {
             }
             self.line.push_str("**");
             self.bold_shown = true;
+        }
+    }
+
+    fn span_on(&mut self, k: char) {
+        if self.spans.len() < 4 {
+            self.spans.push(k);
+        }
+    }
+
+    fn span_off(&mut self) {
+        if self.spans.pop().is_some() && self.spans_shown > self.spans.len() {
+            self.spans_shown -= 1;
+            if self.line.ends_with('|') && self.line.len() >= 3 && self.line.as_bytes()[self.line.len() - 3] == b'{' {
+                let l = self.line.len();
+                self.line.truncate(l - 3); // nothing inside: no marks
+            } else {
+                self.line.push('}');
+            }
         }
     }
 
@@ -255,6 +294,13 @@ impl Conv {
             self.line.push_str("**");
             self.bold_shown = false;
         }
+        for _ in 0..self.spans_shown {
+            self.line.push('}');
+        }
+        self.spans_shown = 0;
+        // preformatted lines keep their indent: the text view's indent marks, about two
+        // spaces a level (it drops spaces at a line's start)
+        let lead = if self.pre > 0 { self.line.len() - self.line.trim_start_matches(' ').len() } else { 0 };
         let t = self.line.trim();
         if !t.is_empty() && t != "****" {
             let mut b = String::new();
@@ -266,6 +312,12 @@ impl Conv {
                 b.push_str(t);
             } else if let Some(m) = self.marker.take() {
                 b.push_str(&m);
+                b.push_str(t);
+            } else if b.is_empty() && lead > 0 {
+                for _ in 0..lead.div_ceil(2).min(3) {
+                    b.push(':');
+                }
+                b.push(' ');
                 b.push_str(t);
             } else if b.is_empty() {
                 b = guard_start(t);
@@ -477,7 +529,7 @@ pub fn parse_attrs(s: &str) -> Vec<(String, String)> {
 }
 
 /// Where `</name` starts in s (any case), or s's length.
-fn find_end_tag(s: &str, name: &str) -> usize {
+pub fn find_end_tag(s: &str, name: &str) -> usize {
     let b = s.as_bytes();
     let n = name.len();
     let mut i = 0;
@@ -490,9 +542,8 @@ fn find_end_tag(s: &str, name: &str) -> usize {
     b.len()
 }
 
-/// `html` (from `base`) as a page.
-pub fn to_doc(base: &str, html: &str) -> Doc {
-    let mut c = Conv {
+fn conv(base: &str) -> Conv {
+    Conv {
         base: String::from(base),
         d: Doc::default(),
         line: String::new(),
@@ -509,7 +560,14 @@ pub fn to_doc(base: &str, html: &str) -> Doc {
         marker: None,
         cell: 0,
         title: String::new(),
-    };
+        spans: Vec::new(),
+        spans_shown: 0,
+    }
+}
+
+/// `html` (from `base`) as a page.
+pub fn to_doc(base: &str, html: &str) -> Doc {
+    let mut c = conv(base);
     let mut rest = html;
     while !rest.is_empty() {
         let lt = match rest.find('<') {
@@ -580,6 +638,10 @@ pub fn to_doc(base: &str, html: &str) -> Doc {
             c.end(&name);
         }
     }
+    finish(c)
+}
+
+fn finish(mut c: Conv) -> Doc {
     c.flush();
     c.d.title = fold(&c.title);
     if c.d.title.is_empty() {
@@ -588,6 +650,159 @@ pub fn to_doc(base: &str, html: &str) -> Doc {
         }
     }
     c.d
+}
+
+/// Elements whose own kind is a block or a list item, or a table's part.
+fn blockish(t: &str) -> bool {
+    block(t) || matches!(t, "p" | "li" | "dt" | "ul" | "ol" | "blockquote" | "pre" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6")
+}
+
+/// The element as the converter should take it, by its display; None to leave it out.
+fn as_tag<'a>(t: &'a str, st: Option<&Style>) -> Option<&'a str> {
+    let Some(st) = st else {
+        return Some(t);
+    };
+    if st.display == Display::None || st.hidden {
+        return None;
+    }
+    let table = matches!(t, "table" | "tr" | "td" | "th" | "thead" | "tbody" | "tfoot" | "caption" | "br" | "hr" | "img");
+    Some(match st.display {
+        Display::Block if !blockish(t) && !table && t != "a" => "div",
+        Display::Inline if blockish(t) && !table => "span",
+        Display::ListItem if t != "li" => "li",
+        _ => t,
+    })
+}
+
+fn transformed(s: &str, tr: Transform) -> String {
+    match tr {
+        Transform::None => String::from(s),
+        Transform::Upper => s.to_uppercase(),
+        Transform::Lower => s.to_lowercase(),
+        Transform::Capitalize => {
+            let mut out = String::with_capacity(s.len());
+            let mut start = true;
+            for c in s.chars() {
+                if start && c.is_alphabetic() {
+                    out.extend(c.to_uppercase());
+                } else {
+                    out.push(c);
+                }
+                start = c.is_whitespace() || c == '-' || c == '(' || c == '"';
+            }
+            out
+        }
+    }
+}
+
+fn is_bold_tag(t: &str) -> bool {
+    matches!(t, "b" | "strong" | "th" | "dt")
+}
+
+/// What an element opened, to close at its end.
+#[derive(Clone, Copy, Default)]
+struct Opened {
+    bold: bool,
+    pre: bool,
+    spans: u8,
+    gap: bool,
+}
+
+/// A tree (from `base`) as a page: `styles` from `css::compute` (None: no CSS); `scripting`
+/// true when scripts ran, so `<noscript>` is left out.
+pub fn tree_to_doc(base: &str, dom: &Dom, styles: Option<&[Option<Style>]>, scripting: bool) -> Doc {
+    let mut c = conv(base);
+    if let Some(t) = dom.find_tag("title") {
+        c.title = dom.text_of(t).split_whitespace().collect::<Vec<_>>().join(" ");
+    }
+    let style = |n: usize| styles.and_then(|s| s.get(n)).and_then(|s| s.as_ref());
+    // (node, entering, the tag taken, what was opened)
+    let mut stack: Vec<(usize, bool, &str, Opened)> = alloc::vec![(0, true, "", Opened::default())];
+    while let Some((n, enter, tag, opened)) = stack.pop() {
+        match &dom.nodes[n].kind {
+            Kind::Document => {
+                for &ch in dom.nodes[n].children.iter().rev() {
+                    stack.push((ch, true, "", Opened::default()));
+                }
+            }
+            Kind::Text(t) => {
+                let parent = style(dom.nodes[n].parent);
+                match parent.map(|s| s.transform) {
+                    Some(tr) if tr != Transform::None => c.push_text(&transformed(t, tr)),
+                    _ => c.push_text(t),
+                }
+            }
+            Kind::Element { tag: t, attrs } if enter => {
+                let st = style(n);
+                let Some(tag) = as_tag(t, st) else {
+                    continue;
+                };
+                if skipped(tag) || tag == "title" || (tag == "noscript" && scripting) {
+                    continue;
+                }
+                let tag = if tag == "xmp" { "pre" } else { tag };
+                let pst = style(dom.nodes[n].parent);
+                let tag = match st.and_then(|s| s.bold) {
+                    Some(false) if matches!(tag, "b" | "strong") => "span",
+                    _ => tag,
+                };
+                let mut o = Opened::default();
+                if tag == "span" && blockish(t) {
+                    c.space = true; // blocks laid in a row (menus): words apart
+                    o.gap = true;
+                }
+                c.start(tag, attrs);
+                if let Some(st) = st {
+                    if tag == "li" && st.marker == Some(false) {
+                        c.marker = None;
+                    }
+                    if st.bold == Some(true) && !is_bold_tag(tag) && pst.and_then(|p| p.bold) != Some(true) {
+                        c.bold_on();
+                        o.bold = true;
+                    }
+                    if st.pre && !pst.is_some_and(|p| p.pre) && tag != "pre" {
+                        c.flush();
+                        c.pre += 1;
+                        o.pre = true;
+                    }
+                    for k in [st.red.then_some('r'), st.mark.then_some('1')].into_iter().flatten() {
+                        c.span_on(k);
+                        o.spans += 1;
+                    }
+                    if let Some(b) = &st.before {
+                        c.push_text(&transformed(b, st.transform));
+                    }
+                } else if tag == "mark" {
+                    c.span_on('1');
+                    o.spans += 1;
+                }
+                stack.push((n, false, tag, o));
+                for &ch in dom.nodes[n].children.iter().rev() {
+                    stack.push((ch, true, "", Opened::default()));
+                }
+            }
+            Kind::Element { .. } => {
+                if let Some(a) = style(n).and_then(|s| s.after.as_ref()) {
+                    c.push_text(&transformed(a, style(n).map_or(Transform::None, |s| s.transform)));
+                }
+                for _ in 0..opened.spans {
+                    c.span_off();
+                }
+                if opened.pre {
+                    c.flush();
+                    c.pre -= 1;
+                }
+                if opened.bold {
+                    c.bold_off();
+                }
+                c.end(tag);
+                if opened.gap {
+                    c.space = true;
+                }
+            }
+        }
+    }
+    finish(c)
 }
 
 #[cfg(test)]
@@ -610,5 +825,45 @@ mod tests {
             ["# Head", "One **two** [link](l:0)", "- i \\[1\\]", "4. four", "**A** | b", "\\# not a heading", "top m"]
         );
         assert_eq!(decode(b"caf\xe9", "text/html; charset=ISO-8859-1"), "caf\u{E9}");
+    }
+
+    #[test]
+    fn trees_as_text() {
+        use crate::{css, dom};
+        let page = "<title>T&ndash;1</title><script>x()</script><h1>Head</h1><p>One  <b>two</b>\n<a href='b.html'>link</a></p>\
+             <ul><li>i [1]</li></ul><ol start=4><li>four</li></ol><table><tr><th>A</th><td>b</td></tr></table>\
+             <p># not a heading</p><p><a href='#top'>top</a> <a href='mailto:x'>m</a></p>";
+        // the tree without CSS reads as the page does, and so do the Browser's test pages
+        for page in [
+            page,
+            include_str!("../../../tests/data/browser/article.html"),
+            include_str!("../../../tests/data/browser/page2.html"),
+            include_str!("../../../tests/data/browser/long.html"),
+        ] {
+            let a = to_doc("https://www.test/a/", page);
+            let t = tree_to_doc("https://www.test/a/", &dom::parse(page), None, false);
+            assert_eq!(a.blocks, t.blocks);
+            assert_eq!(a.title, t.title);
+            assert_eq!(a.links, t.links);
+        }
+        let styled = |html: &str, sheet: &str| {
+            let d = dom::parse(html);
+            let mut s = css::Sheet::default();
+            s.add(sheet);
+            let (inline, _) = css::sheets_in(&d, "https://www.test/");
+            s.add(&inline);
+            let st = css::compute(&d, &s);
+            tree_to_doc("https://www.test/", &d, Some(&st), false).blocks
+        };
+        assert_eq!(
+            styled(
+                "<style>.ad{display:none} nav li{display:inline} nav ul{list-style:none} .k{font-weight:700}\
+                 .up{text-transform:uppercase} .warn{color:red} .note::before{content:'Note: '} code{white-space:pre}</style>\
+                 <div class=ad>Buy</div><nav><ul><li>Home</li><li>About</li></ul></nav><p class=k>key <span class=up>loud</span></p>\
+                 <p>a <span class=warn>hot</span> <mark>m</mark></p><p class=note>x</p><ul style='list-style:none'><li>plain</li></ul>",
+                ""
+            ),
+            ["Home About", "**key LOUD**", "a {r|hot} {1|m}", "Note: x", "plain"]
+        );
     }
 }

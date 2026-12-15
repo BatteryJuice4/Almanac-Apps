@@ -1,0 +1,39 @@
+# themes: both
+# Browser (apps/browser.pda): page styles. A page with a linked sheet (fetched first) and its
+# own: a cookie banner and a wide-screen line hidden, a menu in a row without markers, red
+# bold text, an upper-case heading, ::before / ::after text, lines kept as written, a
+# highlight; then Options, Preferences... with page styles off: the same page plain.
+settime 2026-12-15T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /styled.html @HERE@/tests/data/browser/styled.html
+web serve www.test /site.css @HERE@/tests/data/browser/site.css
+wait 100
+app browser
+wait 100
+tap 200 24
+type www.test/styled.html
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 200
+web asked /site.css
+check bcss_styled_$THEME
+down 120 200                    # drag the page up
+move 120 120
+move 120 40
+up 120 40
+wait 50
+check bcss_styled2_$THEME
+key menu
+tap 140 8                       # Options
+wait 50
+tap 110 58                      # Preferences...
+wait 50
+check bcss_prefs_$THEME
+tap 14 46                       # Use page styles: off
+tap 20 229                      # OK: the page again, plain
+wait 200
+check bcss_plain_$THEME

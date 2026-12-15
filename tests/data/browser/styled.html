@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><title>Garden Club</title>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/print.css" media="print">
+<style>
+  .sale { color: #d00000; font-weight: bold }
+  h2 { text-transform: uppercase }
+  .menu { list-style: none }
+  .menu li { display: inline }
+  .tip::before { content: "Tip: " }
+  .poem { white-space: pre }
+  @media (min-width: 900px) { .wide-only { display: none } }
+  @media (max-width: 600px) { .desktop { display: none } }
+</style></head>
+<body>
+<ul class="menu"><li><a href="/">Home</a></li><li><a href="/events">Events</a></li><li><a href="/join">Join</a></li></ul>
+<div class="cookie-banner">We use cookies. Accept all?</div>
+<h1>Garden Club</h1>
+<h2>Spring meeting</h2>
+<p>Bring seedlings to swap. <span class="sale">Seeds half price</span> at the stall.</p>
+<p class="tip">Water in the evening, not at noon.</p>
+<p class="desktop">This line is for wide screens only.</p>
+<p class="poem">Roses by the gate,
+  lilies by the wall,
+    and the beans grow tallest of all.</p>
+<p hidden>A hidden paragraph.</p>
+<p>See <mark>Saturday</mark> at ten.</p>
+<ol class="steps"><li>Dig</li><li>Plant</li><li>Water</li></ol>
+</body></html>

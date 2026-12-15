@@ -34,7 +34,7 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `doc.rs` (a page: blocks, links as `l:N`, parts of 30 KB; `fold_into` keeps what the
   device's fonts draw (`drawn()`, the OS's docs/unicode.md) and maps the rest to ASCII,
   `search_key` is ASCII in lower case for searching and sorting), `url.rs` (RFC 3986 resolving), `feed.rs` (RSS 2.0, RSS 1.0,
-  Atom; finding a page's feed), `date.rs` (RFC 822 and ISO 8601 dates), `gopher.rs` (Gopher addresses, menus, text files). Used by Browser
+  Atom; finding a page's feed), `date.rs` (RFC 822 and ISO 8601 dates), `gopher.rs` (Gopher addresses, menus, text files), `dom.rs` (a page as a tree, 12,000 nodes at most), `css.rs` (the CSS that changes text: selectors, cascade, `@media` for a 360-pixel screen; rules indexed by their last id/class/tag, other declarations dropped); `html.rs` reads a page as it goes (`to_doc`) or walks a tree with its styles (`tree_to_doc`), and the two must agree on a page without CSS (its `trees_as_text` test). Used by Browser
   and Feeds (`apps/feeds.pda`; its file formats at the top of its `lib.rs`). Test pages
   in `tests/data/browser/` and `tests/data/feeds/`, served by the simulator's `web serve`.
 - `crates/dav` (CalDAV/CardDAV, no device calls): `xml.rs` (a small XML reader), `ms.rs`

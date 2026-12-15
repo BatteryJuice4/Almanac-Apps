@@ -226,11 +226,12 @@ impl Doc {
     }
 }
 
-/// A block's text without link targets and escapes; bold marks are left (Markdown).
+/// A block's text without link targets, spans and escapes; bold marks are left (Markdown).
 fn unmark(b: &str) -> String {
     let mut out = String::new();
     let mut it = b.chars().peekable();
     let mut in_link = false;
+    let mut spans = 0;
     while let Some(c) = it.next() {
         match c {
             '\\' => {
@@ -238,6 +239,12 @@ fn unmark(b: &str) -> String {
                     out.push(n);
                 }
             }
+            '{' if matches!(it.clone().nth(1), Some('|')) => {
+                it.next(); // a span's start: "{r|"
+                it.next();
+                spans += 1;
+            }
+            '}' if spans > 0 => spans -= 1,
             '[' => in_link = true,
             ']' if in_link => {
                 in_link = false;

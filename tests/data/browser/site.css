@@ -1,0 +1,4 @@
+/* the site's own sheet */
+.cookie-banner { display: none }
+.steps li::after { content: " \2713" }
+body { margin: 0; font-family: serif }
