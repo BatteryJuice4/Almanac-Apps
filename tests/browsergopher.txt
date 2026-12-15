@@ -1,0 +1,40 @@
+# themes: both
+# Browser (apps/browser.pda): Gopher. The simulator's gopher.test hole: its menu (info lines,
+# a text file, a submenu, a search, a link to the web, a file the Browser does not open), the
+# text file, a search asking for its words and its results, and the web link.
+settime 2026-12-15T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+wait 100
+app browser
+wait 100
+tap 200 24
+type gopher://gopher.test
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 100
+check bgopher_menu_$THEME
+tap 50 65                       # About this place: a text file
+wait 100
+check bgopher_text_$THEME
+tap 70 230                      # Back
+wait 600
+tap 50 108                      # Search the hole: its words first
+wait 50
+check bgopher_ask_$THEME
+type tea\n
+wait 100
+web asked tea
+check bgopher_found_$THEME
+tap 70 230                      # Back
+wait 600
+tap 40 152                      # A program: not opened
+wait 50
+check bgopher_file_$THEME
+wait 3000
+tap 50 130                      # The fake web: an https page
+wait 100
+check bgopher_web_$THEME

@@ -1,4 +1,4 @@
-//! Browser: web pages as text and Gemini capsules (pda.h revisions 29 and 30).
+//! Browser: web pages as text, Gemini capsules and Gopher holes (pda.h revisions 29 and 30).
 //!
 //! Pages are made into the text view's light Markdown by our own converters (`html`,
 //! `gem`, in the Apps repo's `crates/webtext`): headings, paragraphs, lists, quotes, bold, links, tables as lines. No CSS,
@@ -11,7 +11,7 @@
 
 extern crate alloc;
 
-use webtext::{doc, gem, html, url};
+use webtext::{doc, gem, gopher, html, url};
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -65,6 +65,7 @@ enum Nav {
 enum Loading {
     Web(i32),
     Gemini { id: i32, url: String, data: Vec<u8>, redirects: u32 },
+    Gopher { id: i32, target: gopher::Target, data: Vec<u8> },
 }
 
 struct Page {
@@ -141,7 +142,7 @@ fn error_doc(what: &str, why: &str) -> Doc {
 impl Browser {
     fn start_doc(&self) -> Doc {
         let mut d = Doc { title: String::from("Browser"), ..Doc::default() };
-        d.text("Type a web (https://) or Gemini (gemini://) address above and tap Go. Pages are shown as text.");
+        d.text("Type a web (https://), Gemini (gemini://) or Gopher (gopher://) address above and tap Go. Pages are shown as text.");
         d.blocks.push(String::from("## Bookmarks"));
         if self.bookmarks.is_empty() {
             d.text("None yet: open a page, then Page, Add Bookmark.");
@@ -187,7 +188,7 @@ impl Browser {
     fn stop(&mut self) {
         match self.loading.take() {
             Some((Loading::Web(id), ..)) => net::close(id),
-            Some((Loading::Gemini { id, .. }, ..)) => net::disconnect(id),
+            Some((Loading::Gemini { id, .. } | Loading::Gopher { id, .. }, ..)) => net::disconnect(id),
             None => {}
         }
         self.status("");
@@ -211,8 +212,16 @@ impl Browser {
                     return self.refused(u, e, nav);
                 }
             }
+            Some("gopher") => {
+                if let Err(e) = self.gopher(u, nav) {
+                    return self.refused(u, e, nav);
+                }
+                if self.loading.is_none() {
+                    return; // a search not asked for
+                }
+            }
             _ => {
-                dialog::status(Some("The Browser opens web and Gemini addresses only."), 0);
+                dialog::status(Some("The Browser opens web, Gemini and Gopher addresses only."), 0);
                 return;
             }
         }
@@ -226,6 +235,80 @@ impl Browser {
         let id = net::connect(&host, port, false, true)?;
         self.loading = Some((Loading::Gemini { id, url: u.to_string(), data: Vec::new(), redirects }, u.to_string(), nav));
         Ok(())
+    }
+
+    /// A gopher address: a search asks for its words first; files that are not text are refused.
+    fn gopher(&mut self, u: &str, nav: Nav) -> pda::Result<()> {
+        let Some(mut t) = gopher::parse(u) else {
+            return Err(pda::Error::Invalid);
+        };
+        let mut u = u.to_string();
+        match t.kind {
+            '0' | '1' | 'h' => {}
+            '7' if t.search.is_none() => {
+                let Some(q) = dialog::prompt("Browser", "Search for", "", dialog::Input::Text, 255) else {
+                    return Ok(());
+                };
+                u = gopher::with_search(&u, &q);
+                t.search = Some(q);
+            }
+            '7' => {}
+            _ => {
+                dialog::status(Some("That is a file, not a page: the Browser shows text only."), 0);
+                return Ok(());
+            }
+        }
+        let id = net::connect(&t.host, t.port, false, false)?;
+        self.loading = Some((Loading::Gopher { id, target: t, data: Vec::new() }, u, nav));
+        Ok(())
+    }
+
+    fn gopher_news(&mut self, id: i32, news: News) {
+        let Some((Loading::Gopher { id: gid, target, data }, ..)) = self.loading.as_mut() else {
+            return;
+        };
+        if *gid != id {
+            return;
+        }
+        let err = match news {
+            News::Open(Ok(())) => {
+                let _ = net::write(id, target.request().as_bytes());
+                return;
+            }
+            News::Data => {
+                let mut buf = [0u8; 2048];
+                while let Ok(n @ 1..) = net::read(id, &mut buf) {
+                    if data.len() + n > BODY_MAX as usize {
+                        break;
+                    }
+                    data.extend_from_slice(&buf[..n]);
+                }
+                return;
+            }
+            News::Open(Err(e)) | News::Closed(Some(e)) => Some(e),
+            News::Closed(None) => None,
+            _ => return,
+        };
+        net::disconnect(id);
+        let Some((Loading::Gopher { target, data, .. }, u, nav)) = self.loading.take() else {
+            return;
+        };
+        self.status("");
+        if let Some(e) = err {
+            if data.is_empty() {
+                return self.arrive(u, error_doc("Not loaded", net_words(e)), nav);
+            }
+        }
+        let text = String::from_utf8_lossy(&data);
+        let mut d = match target.kind {
+            '0' => gopher::text_to_doc(&text),
+            'h' => html::to_doc(&u, &text),
+            _ => gopher::menu_to_doc(&text),
+        };
+        if d.blocks.is_empty() {
+            d.text("The page is empty.");
+        }
+        self.arrive(u, d, nav);
     }
 
     fn refused(&mut self, u: &str, e: pda::Error, nav: Nav) {
@@ -519,7 +602,7 @@ impl Browser {
                 pda::alert(
                     AlertKind::Info,
                     "About Browser",
-                    "Browser 1.0 shows web pages as text, without pictures, styles or scripts, and reads Gemini capsules.",
+                    "Browser 1.1 shows web pages as text, without pictures, styles or scripts, and reads Gemini capsules and Gopher holes.",
                     "OK",
                 );
             }
@@ -604,7 +687,10 @@ impl App for Browser {
                 }
                 net::close(id);
             }
-            Event::Net { id, news } => self.gemini_news(id, news),
+            Event::Net { id, news } => match self.loading {
+                Some((Loading::Gopher { .. }, ..)) => self.gopher_news(id, news),
+                _ => self.gemini_news(id, news),
+            },
             Event::Control { id: GO, .. } => match url::from_typed(&ctl::field_text(URL_F)) {
                 Some(u) => self.go(&u, Nav::New),
                 None => dialog::status(Some("Type an address, such as example.org"), 0),

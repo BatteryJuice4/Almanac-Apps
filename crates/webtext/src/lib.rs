@@ -3,7 +3,7 @@
 //!
 //! - `doc`: a page as blocks of the text view's light Markdown, links as indexes, parts,
 //!   ASCII folding (the device's fonts draw ASCII only)
-//! - `html`, `gem`: HTML and Gemtext to a `Doc`
+//! - `html`, `gem`: HTML and Gemtext to a `Doc`; `gopher`: Gopher addresses, menus, text files
 //! - `url`: addresses typed and resolved (RFC 3986)
 //! - `feed`, `date`: RSS and Atom feeds, their dates
 #![no_std]
@@ -16,5 +16,6 @@ pub mod date;
 pub mod doc;
 pub mod feed;
 pub mod gem;
+pub mod gopher;
 pub mod html;
 pub mod url;
