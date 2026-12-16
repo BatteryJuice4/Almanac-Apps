@@ -56,7 +56,7 @@ pub struct Style {
     pub red: bool,
     /// A coloured background on an inline element: a highlight (`{1|...}`).
     pub mark: bool,
-    /// `text-align: center` (not shown yet: the text view has no centred lines).
+    /// `text-align: center`: the block's lines centred (`{c|`, text-view revision 43).
     pub center: bool,
 }
 
@@ -889,6 +889,12 @@ pub fn compute(dom: &Dom, sheet: &Sheet) -> Vec<Option<Style>> {
         }
         if tag == "mark" {
             st.mark = true; // the browser's own sheet
+        }
+        if crate::html::italic_tag(tag) {
+            st.italic = true;
+        }
+        if tag == "center" {
+            st.center = true;
         }
         if dom.attr(n, "hidden").is_some() {
             st.display = Display::None;

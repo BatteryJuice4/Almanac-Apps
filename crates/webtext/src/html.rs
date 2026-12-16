@@ -7,6 +7,8 @@
 //! `dom::Dom`, with the computed styles of `css::compute` if given (CSS's text-relevant
 //! rules: hidden elements, display, bold, text-transform, white-space, list markers,
 //! `::before` / `::after`, red text and highlighted backgrounds as the text view's spans).
+//! Italic (`<em>`, `font-style`) and centred blocks (`<center>`, `text-align`) use the text
+//! view's revision-43 spans `{i|` and `{c|`; older systems show them as plain text.
 use alloc::collections::BTreeSet;
 use alloc::format;
 use alloc::string::String;
@@ -175,6 +177,10 @@ struct Conv {
     spans_shown: usize,
     /// Scripts ran: `javascript:` links are kept.
     scripting: bool,
+    /// Centred blocks open (`<center>`, `text-align: center`).
+    center: u32,
+    /// Styles were computed: italic and centring come from them, not from the tags.
+    css: bool,
 }
 
 impl Conv {
@@ -325,6 +331,14 @@ impl Conv {
             for _ in 0..self.quote.min(1) {
                 b.push_str("> ");
             }
+            let centred = self.center > 0 && self.pre == 0;
+            let ct;
+            let t = if centred {
+                ct = format!("{{c|{}}}", t); // revision 43: the whole block centred
+                ct.as_str()
+            } else {
+                t
+            };
             if self.heading > 0 {
                 b.push_str(if self.heading == 1 { "# " } else { "## " });
                 b.push_str(t);
@@ -411,6 +425,11 @@ impl Conv {
                 }
             }
             "b" | "strong" => self.bold_on(),
+            t if italic_tag(t) && !self.css => self.span_on('i'),
+            "center" if !self.css => {
+                self.flush();
+                self.center += 1;
+            }
             "a" => {
                 self.close_link();
                 self.reopen_link = None;
@@ -481,6 +500,11 @@ impl Conv {
             "tr" => self.flush(),
             "th" => self.bold_off(),
             "b" | "strong" => self.bold_off(),
+            t if italic_tag(t) && !self.css => self.span_off(),
+            "center" if !self.css => {
+                self.flush();
+                self.center = self.center.saturating_sub(1);
+            }
             "a" => {
                 self.close_link();
                 self.reopen_link = None;
@@ -489,6 +513,11 @@ impl Conv {
             _ => {}
         }
     }
+}
+
+/// Elements shown in italic by their kind.
+pub fn italic_tag(t: &str) -> bool {
+    matches!(t, "em" | "i" | "cite" | "dfn" | "var")
 }
 
 pub fn parse_attrs(s: &str) -> Vec<(String, String)> {
@@ -576,6 +605,8 @@ fn conv(base: &str) -> Conv {
         spans: Vec::new(),
         spans_shown: 0,
         scripting: false,
+        center: 0,
+        css: false,
     }
 }
 
@@ -717,6 +748,7 @@ fn is_bold_tag(t: &str) -> bool {
 #[derive(Clone, Copy, Default)]
 struct Opened {
     bold: bool,
+    center: bool,
     pre: bool,
     spans: u8,
     gap: bool,
@@ -735,6 +767,7 @@ pub fn tree_to_doc(
 ) -> Doc {
     let mut c = conv(base);
     c.scripting = scripting;
+    c.css = styles.is_some();
     if let Some(t) = dom.find_tag("title") {
         c.title = dom.text_of(t).split_whitespace().collect::<Vec<_>>().join(" ");
     }
@@ -796,12 +829,18 @@ pub fn tree_to_doc(
                         c.bold_on();
                         o.bold = true;
                     }
+                    if st.center && !pst.is_some_and(|p| p.center) {
+                        c.flush();
+                        c.center += 1;
+                        o.center = true;
+                    }
                     if st.pre && !pst.is_some_and(|p| p.pre) && tag != "pre" {
                         c.flush();
                         c.pre += 1;
                         o.pre = true;
                     }
-                    for k in [st.red.then_some('r'), st.mark.then_some('1')].into_iter().flatten() {
+                    let italic = st.italic && !pst.is_some_and(|p| p.italic);
+                    for k in [st.red.then_some('r'), st.mark.then_some('1'), italic.then_some('i')].into_iter().flatten() {
                         c.span_on(k);
                         o.spans += 1;
                     }
@@ -830,6 +869,10 @@ pub fn tree_to_doc(
                 }
                 if opened.bold {
                     c.bold_off();
+                }
+                if opened.center {
+                    c.flush();
+                    c.center -= 1;
                 }
                 if opened.link {
                     c.close_link();
@@ -904,6 +947,30 @@ mod tests {
                 ""
             ),
             ["Home About", "**key LOUD**", "a {r|hot} {1|m}", "Note: x", "plain"]
+        );
+    }
+
+    #[test]
+    fn italic_and_centred() {
+        use crate::{css, dom};
+        let page = "<center><h1>Hi</h1><p>to <em>all</em></p></center><p>a <i>b</i> c</p>";
+        let want = ["# {c|Hi}", "{c|to {i|all}}", "a {i|b} c"];
+        assert_eq!(to_doc("https://www.test/", page).blocks, want);
+        let d = dom::parse(page);
+        assert_eq!(tree_to_doc("https://www.test/", &d, None, false, None).blocks, want);
+        // with CSS: the same from the browser's own sheet, and from the page's rules
+        let st = css::compute(&d, &css::Sheet::default());
+        assert_eq!(tree_to_doc("https://www.test/", &d, Some(&st), false, None).blocks, want);
+        let page = "<style>.t{text-align:center} .s{font-style:italic} em{font-style:normal}</style>\
+                    <div class=t>Title <span class=s>sub <b>x</b></span></div><p><em>plain</em></p>";
+        let d = dom::parse(page);
+        let mut sh = css::Sheet::default();
+        let (inline, _) = css::sheets_in(&d, "https://www.test/");
+        sh.add(&inline);
+        let st = css::compute(&d, &sh);
+        assert_eq!(
+            tree_to_doc("https://www.test/", &d, Some(&st), false, None).blocks,
+            ["{c|Title {i|sub **x**}}", "plain"]
         );
     }
 }
