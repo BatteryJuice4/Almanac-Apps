@@ -14,6 +14,8 @@ pub struct Doc {
     pub title: String,
     pub blocks: Vec<String>,
     pub links: Vec<String>,
+    /// The page's forms; their controls in the text link to `f:FORM.FIELD`.
+    pub forms: Vec<crate::form::Form>,
 }
 
 /// Latin-1's letters (U+00C0..U+00FF) as ASCII.
@@ -150,6 +152,31 @@ pub fn guard_start(block: &str) -> String {
 }
 
 impl Doc {
+    /// Shows form field (fi, ii)'s value again in its control's link (after the user
+    /// changed it). Returns whether the control was found.
+    pub fn refresh_control(&mut self, fi: usize, ii: usize) -> bool {
+        let Some(f) = self.forms.get(fi).and_then(|f| f.fields.get(ii)) else {
+            return false;
+        };
+        let mut text = String::new();
+        escape_into(&mut text, &crate::form::shown(f));
+        let target = alloc::format!("](f:{}.{})", fi, ii);
+        for b in self.blocks.iter_mut() {
+            let Some(end) = b.find(&target) else { continue };
+            // the link's '[': the nearest one before that no backslash escapes
+            let bytes = b.as_bytes();
+            let mut i = end;
+            while i > 0 {
+                i -= 1;
+                if bytes[i] == b'[' && (i == 0 || bytes[i - 1] != b'\\') {
+                    b.replace_range(i + 1..end, &text);
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
     pub fn link(&mut self, url: String) -> usize {
         self.links.push(url);
         self.links.len() - 1

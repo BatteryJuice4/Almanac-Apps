@@ -1,0 +1,56 @@
+# themes: both
+# Browser forms (apps/browser.pda/src/forms.rs, webtext's form): a page's controls as
+# links, a search box asking for its text and sending it (GET), and a sign-in form's
+# fields changed from its list (text, password, a check box, a list) and sent (POST).
+# Answers from the simulator's https://www.test/echo, which shows what came.
+settime 2026-12-16T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /forms.html @HERE@/tests/data/browser/forms.html
+wait 100
+app browser
+wait 100
+tap 200 24
+type www.test/forms.html
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 100
+check bforms_page_$THEME
+tap 50 70                       # the search box: asks for its text
+wait 50
+check bforms_search_$THEME
+type winter wrens\n             # sent with GET at once
+wait 150
+check bforms_found_$THEME
+tap 70 230                      # Back
+wait 150
+check bforms_back_$THEME
+wait 150
+tap 60 121                      # Name: asked, then the form's list of fields
+wait 50
+type Robin\n
+wait 50
+check bforms_list_$THEME
+tap 40 146                      # Password
+tap 30 220
+wait 50
+type hunter2\n
+wait 50
+tap 40 164                      # the check box
+tap 30 220
+wait 50
+tap 40 180                      # Region: its choices
+tap 30 220
+wait 50
+check bforms_choices_$THEME
+tap 40 178                      # North
+tap 30 220
+wait 50
+check bforms_filled_$THEME
+tap 40 196                      # Sign in: sent with POST
+tap 30 220
+wait 150
+check bforms_sent_$THEME

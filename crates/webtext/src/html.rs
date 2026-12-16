@@ -16,6 +16,7 @@ use alloc::vec::Vec;
 
 use crate::css::{Display, Style, Transform};
 use crate::doc::{escape_into, fold, guard_start, Doc};
+use crate::form::{self, Field, Kind as FieldKind};
 use crate::dom::{Dom, Kind};
 use crate::url;
 
@@ -181,12 +182,30 @@ struct Conv {
     center: u32,
     /// Styles were computed: italic and centring come from them, not from the tags.
     css: bool,
+    /// The form being read (an index into `d.forms`).
+    cur_form: Option<usize>,
+    /// A `<button>` whose text is its label: (form, field, text so far).
+    button_cap: Option<(usize, usize, String)>,
+    /// A `<label>` being read: (its `for`, its text, the field inside it).
+    label_cap: Option<(String, String, Option<(usize, usize)>)>,
+    /// Labels by the id they are for, and fields by id: matched at the end.
+    labels: Vec<(String, String)>,
+    field_ids: Vec<(String, usize, usize)>,
 }
 
 impl Conv {
     fn push_text(&mut self, s: &str) {
         if !self.skip.is_empty() {
             return;
+        }
+        if let Some((_, _, t)) = self.button_cap.as_mut() {
+            t.push_str(s); // a button's text is its label, not page text
+            return;
+        }
+        if let Some((_, t, _)) = self.label_cap.as_mut() {
+            if t.len() < 200 {
+                t.push_str(s);
+            }
         }
         if self.pre > 0 {
             let mut first = true;
@@ -362,6 +381,119 @@ impl Conv {
         self.space = false;
     }
 
+    /// Adds a field to the form being read; its place, or None outside a form.
+    fn add_field(&mut self, f: Field, attrs: &[(String, String)]) -> Option<(usize, usize)> {
+        let fi = self.cur_form?;
+        let fields = &mut self.d.forms[fi].fields;
+        if fields.len() >= form::FIELDS_MAX {
+            return None;
+        }
+        fields.push(f);
+        let ii = fields.len() - 1;
+        if let Some(id) = attr(attrs, "id").filter(|i| !i.is_empty()) {
+            self.field_ids.push((String::from(id), fi, ii));
+        }
+        if let Some((for_id, _, inner)) = self.label_cap.as_mut() {
+            if for_id.is_empty() && inner.is_none() {
+                *inner = Some((fi, ii));
+            }
+        }
+        Some((fi, ii))
+    }
+
+    /// Writes field (fi, ii)'s control into the line: a link to `f:FI.II`.
+    fn put_control(&mut self, fi: usize, ii: usize) {
+        if self.link.is_some() || !self.skip.is_empty() || self.button_cap.is_some() {
+            return; // never a link inside a link
+        }
+        let s = form::shown(&self.d.forms[fi].fields[ii]);
+        if s.is_empty() {
+            return;
+        }
+        self.open_pending();
+        if !self.line.is_empty() && !self.line.ends_with(' ') {
+            self.line.push(' '); // a control is a box: always apart from the text before it
+        }
+        self.line.push('[');
+        escape_into(&mut self.line, &s);
+        self.line.push_str(&format!("](f:{}.{})", fi, ii));
+        self.space = true;
+    }
+
+    fn field_label(attrs: &[(String, String)], fallback: &str) -> String {
+        for k in ["placeholder", "aria-label", "title"] {
+            if let Some(v) = attr(attrs, k).map(str::trim).filter(|v| !v.is_empty()) {
+                return String::from(v);
+            }
+        }
+        // a name such as "region": "Region"
+        let mut c = fallback.chars();
+        match c.next() {
+            Some(f) => f.to_uppercase().chain(c).collect(),
+            None => String::new(),
+        }
+    }
+
+    fn input(&mut self, attrs: &[(String, String)]) {
+        let ty = attr(attrs, "type").unwrap_or("text").trim().to_ascii_lowercase();
+        let kind = match ty.as_str() {
+            "hidden" => FieldKind::Hidden,
+            "password" => FieldKind::Password,
+            "checkbox" => FieldKind::Check,
+            "radio" => FieldKind::Radio,
+            "submit" | "image" => FieldKind::Submit,
+            "button" | "reset" | "file" | "color" | "range" => return,
+            _ => FieldKind::Text,
+        };
+        let name = String::from(attr(attrs, "name").unwrap_or(""));
+        let mut value = String::from(attr(attrs, "value").unwrap_or(""));
+        let label = match kind {
+            FieldKind::Submit => {
+                if value.is_empty() {
+                    value = String::from(attr(attrs, "alt").filter(|a| !a.is_empty()).unwrap_or("Submit"));
+                }
+                value.clone()
+            }
+            FieldKind::Check | FieldKind::Radio => {
+                Self::field_label(attrs, if name.is_empty() { "Choice" } else { &name })
+            }
+            _ => Self::field_label(attrs, if name.is_empty() { "Text" } else { &name }),
+        };
+        let checked = attr(attrs, "checked").is_some();
+        let f = Field { kind, name, value, label, options: Vec::new(), checked };
+        if let Some((fi, ii)) = self.add_field(f, attrs) {
+            self.put_control(fi, ii);
+        }
+    }
+
+    /// A `<textarea>` and its text.
+    fn textarea(&mut self, attrs: &[(String, String)], text: &str) {
+        if !self.skip.is_empty() {
+            return;
+        }
+        let name = String::from(attr(attrs, "name").unwrap_or(""));
+        let label = Self::field_label(attrs, if name.is_empty() { "Text" } else { &name });
+        let f = Field { kind: FieldKind::Area, name, value: String::from(text.trim_start_matches('\n')), label, options: Vec::new(), checked: false };
+        if let Some((fi, ii)) = self.add_field(f, attrs) {
+            self.put_control(fi, ii);
+        }
+    }
+
+    /// A `<select>` and its options: (shown, value, selected).
+    fn select(&mut self, attrs: &[(String, String)], opts: Vec<(String, String, bool)>) {
+        if !self.skip.is_empty() || opts.is_empty() {
+            return;
+        }
+        let name = String::from(attr(attrs, "name").unwrap_or(""));
+        let value = opts.iter().find(|o| o.2).unwrap_or(&opts[0]).1.clone();
+        let label = Self::field_label(attrs, if name.is_empty() { "Choice" } else { &name });
+        let options = opts.into_iter().take(200).map(|(s, v, _)| (s, v)).collect();
+        let f = Field { kind: FieldKind::Select, name, value, label, options, checked: false };
+        if let Some((fi, ii)) = self.add_field(f, attrs) {
+            self.put_control(fi, ii);
+        }
+    }
+
     fn start(&mut self, t: &str, attrs: &[(String, String)]) {
         if t == "body" {
             self.skip.retain(|s| s != "head");
@@ -423,6 +555,32 @@ impl Conv {
                 if t == "th" {
                     self.bold_on();
                 }
+            }
+            "form" => {
+                self.flush();
+                self.cur_form = None;
+                if self.d.forms.len() < form::FORMS_MAX {
+                    let action = form::action_url(&self.base, attr(attrs, "action").unwrap_or(""));
+                    let post = attr(attrs, "method").is_some_and(|m| m.trim().eq_ignore_ascii_case("post"));
+                    self.d.forms.push(form::Form { action, post, fields: Vec::new() });
+                    self.cur_form = Some(self.d.forms.len() - 1);
+                }
+            }
+            "input" => self.input(attrs),
+            "button" => {
+                let ty = attr(attrs, "type").unwrap_or("submit").trim().to_ascii_lowercase();
+                if ty == "submit" && self.button_cap.is_none() {
+                    let name = String::from(attr(attrs, "name").unwrap_or(""));
+                    let value = String::from(attr(attrs, "value").unwrap_or(""));
+                    let f = Field { kind: FieldKind::Submit, name, value, label: String::new(), options: Vec::new(), checked: false };
+                    if let Some((fi, ii)) = self.add_field(f, attrs) {
+                        self.button_cap = Some((fi, ii, String::new()));
+                    }
+                }
+            }
+            "label" => {
+                let for_id = String::from(attr(attrs, "for").unwrap_or(""));
+                self.label_cap = Some((for_id, String::new(), None));
             }
             "b" | "strong" => self.bold_on(),
             t if italic_tag(t) && !self.css => self.span_on('i'),
@@ -499,6 +657,30 @@ impl Conv {
             }
             "tr" => self.flush(),
             "th" => self.bold_off(),
+            "form" => {
+                self.flush();
+                self.cur_form = None;
+            }
+            "button" => {
+                if let Some((fi, ii, text)) = self.button_cap.take() {
+                    let t: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                    let f = &mut self.d.forms[fi].fields[ii];
+                    f.label = if !t.is_empty() { t } else if !f.value.is_empty() { f.value.clone() } else { String::from("Submit") };
+                    self.put_control(fi, ii);
+                }
+            }
+            "label" => {
+                if let Some((for_id, text, inner)) = self.label_cap.take() {
+                    let t: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                    if !t.is_empty() {
+                        if !for_id.is_empty() {
+                            self.labels.push((for_id, t));
+                        } else if let Some((fi, ii)) = inner {
+                            self.d.forms[fi].fields[ii].label = t;
+                        }
+                    }
+                }
+            }
             "b" | "strong" => self.bold_off(),
             t if italic_tag(t) && !self.css => self.span_off(),
             "center" if !self.css => {
@@ -570,6 +752,25 @@ pub fn parse_attrs(s: &str) -> Vec<(String, String)> {
     out
 }
 
+/// A `<select>`'s options in its inner HTML: (shown, value, selected).
+fn options_in(s: &str) -> Vec<(String, String, bool)> {
+    let mut out = Vec::new();
+    let low = s.to_ascii_lowercase();
+    let mut at = 0;
+    while let Some(p) = low[at..].find("<option") {
+        let start = at + p + 7;
+        let Some(gt) = s[start..].find('>') else { break };
+        let attrs = parse_attrs(&s[start..start + gt]);
+        let text_at = start + gt + 1;
+        let end = s[text_at..].find('<').map_or(s.len(), |e| text_at + e);
+        let text: String = entities(&s[text_at..end]).split_whitespace().collect::<Vec<_>>().join(" ");
+        let value = attr(&attrs, "value").map(String::from).unwrap_or_else(|| text.clone());
+        out.push((text, value, attr(&attrs, "selected").is_some()));
+        at = end;
+    }
+    out
+}
+
 /// Where `</name` starts in s (any case), or s's length.
 pub fn find_end_tag(s: &str, name: &str) -> usize {
     let b = s.as_bytes();
@@ -607,6 +808,11 @@ fn conv(base: &str) -> Conv {
         scripting: false,
         center: 0,
         css: false,
+        cur_form: None,
+        button_cap: None,
+        label_cap: None,
+        labels: Vec::new(),
+        field_ids: Vec::new(),
     }
 }
 
@@ -662,8 +868,20 @@ pub fn to_doc(base: &str, html: &str) -> Doc {
             continue;
         }
         let attrs = parse_attrs(&inner[name_end..]);
+        if name == "select" {
+            let e = find_end_tag(rest, "select");
+            c.select(&attrs, options_in(&rest[..e]));
+            rest = &rest[e..];
+            if let Some(gt) = rest.find('>') {
+                rest = &rest[gt + 1..];
+            }
+            continue;
+        }
         if matches!(name.as_str(), "script" | "style" | "textarea" | "title" | "xmp") {
             let e = find_end_tag(rest, &name);
+            if name == "textarea" {
+                c.textarea(&attrs, &entities(&rest[..e]));
+            }
             if name == "title" && c.title.is_empty() {
                 c.title = entities(&rest[..e]).split_whitespace().collect::<Vec<_>>().join(" ");
             } else if name == "xmp" {
@@ -688,6 +906,11 @@ pub fn to_doc(base: &str, html: &str) -> Doc {
 
 fn finish(mut c: Conv) -> Doc {
     c.flush();
+    for (id, fi, ii) in core::mem::take(&mut c.field_ids) {
+        if let Some((_, t)) = c.labels.iter().find(|(f, _)| *f == id) {
+            c.d.forms[fi].fields[ii].label = t.clone();
+        }
+    }
     c.d.title = fold(&c.title);
     if c.d.title.is_empty() {
         if let Some(h) = c.d.blocks.iter().find(|b| b.starts_with("# ")) {
@@ -793,6 +1016,24 @@ pub fn tree_to_doc(
                 let Some(tag) = as_tag(t, st) else {
                     continue;
                 };
+                if tag == "select" {
+                    let mut opts = Vec::new();
+                    for d in dom.descendants(n) {
+                        if let Kind::Element { tag: ot, attrs: oa } = &dom.nodes[d].kind {
+                            if ot == "option" {
+                                let text: String = dom.text_of(d).split_whitespace().collect::<Vec<_>>().join(" ");
+                                let value = attr(oa, "value").map(String::from).unwrap_or_else(|| text.clone());
+                                opts.push((text, value, attr(oa, "selected").is_some()));
+                            }
+                        }
+                    }
+                    c.select(attrs, opts);
+                    continue;
+                }
+                if tag == "textarea" {
+                    c.textarea(attrs, &dom.text_of(n));
+                    continue;
+                }
                 if skipped(tag) || tag == "title" || (tag == "noscript" && scripting) {
                     continue;
                 }
@@ -948,6 +1189,39 @@ mod tests {
             ),
             ["Home About", "**key LOUD**", "a {r|hot} {1|m}", "Note: x", "plain"]
         );
+    }
+
+    #[test]
+    fn forms() {
+        use crate::{dom, form::Kind as K};
+        let page = "<form action='/find' method=get><input type=hidden name=lang value=en>\
+                    <label for=q>Search the site</label> <input id=q name=q placeholder='Words'>\
+                    <button>Go <b>now</b></button></form>\
+                    <form method=POST><p><label><input type=checkbox name=keep checked> Remember me</label>\
+                    <input type=password name=pw> <select name=size><option value=s>Small<option value=l selected>Large</select>\
+                    <textarea name=note>Hi [there]</textarea> <input type=submit value='Sign in'></p></form>\
+                    <input name=loose>";
+        for d in [to_doc("https://s.test/a/", page), tree_to_doc("https://s.test/a/", &dom::parse(page), None, false, None)] {
+            assert_eq!(
+                d.blocks,
+                [
+                    "Search the site [\\[ Words \\]](f:0.1) [\\[ Go now \\]](f:0.2)",
+                    "[\\[x\\]](f:1.0) Remember me [\\[ Pw \\]](f:1.1) [\\[ Large v \\]](f:1.2) [\\[ Hi \\[there\\] \\]](f:1.3) [\\[ Sign in \\]](f:1.4)"
+                ]
+            );
+            assert_eq!(d.forms.len(), 2);
+            let f = &d.forms[0];
+            assert_eq!((f.action.as_str(), f.post), ("https://s.test/find", false));
+            assert_eq!(f.fields[1].label, "Search the site");
+            assert_eq!(f.single_text(), Some(1));
+            let g = &d.forms[1];
+            assert_eq!((g.action.as_str(), g.post), ("https://s.test/a/", true));
+            let kinds: Vec<K> = g.fields.iter().map(|x| x.kind).collect();
+            assert_eq!(kinds, [K::Check, K::Password, K::Select, K::Area, K::Submit]);
+            assert!(g.fields[0].checked && g.fields[0].label == "Remember me");
+            assert_eq!(g.fields[2].value, "l");
+            assert_eq!(g.submission(Some(4)).1.unwrap(), "keep=on&pw=&size=l&note=Hi+%5Bthere%5D");
+        }
     }
 
     #[test]

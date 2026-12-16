@@ -36,6 +36,8 @@ use pda::{settings, AlertKind, App, Event, Font};
 
 use doc::{escape, fold, Doc};
 
+mod forms;
+
 const URL_F: u16 = 1;
 const GO: u16 = 2;
 const VIEW: u16 = 3;
@@ -912,7 +914,7 @@ impl Browser {
                 pda::alert(
                     AlertKind::Info,
                     "About Browser",
-                    "Browser 1.2 shows web pages as text, without pictures, following their styles where they change the text and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
+                    "Browser 1.4 shows web pages as text, without pictures, following their styles where they change the text, filling in their forms and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
                     "OK",
                 );
             }
@@ -924,6 +926,10 @@ impl Browser {
         let Some(t) = ctl::link(VIEW, n) else {
             return;
         };
+        if let Some(f) = t.strip_prefix("f:") {
+            let f = f.to_string();
+            return self.form_tap(&f);
+        }
         if let Some(p) = t.strip_prefix("p:").and_then(|p| p.parse().ok()) {
             self.page.part = p;
             let _ = ctl::set_long_text(VIEW, &self.page.doc.part_text(p));
