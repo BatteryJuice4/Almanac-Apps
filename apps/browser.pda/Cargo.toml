@@ -12,6 +12,7 @@ path = "src/lib.rs"
 [dependencies]
 pda = { path = "../../rust/pda" }
 webtext = { path = "../../crates/webtext" }
+picview = { path = "../../crates/picview" }
 js = { path = "../../crates/js" }
 
 # Its own workspace, wherever the folder is.

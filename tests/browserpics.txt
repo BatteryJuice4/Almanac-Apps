@@ -1,0 +1,31 @@
+# themes: both
+# Browser pictures (crates/picview, webtext's <img> links): a page's pictures as links
+# (decoration and tracking pixels left out), a JPEG fetched when tapped and shown in the
+# system's picture view with Done, and a GIF refused with a reason.
+settime 2026-12-16T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /art/pictures.html @HERE@/tests/data/browser/pictures.html
+web serve www.test /art/still_life.jpg @HERE@/tests/data/browser/still_life.jpg
+web serve www.test /dot.gif @HERE@/tests/data/browser/dot.gif
+wait 100
+app browser
+wait 100
+tap 200 24
+type www.test/art/pictures.html
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 100
+check bpics_page_$THEME
+tap 40 109                      # the picture: fetched and shown
+wait 150
+check bpics_shown_$THEME
+tap 20 230                      # Done: the page again
+wait 50
+check bpics_back_$THEME
+tap 40 147                      # a GIF: refused with a reason
+wait 150
+check bpics_gif_$THEME

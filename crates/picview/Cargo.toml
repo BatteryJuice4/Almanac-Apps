@@ -1,0 +1,13 @@
+[package]
+name = "picview"
+description = "Pictures from the web for Almanac card apps: fetched on request, shown in the system's picture view"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+
+# Its own workspace: the apps use it by path.
+[workspace]

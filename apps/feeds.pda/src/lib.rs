@@ -41,6 +41,8 @@ const B_PAGE: u16 = 7;
 const B_NEXT: u16 = 8;
 const STATUS: u16 = 9;
 const INFO: u16 = 10;
+const PIC_VIEW: u16 = 11;
+const PIC_DONE: u16 = 12;
 
 const M_ADD: u16 = 1;
 const M_CHECK_ALL: u16 = 2;
@@ -97,6 +99,8 @@ struct Feeds {
     /// Feeds still to check (numbers), and how many items were new.
     queue: Vec<u32>,
     found: usize,
+    /// An item's picture, fetched when asked for and shown over it.
+    pics: picview::Viewer,
 }
 
 fn hash(s: &str) -> u64 {
@@ -220,7 +224,8 @@ impl Feeds {
         pda::screen().height - 18
     }
 
-    fn base_controls(&self, title: &str) {
+    fn base_controls(&mut self, title: &str) {
+        self.pics.forget();
         ctl::clear();
         pda::title(title);
     }
@@ -421,13 +426,39 @@ impl Feeds {
             let _ = ctl::set_long_text(VIEW, &self.doc.part_text(p));
             ctl::draw(VIEW);
         } else if let Some(u) = t.strip_prefix("l:").and_then(|i| i.parse::<usize>().ok()).and_then(|i| self.doc.links.get(i)).cloned() {
+            if let Some(p) = picview::target(&u) {
+                match self.pics.fetch(p) {
+                    Ok(()) => self.status("Loading picture..."),
+                    Err(why) => dialog::status(Some(&why), 0),
+                }
+                return;
+            }
             self.open_page(&u);
+        }
+    }
+
+    /// The item's picture came (or not).
+    fn picture_done(&mut self, id: i32) {
+        let mut hide = alloc::vec![VIEW, B_DONE, STATUS];
+        if self.page_url.is_some() || !self.items[self.item].link.is_empty() {
+            hide.push(B_PAGE);
+        }
+        let pos = self.rows.iter().position(|r| *r == self.item);
+        if pos.is_some_and(|p| p + 1 < self.rows.len()) {
+            hide.push(B_NEXT);
+        }
+        let title = self.feeds[self.cur].title.clone();
+        let _ = ctl::set_text(STATUS, "");
+        if let Some(Err(why)) = self.pics.net_done(id, &hide, &title) {
+            ctl::draw(STATUS);
+            dialog::status(Some(&why), 0);
         }
     }
 
     // ---- The network -----------------------------------------------------------------
 
     fn stop(&mut self) {
+        self.pics.stop();
         if let Some((id, ..)) = self.loading.take() {
             net::close(id);
         }
@@ -606,6 +637,7 @@ impl Feeds {
     // ---- Menus and controls ----------------------------------------------------------
 
     fn menu(&mut self, id: u16) {
+        self.pics.close();
         match id {
             M_ADD => self.add(),
             M_CHECK_ALL => {
@@ -784,6 +816,7 @@ impl App for Feeds {
             loading: None,
             queue: Vec::new(),
             found: 0,
+            pics: picview::Viewer::new(PIC_VIEW, PIC_DONE),
         };
         f.show_feeds(Some(0));
         if settings::switch("check_open") && !f.feeds.is_empty() {
@@ -794,7 +827,9 @@ impl App for Feeds {
 
     fn event(&mut self, e: &Event) {
         match *e {
+            Event::Net { id, news: News::Done(_) } if self.pics.fetching() == Some(id) => self.picture_done(id),
             Event::Net { id, news: News::Done(_) } => self.done(id),
+            Event::Control { id, .. } if self.pics.control(id) => {}
             Event::Control { id, value, .. } => self.control(id, value),
             Event::RowMenu { row, item, .. } if row >= 0 => self.row_menu(row as usize, item),
             Event::Menu(id) => self.menu(id),

@@ -8,6 +8,7 @@ version = "1.0.0"
 dependencies = [
  "js",
  "pda",
+ "picview",
  "webtext",
 ]
 
@@ -52,6 +53,13 @@ dependencies = [
 [[package]]
 name = "pda-sys"
 version = "0.1.0"
+
+[[package]]
+name = "picview"
+version = "1.0.0"
+dependencies = [
+ "pda",
+]
 
 [[package]]
 name = "shlex"

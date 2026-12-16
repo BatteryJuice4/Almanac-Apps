@@ -1,8 +1,8 @@
 # themes: both
 # Feeds (apps/feeds.pda, Rust): adding an RSS feed by its address and an Atom feed found
 # from a web site's page, the feeds with their new items, a feed's items, an item as
-# text, its own page, the next item, row menus (mark unread, rename), checking for new
-# items, and Save for Reader. Feeds from tests/data/feeds via `web serve`.
+# text, its picture (crates/picview), its own page, the next item, row menus (mark
+# unread, rename), checking for new items, and Save for Reader. Feeds from tests/data/feeds via `web serve`.
 settime 2026-12-09T09:00
 copydir @BUILT@/feeds.pda /sd/PDA/apps/feeds.pda
 usb connect
@@ -12,6 +12,7 @@ web serve www.test /hedge.xml @HERE@/tests/data/feeds/hedge.xml application/rss+
 web serve www.test /diary/ @HERE@/tests/data/feeds/diary.html
 web serve www.test /diary/feed.atom @HERE@/tests/data/feeds/notes.atom application/atom+xml
 web serve www.test /wrens.html @HERE@/tests/data/feeds/wrens.html
+web serve www.test /wren.jpg @HERE@/tests/data/browser/still_life.jpg
 wait 100
 app feeds
 wait 100
@@ -34,6 +35,11 @@ check feeds_items_$THEME
 tap 60 25                       # Winter wrens
 wait 100
 check feeds_item_$THEME
+tap 40 197                      # its picture, shown over it
+wait 150
+check feeds_picture_$THEME
+tap 20 230                      # Done: the item again
+wait 50
 tap 90 229                      # Open Page
 wait 300
 check feeds_page_$THEME

@@ -607,7 +607,23 @@ impl Conv {
             }
             "img" => {
                 let alt = attr(attrs, "alt").unwrap_or("").trim();
-                if !alt.is_empty() {
+                // a picture worth offering: a real address, not a tracking pixel, not marked
+                // as decoration (alt="", aria-hidden), not inside a link (the link wins)
+                let src = attr(attrs, "src").filter(|s| !s.trim().is_empty()).or_else(|| attr(attrs, "data-src")).unwrap_or("").trim();
+                let size = |k| attr(attrs, k).and_then(|v| v.trim().trim_end_matches("px").parse::<u32>().ok());
+                let tiny = size("width").is_some_and(|w| w <= 2) || size("height").is_some_and(|h| h <= 2);
+                let decor = attr(attrs, "alt").is_some_and(|a| a.trim().is_empty()) || attr(attrs, "aria-hidden") == Some("true");
+                let sch = url::scheme(src);
+                let offer = !src.is_empty() && !tiny && !decor && self.link.is_none() && self.button_cap.is_none()
+                    && matches!(sch.as_deref(), None | Some("http" | "https"));
+                if offer {
+                    let label = if alt.is_empty() { String::from("Picture") } else { format!("Picture: {}", form::short(alt, 40)) };
+                    self.space = true; // a box: apart from the text before it
+                    self.open_link(format!("img:{}", url::resolve(&self.base, src)));
+                    self.push_text(&label);
+                    self.close_link();
+                    self.space = true;
+                } else if !alt.is_empty() && !tiny {
                     if self.link.is_some() {
                         self.push_text(alt);
                     } else {
@@ -1189,6 +1205,20 @@ mod tests {
             ),
             ["Home About", "**key LOUD**", "a {r|hot} {1|m}", "Note: x", "plain"]
         );
+    }
+
+    #[test]
+    fn pictures() {
+        let page = "<p>A wren <img src='/w.jpg' alt='The wren on a post'> sings.\
+                    <img src='p.gif' width=1 height=1 alt='x'><img src='/logo.png' alt=''>\
+                    <img data-src='lazy.png'> <a href='/big'><img src='t.png' alt='Bigger'></a>\
+                    <img src='data:image/png;base64,AAAA' alt='Dot'></p>";
+        let d = to_doc("https://b.test/n/", page);
+        assert_eq!(
+            d.blocks,
+            ["A wren [Picture: The wren on a post](l:0) sings. [Picture](l:1) [Bigger](l:2) \\[Dot\\]"]
+        );
+        assert_eq!(d.links, ["img:https://b.test/w.jpg", "img:https://b.test/n/lazy.png", "https://b.test/big"]);
     }
 
     #[test]

@@ -519,8 +519,14 @@ mod tests {
     use super::*;
 
     /// tests/data/dict/tiny-wn.xml through tools/mkdict.py, into build/; the committed
-    /// copy the screen tests use must be the same.
+    /// copy the screen tests use must be the same. Made once: the tests run at the same
+    /// time, and two writing the one file could read it half written.
     fn tiny() -> Vec<u8> {
+        static MADE: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+        MADE.get_or_init(make_tiny).clone()
+    }
+
+    fn make_tiny() -> Vec<u8> {
         let here = env!("CARGO_MANIFEST_DIR");
         let out = std::format!("{}/../../build/tiny-test.dict", here);
         let ok = std::process::Command::new("python3")

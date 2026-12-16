@@ -11,6 +11,7 @@ path = "src/lib.rs"
 [dependencies]
 pda = { path = "../../rust/pda" }
 webtext = { path = "../../crates/webtext" }
+picview = { path = "../../crates/picview" }
 
 # Its own workspace (cargo-pda sets the profiles).
 [workspace]

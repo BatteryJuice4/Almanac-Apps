@@ -45,6 +45,8 @@ const BACK: u16 = 4;
 const FWD: u16 = 5;
 const HOME_B: u16 = 6;
 const STATUS: u16 = 7;
+const PIC_VIEW: u16 = 8;
+const PIC_DONE: u16 = 9;
 
 const M_RELOAD: u16 = 1;
 const M_STOP: u16 = 2;
@@ -149,6 +151,8 @@ struct Browser {
     sheet: Option<css::Sheet>,
     /// Sites whose scripts are on or off whatever the setting says.
     js_sites: Vec<(String, String)>,
+    /// A page's picture, fetched when asked for and shown over the page.
+    pics: picview::Viewer,
 }
 
 /// Page styles: on unless switched off (and on for systems without settings pages).
@@ -242,8 +246,8 @@ impl Browser {
         ctl::draw(STATUS);
     }
 
-    fn show_page(&mut self) {
-        let _ = ctl::set_text(URL_F, if self.page.url == START { "" } else { &self.page.url });
+    /// The page's title for the title bar.
+    fn page_title(&self) -> String {
         let mut title = if self.page.doc.title.is_empty() { url::short(&self.page.url).to_string() } else { self.page.doc.title.clone() };
         if title.len() > 24 {
             let mut cut = 21;
@@ -253,7 +257,13 @@ impl Browser {
             title.truncate(cut);
             title.push_str("...");
         }
-        pda::title(&title);
+        title
+    }
+
+    fn show_page(&mut self) {
+        self.pics.close();
+        let _ = ctl::set_text(URL_F, if self.page.url == START { "" } else { &self.page.url });
+        pda::title(&self.page_title());
         let _ = ctl::set_long_text(VIEW, &self.page.doc.part_text(self.page.part));
         let _ = ctl::show(BACK, !self.back.is_empty());
         let _ = ctl::show(FWD, !self.fwd.is_empty());
@@ -261,7 +271,34 @@ impl Browser {
         pda::form_draw();
     }
 
+    /// Fetches a page's picture (a link to img:URL) to show it over the page.
+    fn picture(&mut self, u: &str) {
+        self.stop();
+        match self.pics.fetch(u) {
+            Ok(()) => self.status("Loading picture..."),
+            Err(why) => dialog::status(Some(&why), 0),
+        }
+    }
+
+    fn picture_done(&mut self, id: i32) {
+        // the page's own controls, those showing, hidden while the picture is shown
+        let mut hide = alloc::vec![URL_F, GO, VIEW, HOME_B, STATUS];
+        if !self.back.is_empty() {
+            hide.push(BACK);
+        }
+        if !self.fwd.is_empty() {
+            hide.push(FWD);
+        }
+        let title = self.page_title();
+        let _ = ctl::set_text(STATUS, ""); // drawn when the page is shown again
+        if let Some(Err(why)) = self.pics.net_done(id, &hide, &title) {
+            ctl::draw(STATUS);
+            dialog::status(Some(&why), 0);
+        }
+    }
+
     fn stop(&mut self) {
+        self.pics.stop();
         match self.loading.take() {
             Some((Loading::Web(id), ..)) => net::close(id),
             Some((Loading::Styles(w), ..)) => net::close(w.id),
@@ -795,6 +832,7 @@ impl Browser {
     }
 
     fn menu(&mut self, id: u16) {
+        self.pics.close(); // the page again, whatever the menu item does
         match id {
             M_RELOAD => {
                 let u = self.page.url.clone();
@@ -914,7 +952,7 @@ impl Browser {
                 pda::alert(
                     AlertKind::Info,
                     "About Browser",
-                    "Browser 1.4 shows web pages as text, without pictures, following their styles where they change the text, filling in their forms and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
+                    "Browser 1.4 shows web pages as text, their pictures (PNG and JPEG) when you tap them, following their styles where they change the text, filling in their forms and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
                     "OK",
                 );
             }
@@ -935,6 +973,10 @@ impl Browser {
             let _ = ctl::set_long_text(VIEW, &self.page.doc.part_text(p));
             ctl::draw(VIEW);
         } else if let Some(u) = t.strip_prefix("l:").and_then(|i| i.parse::<usize>().ok()).and_then(|i| self.page.doc.links.get(i)).cloned() {
+            if let Some(p) = picview::target(&u) {
+                let p = p.to_string();
+                return self.picture(&p);
+            }
             if let Some(n) = u.strip_prefix("js:").and_then(|n| n.parse::<usize>().ok()) {
                 return self.tap_action(n);
             }
@@ -997,6 +1039,7 @@ impl App for Browser {
             engine: None,
             sheet: None,
             js_sites: read_list("js_sites.txt"),
+            pics: picview::Viewer::new(PIC_VIEW, PIC_DONE),
         };
         b.page.doc = b.start_doc();
         b.show_page();
@@ -1009,6 +1052,10 @@ impl App for Browser {
 
     fn event(&mut self, e: &Event) {
         match *e {
+            Event::Net { id, news: News::Done(_) } if self.pics.fetching() == Some(id) => {
+                self.picture_done(id);
+            }
+            Event::Control { id, .. } if self.pics.control(id) => {}
             Event::Net { id, news: News::Done(_) } => {
                 if let Some((Loading::Web(lid), ..)) = &self.loading {
                     if *lid == id {
