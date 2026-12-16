@@ -1004,7 +1004,32 @@ pub fn tree_to_doc(
     scripting: bool,
     actions: Option<&BTreeSet<usize>>,
 ) -> Doc {
+    walk_tree(base, dom, 0, styles, scripting, actions, false)
+}
+
+/// The article at element `root` (`article::find`) as a document: the page's title, the
+/// article's text, without menus, asides, footers and forms inside it, and without
+/// scripts' buttons.
+pub fn article_doc(base: &str, dom: &Dom, root: usize, styles: Option<&[Option<Style>]>) -> Doc {
+    walk_tree(base, dom, root, styles, false, None, true)
+}
+
+fn walk_tree(
+    base: &str,
+    dom: &Dom,
+    root: usize,
+    styles: Option<&[Option<Style>]>,
+    scripting: bool,
+    actions: Option<&BTreeSet<usize>>,
+    article: bool,
+) -> Doc {
     let mut c = conv(base);
+    if article {
+        // the page's <base> still counts for the article's links
+        if let Some(b) = dom.find_tag("base").and_then(|n| dom.attr(n, "href")) {
+            c.base = url::resolve(base, b);
+        }
+    }
     c.scripting = scripting;
     c.css = styles.is_some();
     if let Some(t) = dom.find_tag("title") {
@@ -1012,7 +1037,7 @@ pub fn tree_to_doc(
     }
     let style = |n: usize| styles.and_then(|s| s.get(n)).and_then(|s| s.as_ref());
     // (node, entering, the tag taken, what was opened)
-    let mut stack: Vec<(usize, bool, &str, Opened)> = alloc::vec![(0, true, "", Opened::default())];
+    let mut stack: Vec<(usize, bool, &str, Opened)> = alloc::vec![(root, true, "", Opened::default())];
     while let Some((n, enter, tag, opened)) = stack.pop() {
         match &dom.nodes[n].kind {
             Kind::Document => {
@@ -1032,6 +1057,9 @@ pub fn tree_to_doc(
                 let Some(tag) = as_tag(t, st) else {
                     continue;
                 };
+                if article && crate::article::left_out(t) {
+                    continue;
+                }
                 if tag == "select" {
                     let mut opts = Vec::new();
                     for d in dom.descendants(n) {

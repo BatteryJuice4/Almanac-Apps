@@ -21,7 +21,7 @@
 
 extern crate alloc;
 
-use webtext::{css, doc, dom, gem, gopher, html, url};
+use webtext::{article, css, doc, dom, gem, gopher, html, url};
 
 use alloc::collections::BTreeSet;
 
@@ -64,6 +64,7 @@ const M_COOKIES: u16 = 22;
 const M_ABOUT: u16 = 23;
 const M_PREFS: u16 = 24;
 const M_JS_SITE: u16 = 6;
+const M_ARTICLE: u16 = 7;
 
 const START: &str = "about:start";
 const HISTORY_MAX: usize = 50;
@@ -153,6 +154,10 @@ struct Browser {
     js_sites: Vec<(String, String)>,
     /// A page's picture, fetched when asked for and shown over the page.
     pics: picview::Viewer,
+    /// Article View: web pages shown as their main article only (until turned off).
+    article: bool,
+    /// What the status line says once the page loading is shown.
+    note: Option<&'static str>,
 }
 
 /// Page styles: on unless switched off (and on for systems without settings pages).
@@ -299,6 +304,7 @@ impl Browser {
 
     fn stop(&mut self) {
         self.pics.stop();
+        self.note = None;
         match self.loading.take() {
             Some((Loading::Web(id), ..)) => net::close(id),
             Some((Loading::Styles(w), ..)) => net::close(w.id),
@@ -471,6 +477,9 @@ impl Browser {
             write_list("history.txt", &self.history);
         }
         self.show_page();
+        if let Some(n) = self.note.take() {
+            self.status(n);
+        }
     }
 
     fn web_done(&mut self, id: i32, u: String, nav: Nav) {
@@ -487,6 +496,17 @@ impl Browser {
         let u = if final_url.is_empty() { u } else { final_url };
         let ty = a.content_type.to_ascii_lowercase();
         let is_html = ty.starts_with("text/html") || ty.starts_with("application/xhtml") || (ty.is_empty() && a.body.starts_with(b"<"));
+        if is_html && self.article {
+            if a.body.len() <= DOM_MAX {
+                let tree = dom::parse(&html::decode(&a.body, &a.content_type));
+                if let Some(n) = article::find(&tree).filter(|_| !tree.cut) {
+                    let d = html::article_doc(&u, &tree, n, None);
+                    self.note = Some("Article View");
+                    return self.finish_web(u, d, a.status, nav);
+                }
+            }
+            self.note = Some("No article"); // the whole page, then
+        }
         if is_html && (css_on() || self.js_on(&u)) && a.body.len() <= DOM_MAX {
             let text = html::decode(&a.body, &a.content_type);
             drop(a.body);
@@ -834,6 +854,18 @@ impl Browser {
     fn menu(&mut self, id: u16) {
         self.pics.close(); // the page again, whatever the menu item does
         match id {
+            M_ARTICLE => {
+                self.article = !self.article;
+                let u = self.page.url.clone();
+                if matches!(url::scheme(&u).as_deref(), Some("http" | "https")) {
+                    self.go(&u, Nav::Reload);
+                    if !self.article && self.loading.is_some() {
+                        self.note = Some("Whole page");
+                    }
+                } else {
+                    dialog::status(Some(if self.article { "Article View on, for web pages" } else { "Article View off" }), 0);
+                }
+            }
             M_RELOAD => {
                 let u = self.page.url.clone();
                 self.go(&u, Nav::Reload);
@@ -952,7 +984,7 @@ impl Browser {
                 pda::alert(
                     AlertKind::Info,
                     "About Browser",
-                    "Browser 1.4 shows web pages as text, their pictures (PNG and JPEG) when you tap them, following their styles where they change the text, filling in their forms and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
+                    "Browser 1.4 shows web pages as text, their pictures (PNG and JPEG) when you tap them, following their styles where they change the text, filling in their forms, showing only their article if you ask, and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
                     "OK",
                 );
             }
@@ -1002,6 +1034,7 @@ impl App for Browser {
             ("Page", M_BOOKMARK, "Add Bookmark", Some('D')),
             ("Page", M_SAVE, "Save for Reader", None),
             ("Page", M_JS_SITE, "JavaScript on This Site...", None),
+            ("Page", M_ARTICLE, "Article View", None),
             ("Go", M_HOME, "Home", None),
             ("Go", M_BOOKMARKS, "Bookmarks...", Some('B')),
             ("Go", M_HISTORY, "History...", Some('H')),
@@ -1040,6 +1073,8 @@ impl App for Browser {
             sheet: None,
             js_sites: read_list("js_sites.txt"),
             pics: picview::Viewer::new(PIC_VIEW, PIC_DONE),
+            article: false,
+            note: None,
         };
         b.page.doc = b.start_doc();
         b.show_page();

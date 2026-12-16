@@ -1,0 +1,39 @@
+# themes: both
+# Browser's Article View (webtext's article): a news page whole, then only its story
+# (no masthead, sidebar, comments or footer), then whole again.
+settime 2026-12-16T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /news/hedge.html @HERE@/tests/data/browser/news.html
+wait 100
+app browser
+wait 100
+tap 200 24
+type www.test/news/hedge.html
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 100
+check barticle_whole_$THEME
+key menu
+wait 50
+check barticle_menu_$THEME
+tap 40 122                      # Article View: the story only
+wait 150
+check barticle_story_$THEME
+key menu
+wait 50
+tap 40 122                      # off: the whole page again
+wait 150
+check barticle_off_$THEME
+web serve www.test /short.html @HERE@/tests/data/browser/page2.html
+key menu
+wait 50
+tap 40 122                      # on again; a page with no article is shown whole
+tap 200 24
+type \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\bwww.test/short.html
+tap 218 24
+wait 150
+check barticle_none_$THEME

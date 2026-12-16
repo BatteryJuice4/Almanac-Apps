@@ -5,6 +5,7 @@
 //!   ASCII folding (the device's fonts draw ASCII only)
 //! - `html`, `gem`: HTML and Gemtext to a `Doc`; `gopher`: Gopher addresses, menus, text files
 //! - `dom`, `css`: a page as a tree, and the CSS that changes its text
+//! - `article`: a page's main article (the Browser's Article View)
 //! - `url`: addresses typed and resolved (RFC 3986)
 //! - `form`: web forms: their fields, their controls in the text (`f:FORM.FIELD`), what is sent
 //! - `feed`, `date`: RSS and Atom feeds, their dates
@@ -14,6 +15,7 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+pub mod article;
 pub mod date;
 pub mod doc;
 pub mod feed;
