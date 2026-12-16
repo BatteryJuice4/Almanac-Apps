@@ -126,6 +126,8 @@ struct Rule {
 /// The style sheets of a page, in order.
 #[derive(Clone, Debug, Default)]
 pub struct Sheet {
+    /// Every declaration kept, not only those that change text ([`Sheet::keeping_all`]).
+    all: bool,
     rules: Vec<Rule>,
     decls: Vec<Vec<(String, String, bool)>>,
     order: u32,
@@ -297,6 +299,12 @@ pub fn media_matches(q: &str) -> bool {
 }
 
 impl Sheet {
+    /// A sheet that keeps every declaration: for laying a page out (crates/layout), not for
+    /// its text.
+    pub fn keeping_all() -> Sheet {
+        Sheet { all: true, ..Sheet::default() }
+    }
+
     /// Adds a style sheet's text (its rules come after those already there).
     pub fn add(&mut self, css: &str) {
         let css = strip_comments(css);
@@ -340,7 +348,7 @@ impl Sheet {
             let (body, after) = block_end(&rest[b + 1..]);
             rest = after;
             let mut decls = parse_decls(body);
-            decls.retain(|d| wanted(&d.0));
+            decls.retain(|d| self.all || wanted(&d.0));
             if decls.is_empty() {
                 continue;
             }
@@ -911,32 +919,7 @@ pub fn compute(dom: &Dom, sheet: &Sheet) -> Vec<Option<Style>> {
             st.display = Display::None;
         }
         // matching rules, sorted by (important, specificity, order)
-        let mut hits: Vec<(bool, u32, u32, &str, &str, Pseudo)> = Vec::new();
-        let mut keys: Vec<String> = alloc::vec![String::from("*"), tag.clone()];
-        if let Some(i) = dom.attr(n, "id") {
-            keys.push(alloc::format!("#{}", i));
-        }
-        if let Some(cl) = dom.attr(n, "class") {
-            for c in cl.split_ascii_whitespace().take(16) {
-                keys.push(alloc::format!(".{}", c));
-            }
-        }
-        keys.sort();
-        keys.dedup();
-        for k in &keys {
-            let Some(list) = sheet.index.get(k) else {
-                continue;
-            };
-            for &ri in list {
-                let r = &sheet.rules[ri as usize];
-                if !chain_matches(dom, n, &r.sel.chain) {
-                    continue;
-                }
-                for (name, v, imp) in &sheet.decls[r.decls as usize] {
-                    hits.push((*imp, r.sel.spec, r.order, name, v, r.sel.pseudo));
-                }
-            }
-        }
+        let mut hits = rule_hits(dom, sheet, n, tag);
         let inline = dom.attr(n, "style").map(parse_decls).unwrap_or_default();
         for (name, v, imp) in &inline {
             hits.push((*imp, 1_000_000, u32::MAX, name, v, Pseudo::None));
@@ -966,6 +949,60 @@ pub fn compute(dom: &Dom, sheet: &Sheet) -> Vec<Option<Style>> {
         out[n] = Some(st);
     }
     out
+}
+
+type Hit<'a> = (bool, u32, u32, &'a str, &'a str, Pseudo);
+
+/// The sheet's declarations for element `n` (its tag `tag`): (important, specificity,
+/// order, name, value, pseudo-element), not yet sorted.
+fn rule_hits<'a>(dom: &Dom, sheet: &'a Sheet, n: usize, tag: &str) -> Vec<Hit<'a>> {
+    let mut hits: Vec<Hit<'a>> = Vec::new();
+    let mut keys: Vec<String> = alloc::vec![String::from("*"), String::from(tag)];
+    if let Some(i) = dom.attr(n, "id") {
+        keys.push(alloc::format!("#{}", i));
+    }
+    if let Some(cl) = dom.attr(n, "class") {
+        for c in cl.split_ascii_whitespace().take(16) {
+            keys.push(alloc::format!(".{}", c));
+        }
+    }
+    keys.sort();
+    keys.dedup();
+    for k in &keys {
+        let Some(list) = sheet.index.get(k) else {
+            continue;
+        };
+        for &ri in list {
+            let r = &sheet.rules[ri as usize];
+            if !chain_matches(dom, n, &r.sel.chain) {
+                continue;
+            }
+            for (name, v, imp) in &sheet.decls[r.decls as usize] {
+                hits.push((*imp, r.sel.spec, r.order, name, v, r.sel.pseudo));
+            }
+        }
+    }
+    hits
+}
+
+/// Element `n`'s own declarations (not `::before`/`::after`), the sheet's and its `style`
+/// attribute's, given to `f` as (name, value) in cascade order: a later one wins. No
+/// inheritance: the caller does it (crates/layout).
+pub fn declared(dom: &Dom, sheet: &Sheet, n: usize, f: &mut dyn FnMut(&str, &str)) {
+    let Some(tag) = dom.tag(n) else {
+        return;
+    };
+    let mut hits = rule_hits(dom, sheet, n, tag);
+    let inline = dom.attr(n, "style").map(parse_decls).unwrap_or_default();
+    for (name, v, imp) in &inline {
+        hits.push((*imp, 1_000_000, u32::MAX, name, v, Pseudo::None));
+    }
+    hits.sort_by_key(|h| (h.0, h.1, h.2));
+    for (_, _, _, name, v, pseudo) in hits {
+        if pseudo == Pseudo::None {
+            f(name, v);
+        }
+    }
 }
 
 /// The style sheets in a tree: `<style>` elements' text in order (media allowing) and the

@@ -49,3 +49,30 @@ only checked on the device.
 Ideas, not done: smaller nodes (tags shared, `u32` links), keeping only the attributes the
 converter and the styles use when scripts are off, freeing the page's bytes before the
 tree is built, and an OS call for the memory left (a `pda.h` change: to ask the user).
+
+## A graphical browser's layout (an experiment, 2026-12-16)
+
+`crates/layout`, used by no app, lays the same page out graphically: every CSS declaration
+(`Sheet::keeping_all`, `css::declared`), inherited fonts and spacing, block boxes with
+margins, borders, padding and widths, inline text broken into lines with a proportional
+font's widths, tables as rows of equal cells; no floats, positioning, flex or grid, no
+drawing. `crates/layout/tests/bench.rs` (`cargo test --release --test bench -- --nocapture`)
+measures it on this PC; the device's figure is this PC's times the simulator's slowness
+(`speed show`: Rev 1 at 150 MHz 5.4x, at 300 MHz 2.7x; estimates).
+
+| On the 172 KB page, 240 px wide | This PC | Rev 1, 150 MHz | 300 MHz | Memory at most |
+|---|---|---|---|---|
+| As text (the Browser today) | 22 ms | about 120 ms | about 60 ms | 1.75 MB |
+| Laid out: tree, all rules, styles, boxes | 34 ms | about 185 ms | about 90 ms | 2.2 MB |
+| The layout alone | 24 ms | about 130 ms | about 65 ms | 0.9 MB |
+
+The page makes 1,957 boxes, 4,848 lines and 94,000 letters, 370 screens tall; a screen
+holds about 14 runs of text, so drawing one is small work.
+
+What it says for the chip choice: laying out a big page is affordable even at 150 MHz
+(a fifth of a second, done once per page and again when a script changes it). Memory is
+what limits: 2.2 MB for this page before any picture, over the 8 MB boards' 1.5 MB heap,
+within Rev 1's 4 MB. Pictures decoded for a 240 px screen are small in one bit a pixel
+(7 KB a screenful) but their files must be fetched and decoded; scripts that change the
+page make it lay out again. A graphical browser looks possible on a 16 MB board; on 8 MB
+only with smaller pages.

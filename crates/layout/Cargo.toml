@@ -1,0 +1,13 @@
+[package]
+name = "layout"
+description = "An experiment: a page laid out graphically (boxes, lines, fonts), to measure what a graphical browser would cost on the device"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+webtext = { path = "../webtext" }
+
+# Its own workspace. Not used by any app: tests/bench.rs measures it on the PC.
+[workspace]
