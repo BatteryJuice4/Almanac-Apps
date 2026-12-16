@@ -73,6 +73,20 @@ const BODY_MAX: u32 = 512 * 1024;
 const REDIRECTS_MAX: u32 = 5;
 /// Pages up to this size get their styles (a bigger one is read as it goes, without CSS).
 const DOM_MAX: usize = 256 * 1024;
+/// What a page's tree, styles and text take at most, beyond its bytes, in times its size
+/// (tests/speed/browser.sh on a 172 KB page, 2026-12-16: 11.7x with its styles, 17x with
+/// its script too: Duktape's heap and the script's copy of the tree).
+const TREE_TIMES: usize = 13;
+const SCRIPT_TIMES: usize = 18;
+
+/// Whether `bytes` more could be had now: a block asked for and given back. On the device
+/// pda_malloc says no when the app heap is short, and try_reserve hands that back instead
+/// of stopping the app, so a big page is shown plain rather than not at all. (The
+/// simulator's heap is the PC's: it always has room.)
+fn room_for(bytes: usize) -> bool {
+    let mut v: Vec<u8> = Vec::new();
+    v.try_reserve_exact(bytes).is_ok()
+}
 /// Linked style sheets fetched for a page, each up to SHEET_MAX bytes.
 const SHEETS_MAX: usize = 6;
 const SHEET_MAX: u32 = 96 * 1024;
@@ -497,7 +511,7 @@ impl Browser {
         let ty = a.content_type.to_ascii_lowercase();
         let is_html = ty.starts_with("text/html") || ty.starts_with("application/xhtml") || (ty.is_empty() && a.body.starts_with(b"<"));
         if is_html && self.article {
-            if a.body.len() <= DOM_MAX {
+            if a.body.len() <= DOM_MAX && room_for(a.body.len() * TREE_TIMES) {
                 let tree = dom::parse(&html::decode(&a.body, &a.content_type));
                 if let Some(n) = article::find(&tree).filter(|_| !tree.cut) {
                     let d = html::article_doc(&u, &tree, n, None);
@@ -507,7 +521,12 @@ impl Browser {
             }
             self.note = Some("No article"); // the whole page, then
         }
-        if is_html && (css_on() || self.js_on(&u)) && a.body.len() <= DOM_MAX {
+        let times = if self.js_on(&u) { SCRIPT_TIMES } else { TREE_TIMES };
+        let fits = a.body.len() <= DOM_MAX && room_for(a.body.len() * times);
+        if is_html && (css_on() || self.js_on(&u)) && !fits {
+            self.note = Some("Big page: plain"); // read as it goes, without styles
+        }
+        if is_html && (css_on() || self.js_on(&u)) && fits {
             let text = html::decode(&a.body, &a.content_type);
             drop(a.body);
             return self.styled(u, &text, a.status, nav);

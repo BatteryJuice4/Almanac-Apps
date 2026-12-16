@@ -118,7 +118,8 @@ pub enum Pseudo {
 #[derive(Clone, Debug)]
 struct Rule {
     sel: Selector,
-    decls: Vec<(String, String, bool)>,
+    /// Its declarations: an index into `Sheet::decls` (shared by a list's selectors).
+    decls: u32,
     order: u32,
 }
 
@@ -126,6 +127,7 @@ struct Rule {
 #[derive(Clone, Debug, Default)]
 pub struct Sheet {
     rules: Vec<Rule>,
+    decls: Vec<Vec<(String, String, bool)>>,
     order: u32,
     /// Rules by the key of their last compound (`#id`, `.class`, a tag, or "*").
     index: BTreeMap<String, Vec<u32>>,
@@ -342,13 +344,22 @@ impl Sheet {
             if decls.is_empty() {
                 continue;
             }
+            let di = self.decls.len() as u32;
+            let mut used = false;
             for s in split_top(sels, ',') {
-                if let Some(sel) = parse_selector(s.trim()) {
-                    self.order += 1;
-                    let key = key_of(&sel);
-                    self.index.entry(key).or_default().push(self.rules.len() as u32);
-                    self.rules.push(Rule { sel, decls: decls.clone(), order: self.order });
-                }
+                // a selector that can never match (:hover, :focus...) is not kept
+                let Some(sel) = parse_selector(s.trim()).filter(|s| !s.chain.iter().any(|c| c.0.parts.contains(&Simple::Never))) else {
+                    continue;
+                };
+                self.order += 1;
+                let key = key_of(&sel);
+                self.index.entry(key).or_default().push(self.rules.len() as u32);
+                self.rules.push(Rule { sel, decls: di, order: self.order });
+                used = true;
+            }
+            if used {
+                decls.shrink_to_fit();
+                self.decls.push(decls);
             }
         }
     }
@@ -921,7 +932,7 @@ pub fn compute(dom: &Dom, sheet: &Sheet) -> Vec<Option<Style>> {
                 if !chain_matches(dom, n, &r.sel.chain) {
                     continue;
                 }
-                for (name, v, imp) in &r.decls {
+                for (name, v, imp) in &sheet.decls[r.decls as usize] {
                     hits.push((*imp, r.sel.spec, r.order, name, v, r.sel.pseudo));
                 }
             }

@@ -1,0 +1,53 @@
+# The Browser's speed and memory on the device (tests/speed/browser.sh runs it): the big
+# page (tests/speed/mkpages.py) plain, with its styles, with its script, as an article,
+# then a long page and Find. Each step's work is summed by browser.sh from --work-log.
+settime 2026-12-16T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /big.html @PAGES@/big.html
+web serve www.test /big.css @PAGES@/big.css
+web serve www.test /big.js @PAGES@/big.js
+web serve www.test /long.html @HERE@/tests/data/browser/long.html
+wait 100
+app browser
+wait 100
+memory
+speed device @DEVICE@
+tap 200 24
+type www.test/big.html
+tap 218 24                      # STEP the big page with its styles (Allow asked first)
+wait 500
+tap 30 220
+wait 20000
+memory
+key menu                        # STEP Article View
+wait 50
+tap 40 122
+wait 20000
+memory
+key menu                        # STEP whole again, styles on
+wait 50
+tap 40 122
+wait 20000
+key menu                        # STEP scripts on for the site
+wait 50
+tap 60 106
+wait 500
+tap 60 179
+tap 22 220
+wait 30000
+memory
+tap 140 8                       # STEP page styles off: the page plain
+wait 50
+tap 110 58
+wait 500
+tap 14 46
+tap 20 229
+wait 20000
+memory
+tap 120 140                     # STEP scrolling a screen down
+key down
+wait 3000
+speed show

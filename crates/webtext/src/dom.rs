@@ -429,11 +429,52 @@ impl Dom {
     }
 }
 
-/// `html` as a tree.
+/// `html` as a tree (compacted: [`Dom::compact`]).
 pub fn parse(html: &str) -> Dom {
     let mut d = Dom::new();
+    // about an element and a text for each tag that opens: room for them at once, so the
+    // list does not double (and copy itself) as it grows
+    let opens = html.as_bytes().windows(2).filter(|w| w[0] == b'<' && w[1].is_ascii_alphabetic()).count();
+    d.nodes.reserve((opens * 9 / 4 + 16).min(NODES_MAX));
     d.parse_into(0, html);
+    d.compact();
     d
+}
+
+impl Dom {
+    /// Gives back the room the tree's lists and texts grew into, and runs of spaces and
+    /// line breaks between elements become one space (not under `<pre>` or `<textarea>`).
+    /// The tree reads the same; on the device it is about a third smaller.
+    pub fn compact(&mut self) {
+        let mut keep_space = alloc::vec![false; self.nodes.len()];
+        for n in 1..self.nodes.len() {
+            let p = self.nodes[n].parent;
+            keep_space[n] = keep_space[p] || matches!(self.tag(n), Some("pre" | "textarea" | "listing" | "plaintext" | "xmp"));
+        }
+        for (n, node) in self.nodes.iter_mut().enumerate() {
+            node.children.shrink_to_fit();
+            match &mut node.kind {
+                Kind::Element { tag, attrs } => {
+                    tag.shrink_to_fit();
+                    attrs.shrink_to_fit();
+                    for (k, v) in attrs.iter_mut() {
+                        k.shrink_to_fit();
+                        v.shrink_to_fit();
+                    }
+                }
+                Kind::Text(t) => {
+                    if t.len() > 1 && !keep_space[n] && t.bytes().all(|b| b.is_ascii_whitespace()) {
+                        *t = String::from(" ");
+                    }
+                    t.shrink_to_fit();
+                }
+                Kind::Document => {}
+            }
+        }
+        if self.nodes.capacity() > self.nodes.len() + self.nodes.len() / 4 {
+            self.nodes.shrink_to_fit(); // only a big slack is worth a copy of the list
+        }
+    }
 }
 
 #[cfg(test)]
