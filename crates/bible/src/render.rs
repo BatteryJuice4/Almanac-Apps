@@ -94,7 +94,7 @@ pub fn chapter(text: &[u8], heading: &str) -> String {
                 i = end;
                 continue;
             }
-            RED_ON | RED_OFF => {}
+            RED_ON | RED_OFF | ITAL_ON | ITAL_OFF => {}
             _ if b < 0x20 => {}
             _ => run.push(b),
         }
@@ -112,6 +112,9 @@ pub fn chapter(text: &[u8], heading: &str) -> String {
 pub struct Style<'a> {
     /// The words of Jesus in the emphasis colour.
     pub red: bool,
+    /// Italic words (the KJV's supplied words) slanted: text-view revision 43's `{i|`, which
+    /// older systems show plain.
+    pub italic: bool,
     /// Marks by verse number: (number, 1..3).
     pub marks: &'a [(u16, u8)],
     /// Verses with a note: a small "note" link (`m:NUMBER`) follows their number.
@@ -119,22 +122,28 @@ pub struct Style<'a> {
 }
 
 /// The spans open in the line being written: they are all closed and opened again in one
-/// order (the mark outside, red inside) whenever either changes, so every `}` closes
+/// order (italic outside, then the mark, red inside) whenever one changes, so every `}` closes
 /// what it should.
 struct Spans {
     mark: u8,
     red: bool,
+    ital: bool,
     open: u8,
 }
 
 impl Spans {
-    fn set(&mut self, out: &mut String, mark: u8, red: bool) {
-        if self.open > 0 && mark == self.mark && red == self.red {
+    fn set(&mut self, out: &mut String, mark: u8, red: bool, ital: bool) {
+        if self.open > 0 && mark == self.mark && red == self.red && ital == self.ital {
             return;
         }
         self.close(out);
         self.mark = mark;
         self.red = red;
+        self.ital = ital;
+        if ital {
+            out.push_str("{i|"); // text-view revision 43: plain text before it
+            self.open += 1;
+        }
         if mark > 0 {
             out.push('{');
             out.push((b'0' + mark) as char);
@@ -166,8 +175,9 @@ pub fn chapter_styled(text: &[u8], heading: &str, style: Style) -> String {
         escape(&mut out, heading);
         out.push('\n');
     }
-    let mut sp = Spans { mark: 0, red: false, open: 0 };
+    let mut sp = Spans { mark: 0, red: false, ital: false, open: 0 };
     let mut red = false;
+    let mut ital = false;
     let mut mark = 0u8; // the verse's mark
     let mut block = 0u8; // the block being written
     let mut block_start = out.len();
@@ -178,7 +188,7 @@ pub fn chapter_styled(text: &[u8], heading: &str, style: Style) -> String {
         let b = body[i];
         if is_block(b) {
             if !run.is_empty() {
-                sp.set(&mut out, mark, red);
+                sp.set(&mut out, mark, red, ital);
                 escape(&mut out, &String::from_utf8_lossy(&run));
                 run.clear();
             }
@@ -187,6 +197,7 @@ pub fn chapter_styled(text: &[u8], heading: &str, style: Style) -> String {
                 escape_start(&mut out, block_start);
             }
             red = false; // a block that carries the words of Jesus on starts with RED_ON
+            ital = false;
             // poetry lines follow each other with no gap; a stanza break or a change
             // between prose and poetry leaves one
             if is_poetry(b) && is_poetry(block) {
@@ -214,7 +225,7 @@ pub fn chapter_styled(text: &[u8], heading: &str, style: Style) -> String {
         match b {
             VERSE => {
                 if !run.is_empty() {
-                    sp.set(&mut out, mark, red);
+                    sp.set(&mut out, mark, red, ital);
                     escape(&mut out, &String::from_utf8_lossy(&run));
                     run.clear();
                 }
@@ -235,7 +246,7 @@ pub fn chapter_styled(text: &[u8], heading: &str, style: Style) -> String {
             }
             NOTE => {
                 if !run.is_empty() {
-                    sp.set(&mut out, mark, red);
+                    sp.set(&mut out, mark, red, ital);
                     escape(&mut out, &String::from_utf8_lossy(&run));
                     run.clear();
                 }
@@ -248,15 +259,23 @@ pub fn chapter_styled(text: &[u8], heading: &str, style: Style) -> String {
             }
             RED_ON | RED_OFF => {
                 if !run.is_empty() {
-                    sp.set(&mut out, mark, red);
+                    sp.set(&mut out, mark, red, ital);
                     escape(&mut out, &String::from_utf8_lossy(&run));
                     run.clear();
                 }
                 red = b == RED_ON && style.red;
             }
+            ITAL_ON | ITAL_OFF => {
+                if !run.is_empty() {
+                    sp.set(&mut out, mark, red, ital);
+                    escape(&mut out, &String::from_utf8_lossy(&run));
+                    run.clear();
+                }
+                ital = b == ITAL_ON && style.italic;
+            }
             _ if b < 0x20 => {}
             _ => {
-                if run.is_empty() && (red || mark > 0) && b == b' ' {
+                if run.is_empty() && (red || ital || mark > 0) && b == b' ' {
                     // a space at a span's start goes outside it
                     sp.close(&mut out);
                     out.push(' ');
@@ -268,7 +287,7 @@ pub fn chapter_styled(text: &[u8], heading: &str, style: Style) -> String {
         i += 1;
     }
     if !run.is_empty() {
-        sp.set(&mut out, mark, red);
+        sp.set(&mut out, mark, red, ital);
         escape(&mut out, &String::from_utf8_lossy(&run));
     }
     sp.close(&mut out);
@@ -393,13 +412,29 @@ mod tests {
     fn styled_markdown() {
         let b = usfm::parse("\\id MAT\n\\c 5\n\\s1 Blessed\n\\p\n\\v 1 He said, \\wj Blessed {are}\n\\q1 the poor\\wj*\\f + \\ft Or, humble\\f* in spirit.\n\\q2 \\v 2 Then \\wj the meek.\\wj*\n\\b\n\\q1 \\v 3 Last.\n").unwrap();
         let t = &b.chapters[0].text;
-        let md = chapter_styled(t, "", Style { red: true, marks: &[(2, 1)], notes: &[3] });
+        let md = chapter_styled(t, "", Style { red: true, italic: true, marks: &[(2, 1)], notes: &[3] });
         assert_eq!(
             md,
             "## Blessed\n\n[{s|1}](v:1) He said, {r|Blessed \\{are\\}}\n\n: {r|the poor}[{s|\\*}](n:1) in spirit.\n:: [{s|2}](v:2) {1|Then }{1|{r|the meek.}}\n\n: [{s|3}](v:3) [{s|note}](m:3) Last."
         );
-        let plain = chapter_styled(t, "", Style { red: false, marks: &[], notes: &[] });
+        let plain = chapter_styled(t, "", Style { red: false, italic: false, marks: &[], notes: &[] });
         assert!(!plain.contains("{r|") && plain.contains(": the poor"));
+    }
+
+    #[test]
+    fn supplied_words() {
+        // the KJV's \add words in italic, inside and outside the words of Jesus; a block ends them
+        let b = usfm::parse("\\id JHN\n\\c 1\n\\p\n\\v 1 There \\add was\\add* a man\n\\v 2 \\wj I \\add am\\add* he\\wj*\n\\v 3 Also \\add this\n\\p\n\\v 4 That\\add*\n").unwrap();
+        let c = &b.chapters[0];
+        assert!(c.text.contains(&ITAL_ON) && c.text.contains(&ITAL_OFF));
+        let md = chapter_styled(&c.text, "", Style { red: true, italic: true, marks: &[], notes: &[] });
+        assert_eq!(
+            md,
+            "[{s|1}](v:1) There {i|was} a man [{s|2}](v:2) {r|I }{i|{r|am}} {r|he} [{s|3}](v:3) Also {i|this}\n\n[{s|4}](v:4) {i|That}"
+        );
+        let plain = chapter_styled(&c.text, "", Style { red: false, italic: false, marks: &[], notes: &[] });
+        assert!(!plain.contains("{i|") && plain.contains("There was a man"));
+        assert!(chapter(&c.text, "").contains("There was a man"));
     }
 
     #[test]

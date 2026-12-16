@@ -45,6 +45,7 @@ struct State {
     in_attr: bool,   // after '|' inside a character span (\w word|strong="..."\w*)
     space: bool,     // a space is owed before the next text
     red: bool,
+    ital: bool,
 }
 
 /// Reads one USFM book. `None` if it has no \id or no chapters (front matter, a glossary).
@@ -85,6 +86,7 @@ impl Parser {
                 in_attr: false,
                 space: false,
                 red: false,
+                ital: false,
             },
             started: false,
             taken: 0,
@@ -174,6 +176,7 @@ fn marker(st: &mut State, name: &str, closing: bool, src: &str, mut at: usize) -
             }
             "x" | "ex" => st.in_xref = false,
             "wj" => set_red(st, false),
+            "add" | "it" => set_ital(st, false),
             _ => {}
         }
         st.in_attr = false;
@@ -279,6 +282,8 @@ fn marker(st: &mut State, name: &str, closing: bool, src: &str, mut at: usize) -
         "x" | "ex" => st.in_xref = true,
         "fig" => return skip_to_close(b, at, "fig"),
         "wj" => set_red(st, true),
+        // supplied words (\add, the KJV's italics) and italic (\it)
+        "add" | "it" => set_ital(st, true),
         // introductions: their text is dropped
         n if n.starts_with('i') && n != "it" => {
             end_info(st);
@@ -313,6 +318,9 @@ fn open_block(st: &mut State, code: u8) {
         // the mark is per block in the file, so a new block starts it again
         ch.text.push(RED_ON);
     }
+    if st.ital && code != B_BLANK {
+        ch.text.push(ITAL_ON);
+    }
     st.space = false;
 }
 
@@ -333,6 +341,27 @@ fn set_red(st: &mut State, on: bool) {
             ch.text.push(RED_ON);
         } else {
             ch.text.push(RED_OFF);
+        }
+    }
+}
+
+fn set_ital(st: &mut State, on: bool) {
+    if st.ital == on {
+        return;
+    }
+    st.ital = on;
+    if st.mode != Mode::Text || st.in_note {
+        return;
+    }
+    if let Some(ch) = st.ch.as_mut() {
+        if on {
+            if st.space {
+                ch.text.push(b' ');
+                st.space = false;
+            }
+            ch.text.push(ITAL_ON);
+        } else {
+            ch.text.push(ITAL_OFF);
         }
     }
 }
@@ -385,7 +414,7 @@ fn push_text(out: &mut Vec<u8>, s: &str, space: &mut bool) {
             continue;
         }
         if *space {
-            let at_start = out.last().map(|&b| is_block(b) || b == RED_ON || b == NOTES).unwrap_or(true);
+            let at_start = out.last().map(|&b| is_block(b) || b == RED_ON || b == ITAL_ON || b == NOTES).unwrap_or(true);
             let after_space = out.last() == Some(&b' ');
             if !at_start && !after_space {
                 out.push(b' ');
@@ -426,9 +455,10 @@ fn end_chapter(st: &mut State) {
     if st.red {
         st.red = false; // a chapter never carries it on
     }
+    st.ital = false;
     // trailing spaces and empty blocks off the end
     while let Some(&last) = ch.text.last() {
-        if last == b' ' || is_block(last) || last == RED_ON {
+        if last == b' ' || is_block(last) || last == RED_ON || last == ITAL_ON {
             ch.text.pop();
         } else {
             break;

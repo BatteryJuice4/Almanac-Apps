@@ -6,6 +6,9 @@
 //!   The chapter's verse table points at the `VERSE` byte.
 //! - `RED_ON` ... `RED_OFF`: the words of Jesus. A block start ends them; a block that
 //!   carries them on starts with `RED_ON` again.
+//! - `ITAL_ON` ... `ITAL_OFF`: words in italic, such as the KJV's supplied words (USFM
+//!   `\add`), added 2026-12-16 without a new file version: readers before it skip control
+//!   bytes they do not know. A block start ends them, as with `RED_ON`.
 //! - `NOTE`, the note's number from 1 in ASCII, `END`: a footnote's mark.
 //! - After the body, `NOTES` and then each footnote's text followed by `END`, in order.
 
@@ -27,6 +30,8 @@ pub const VERSE: u8 = 0x10;
 pub const RED_ON: u8 = 0x11;
 pub const RED_OFF: u8 = 0x12;
 pub const NOTE: u8 = 0x13;
+pub const ITAL_ON: u8 = 0x14;
+pub const ITAL_OFF: u8 = 0x15;
 pub const NOTES: u8 = 0x1D;
 pub const END: u8 = 0x1F;
 
@@ -141,7 +146,7 @@ pub fn verse_text(text: &[u8], offset: usize) -> String {
                 i = skip_to_end(body, i + 1);
                 continue;
             }
-            RED_ON | RED_OFF => {}
+            RED_ON | RED_OFF | ITAL_ON | ITAL_OFF => {}
             _ if is_block(b) => {
                 in_heading = matches!(b, B_HEADING | B_MAJOR | B_REFS | B_TITLE);
                 if !in_heading && !out.is_empty() && *out.last().unwrap() != b' ' {

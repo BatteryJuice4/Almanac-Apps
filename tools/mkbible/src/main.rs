@@ -191,7 +191,7 @@ fn make_other(path: &str, out: &str, mut about: Vec<(String, String)>) {
     let mut src = data.as_slice();
     let b = Bible::open(&mut src).unwrap_or_else(|| fail("the file written does not read back"));
     println!(
-        "{out}: from {}, {} books, {} chapters, {} verses; {} KB ({} KB index){}; title \"{}\"",
+        "{out}: from {}, {} books, {} chapters, {} verses; {} KB ({} KB index){}{}; title \"{}\"",
         kind.name(),
         b.books.len(),
         b.chapters.len(),
@@ -199,6 +199,7 @@ fn make_other(path: &str, out: &str, mut about: Vec<(String, String)>) {
         data.len() / 1024,
         b.index_len / 1024,
         if b.flags & file::F_RED != 0 { ", red letters" } else { "" },
+        if b.flags & file::F_ITALIC != 0 { ", italics" } else { "" },
         b.about("title")
     );
     if !imp.skipped.is_empty() {
@@ -296,7 +297,7 @@ fn main() {
     }
     let notes_n: usize = books.iter().flat_map(|b| &b.chapters).map(|c| notes(&c.text).len()).sum();
     println!(
-        "{}: {} books, {} chapters, {} verses, {} footnotes; {} KB ({} KB index); longest {} ({} bytes shown){}",
+        "{}: {} books, {} chapters, {} verses, {} footnotes; {} KB ({} KB index); longest {} ({} bytes shown){}{}",
         pos[1],
         b.books.len(),
         b.chapters.len(),
@@ -306,7 +307,8 @@ fn main() {
         b.index_len / 1024,
         at,
         longest,
-        if b.flags & file::F_RED != 0 { ", red letters" } else { "" }
+        if b.flags & file::F_RED != 0 { ", red letters" } else { "" },
+        if b.flags & file::F_ITALIC != 0 { ", italics" } else { "" }
     );
     if bad > 0 {
         fail(&format!("{bad} books lost verses"));

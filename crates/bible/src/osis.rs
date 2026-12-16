@@ -311,6 +311,10 @@ impl Osis {
                 out.open("f +");
                 End::Close("f")
             }
+            "transChange" if ty == "added" && self.in_note == 0 && !self.chapter.is_empty() => {
+                out.open("add"); // the KJV's supplied words: italic
+                End::Close("add")
+            }
             "q" => {
                 let eid = attr(a, "eID");
                 if !eid.is_empty() {

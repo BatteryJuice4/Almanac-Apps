@@ -107,7 +107,7 @@ One translation, read in parts with `fs::read_at` like the Dictionary's file. Al
 are little-endian; varint is 7 bits a byte, low first.
 
 - **Header** (128 bytes): `ALBIB\0`, u16 version, u32 flags (bit 0 Strong's numbers, bit 1
-  red letters, bit 2 right-to-left), and offsets and lengths of the sections below.
+  red letters, bit 2 right-to-left, bit 3 italics), and offsets and lengths of the sections below.
 - **About:** `key=value` lines in UTF-8: `title`, `abbr`, `lang`, `copyright`, `source`,
   `converted` (date and app version).
 - **Books:** per book: the USFM code, its names (long, short, abbreviation), its chapter
@@ -117,7 +117,8 @@ are little-endian; varint is 7 bits a byte, low first.
 - **Verses:** per verse: its label (most are just numbers, stored as one byte) and its
   offset in the chapter's text, so a verse is found without reading the whole chapter.
 - **Text:** each chapter in a small markup of its own: paragraph, poetry level, heading,
-  verse start, red-letter start/end, footnote marks (the notes in their own section), and
+  verse start, red-letter start/end, italic start/end (the KJV's supplied words, USFM
+  `\add`, OSIS `transChange type="added"`), footnote marks (the notes in their own section), and
   Strong's numbers as a parallel list where the source has them. Uncompressed (a whole
   Bible is about 4.5 MB; cards are measured in GB), so a chapter is one read.
 - **Search index:** every word, lower-cased and without accents, in order, with the
@@ -126,7 +127,9 @@ are little-endian; varint is 7 bits a byte, low first.
   found by the rarest of its words and checked against the verse text.
 
 The format is the app's own: a change needs a new version number, and version 1 keeps
-being read.
+being read. (Italics, 2026-12-16, were added inside version 1: two control bytes that
+earlier readers already skip, and a flag. Files made before then show no italics until
+they are made again, on the PC with `tools/mkbible` or by importing again.)
 
 ## Code
 

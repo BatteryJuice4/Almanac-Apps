@@ -456,7 +456,7 @@ impl BibleApp {
         let md = match self.second_chapter() {
             Some(t2) if pda::screen().width >= WIDE => {
                 let md2 = if pda::api_version().1 >= 35 {
-                    render::chapter_styled(&t2.1, "", render::Style { red: true, marks: &[], notes: &[] })
+                    render::chapter_styled(&t2.1, "", render::Style { red: true, italic: true, marks: &[], notes: &[] })
                 } else {
                     render::chapter(&t2.1, "")
                 };
@@ -540,7 +540,7 @@ impl BibleApp {
         self.load_notes(&book);
         let hl = self.marks.chapter_marks(&book, ch);
         let noted: Vec<u16> = self.notes.iter().filter(|n| n.0 == ch).map(|n| n.1).collect();
-        render::chapter_styled(&self.text, "", render::Style { red: true, marks: &hl, notes: &noted })
+        render::chapter_styled(&self.text, "", render::Style { red: true, italic: true, marks: &hl, notes: &noted })
     }
 
     /// Shows the chapter again (marks or notes changed), keeping the scroll.

@@ -25,7 +25,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use crate::books::{self, Group};
-use crate::markup::{Label, Verse, RED_ON};
+use crate::markup::{Label, Verse, ITAL_ON, RED_ON};
 use crate::usfm;
 
 pub const MAGIC: &[u8; 6] = b"ALBIB\0";
@@ -35,6 +35,8 @@ pub const HEADER: usize = 128;
 pub const F_STRONGS: u32 = 1;
 pub const F_RED: u32 = 2;
 pub const F_RTL: u32 = 4;
+/// Some words in italic (`markup::ITAL_ON`; 2026-12-16).
+pub const F_ITALIC: u32 = 8;
 
 /// Somewhere to read a file from: the card on the device, memory on the PC.
 pub trait Source {
@@ -265,6 +267,9 @@ impl Builder {
         let mut vs = Vec::new();
         let mut text = Vec::new();
         for c in chapters {
+            if c.text.contains(&ITAL_ON) {
+                self.flags |= F_ITALIC;
+            }
             if c.text.contains(&RED_ON) {
                 self.flags |= F_RED;
             }
