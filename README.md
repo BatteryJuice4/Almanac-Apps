@@ -32,6 +32,7 @@ API, `pda.h` and its Lua bindings.
 | [Bible](apps/bible.pda) | Rust | Translations on the card, read a chapter at a time: headings, paragraphs, poetry, verse numbers and footnotes (tap a mark for its note); Prev and Next (or the left and right buttons), the up and down buttons scroll, the place is kept. Go To by a typed reference ("jn 3:16", "1 Cor 13", "Ps 23") or by a book and its chapters; the translation's popup switches at the same place; tap a verse number to bookmark, highlight (three marks), write a note on, copy or compare it in every translation on the card, or see its cross-references; Bookmarks lists them all. Today shows a verse of the day and a reading plan (three built in, or your own `plan-NAME.txt`); Side by Side shows a second translation beside (two columns on wide screens, verse by verse on narrow ones). From system revision 35 verse numbers are small and raised, poetry is indented and the words of Jesus are red on colour screens. Search for words or a "quoted phrase" in the whole Bible, a testament or the book being read (case and accents ignored). The KJV, WEB and BSB are made on a computer (below); any other translation in USFM, USX, OSIS, Zefania XML, VPL (one verse a line) or a tab-separated table, or a zip of it such as eBible.org's, copied to the app's folder is imported on the device (Options ▸ Import Translation...), its title and language taken from the file when it gives them. |
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 | [Transit](apps/transit.pda) | Rust | Timetables of buses, trains and ferries without a connection, made on a computer (below) from the GTFS file an agency publishes: find a stop by part of its name or by the GPS's position, see what leaves next (or at another day and time), tap a departure for the run's stops, save stops. Journey plans the way from one stop to another with up to five rides and short walks: up to four journeys, each with its changes and waits. It can't know about delays. |
+| [Authenticator](apps/authenticator.pda) | Rust | Two-step login codes (TOTP and HOTP, RFC 6238 and 4226) for sites and services: add an account by typing the secret a site shows, from an `otpauth://` link (a QR code scanned with the camera module, a link opened by another app, a copied link) or from a file of links; tap it to copy its code (taken off the clipboard after 30 seconds). Kept encrypted with your password; Show as QR Code moves an account to another device. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
@@ -41,10 +42,15 @@ so does Trips when an entry goes to Date Book or To Do (it needs revision 36);
 Maps needs revision 32 (the card's maps and GPS tracks) and asks once before reading tracks;
 Dictionary, Bible and Transit need revision 32 (reading their own files in parts);
 Metronome and Tuner need revision 39 (Tuner asks once before it listens);
+Authenticator needs revision 52 (the UTC time);
 From system revision 41 the Find button also looks in Journal, Flashcards, Recipes, Sheets,
 Trips and Time Sheet, and opens what it finds there;
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
+
+**Authenticator's accounts** are `PDA/appdata/authenticator/codes.bin` (format at the top of
+`apps/authenticator.pda/src/lib.rs`): `tools/authcodes.py codes.bin` prints them on a computer as
+`otpauth://` links for another authenticator, or `--codes` their codes now.
 
 **Passwords' vault** is `PDA/appdata/passwords/vault.bin` on the card; its format is
 described at the top of `apps/passwords.pda/main.lua`. `tools/vault.py` opens it on a

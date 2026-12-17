@@ -82,6 +82,11 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   so they never drift, and tapping a tempo; `pitch.rs`, the pitch of 4,096 samples, notes and
   tunings; its tests hold every note from 41 to 1,480 Hz to 2 cents). Used by Metronome and
   Tuner, which need `pda.h` revision 39.
+- `crates/otp` (login codes, no device calls: SHA-1/256/512 and HMAC in `sha.rs`, HOTP/TOTP
+  checked by RFC 4226's and 6238's values, base32, `otpauth://` links read and written). Used by
+  Authenticator (`apps/authenticator.pda`; its file at the top of `lib.rs`, opened on a PC by
+  `tools/authcodes.py`, checked by `tests/authenticator.post`). Its file is user data: change it
+  only with a new version in its first line, and keep reading the old one.
 - `crates/timelog` (Time Sheet's log, no device calls: `log.csv`, starting and stopping,
   totals; the format at its top). Used by Time Sheet (`apps/timesheet.pda`).
 - `crates/timetable` (timetables, no device calls: `file.rs` pages of the file kept in memory

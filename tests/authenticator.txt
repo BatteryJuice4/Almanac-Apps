@@ -1,0 +1,78 @@
+# themes: both
+# Authenticator (apps/authenticator.pda, Rust): a first password, an account typed in (its
+# code is RFC 6238's for the time), copying a code, the code changing after 30 seconds, the
+# row menu, a QR code for another device, an otpauth link opened from Memo Pad (a wrong
+# password first), a counter code and its next one. tests/authenticator.post then opens
+# codes.bin on the PC with tools/authcodes.py.
+settime 2026-12-17T10:00
+copydir @BUILT@/authenticator.pda /sd/PDA/apps/authenticator.pda
+usb connect
+usb eject
+wait 100
+app authenticator
+wait 200
+check auth_first_$THEME
+tap 30 220                      # OK
+wait 50
+type sesame
+tap 30 220
+wait 50
+type sesame
+tap 30 220
+wait 300
+check auth_empty_$THEME
+tap 14 230                      # New
+wait 50
+type Example
+tap 150 56
+type robin@example.org
+tap 150 78
+type JBSWY3DPEHPK3PXP
+check auth_new_$THEME
+tap 14 230                      # OK
+wait 300
+check auth_list_$THEME
+tap 60 38                       # copies the code
+wait 50
+check auth_copied_$THEME
+cliphas 965517
+wait 31000                      # a new code; the clipboard cleared
+check auth_next_$THEME
+cliphas
+down 60 38
+wait 800
+up 60 38
+wait 50
+check auth_rowmenu_$THEME
+tap 80 105                      # Show as QR Code...
+wait 50
+tap 30 220                      # Show
+wait 100
+check auth_qr_$THEME
+tap 14 230                      # Done
+wait 50
+app memo
+wait 50
+open otpauth://hotp/My%20Bank:sam?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&counter=0
+wait 200
+type wrong
+tap 30 220
+wait 300
+check auth_wrong_$THEME
+tap 30 220                      # Try Again
+wait 50
+type sesame
+tap 30 220
+wait 300
+check auth_offer_$THEME
+tap 30 220                      # Add
+wait 100
+check auth_two_$THEME
+down 60 55
+wait 800
+up 60 55
+wait 50
+tap 80 89                       # Next Code (the second item)
+wait 100
+cliphas 287082
+check auth_counter_$THEME

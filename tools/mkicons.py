@@ -493,6 +493,25 @@ def timesheet():
     return g
 
 
+def authenticator():
+    g = new()
+    # A padlock with six code digits as dots under it.
+    for y in range(3, 14):
+        for x in range(7, 25):
+            d = math.hypot(x - 15.5, y - 13)
+            if 6.5 < d < 9 and y <= 13:
+                g[y][x] = 1
+    rect(g, 4, 13, 27, 25)
+    fill(g, 5, 14, 27, 25)
+    for y in range(17, 22):
+        for x in range(14, 18):
+            g[y][x] = 0
+    for i in range(6):
+        x = 3 + i * 4 + (2 if i >= 3 else 0)
+        fill(g, x, 28, x + 2, 30)
+    return g
+
+
 def metronome():
     g = new()
     # The pyramid with its pendulum swung to the right.
@@ -601,4 +620,5 @@ write(os.path.join(apps, "timesheet.pda", "icon.pbm"), timesheet(), "Time Sheet"
 write(os.path.join(apps, "metronome.pda", "icon.pbm"), metronome(), "Metronome")
 write(os.path.join(apps, "tuner.pda", "icon.pbm"), tuner(), "Tuner")
 write(os.path.join(apps, "transit.pda", "icon.pbm"), transit(), "Transit")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit")
+write(os.path.join(apps, "authenticator.pda", "icon.pbm"), authenticator(), "Authenticator")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator")

@@ -1,0 +1,10 @@
+[package]
+name = "otp"
+description = "One-time login codes for Almanac card apps: HOTP and TOTP (RFC 4226, 6238), otpauth:// links, base32"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+# Its own workspace: the apps use it by path.
+[workspace]

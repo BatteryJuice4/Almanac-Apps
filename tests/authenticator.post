@@ -1,0 +1,15 @@
+#!/bin/sh
+# After tests/authenticator.txt: codes.bin opens on the PC with tools/authcodes.py and the
+# password the script chose, and holds both accounts as otpauth links, the counter moved on
+# (skipped without Python's cryptography package).
+here=$(cd "$(dirname "$0")/.." && pwd)
+python3 -c "import cryptography" 2>/dev/null || { echo "authenticator.post: no cryptography package, skipped"; exit 0; }
+f=$(find "$1" -path '*appdata/authenticator/codes.bin' | head -1)
+[ -n "$f" ] || { echo "authenticator.post: no codes.bin"; exit 1; }
+out=$(python3 "$here/tools/authcodes.py" "$f" --password sesame) || exit 1
+for want in "otpauth://totp/Example:robin@example.org?secret=JBSWY3DPEHPK3PXP&issuer=Example" \
+            "otpauth://hotp/My%20Bank:sam?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=My%20Bank&counter=1"; do
+    echo "$out" | grep -qxF "$want" || { echo "authenticator.post: missing: $want"; echo "$out"; exit 1; }
+done
+python3 "$here/tools/authcodes.py" "$f" --password wrong >/dev/null 2>&1 && { echo "authenticator.post: a wrong password opened it"; exit 1; }
+exit 0

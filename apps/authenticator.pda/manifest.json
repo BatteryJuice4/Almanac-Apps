@@ -1,0 +1,10 @@
+{
+  "name": "Authenticator",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Utilities"],
+  "opens": ["otpauth:"],
+  "screen": "any",
+  "native": "app.bin"
+}
