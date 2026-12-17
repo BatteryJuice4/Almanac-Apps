@@ -137,6 +137,23 @@ local function todo_rows(undated)
   end
 end
 
+-- Other apps' glance cards (pda.h revision 51), only when the user has turned them on in
+-- Settings: pda.glances() answers nil, "off" otherwise (and older systems have no such call).
+local function glance_rows()
+  local cards = pda.glances and pda.glances()
+  if not cards or #cards == 0 then
+    return
+  end
+  add{kind = "head", text = "From Your Apps"}
+  for _, c in ipairs(cards) do
+    local first, second = c.text:match("^([^\n]*)\n?(.*)$")
+    add{kind = "glance", name = c.name, text = first}
+    if second ~= "" then
+      add{kind = "text", text = second, small = true, indent = 14}
+    end
+  end
+end
+
 local function footer_text()
   local u = pda.unread()
   local parts = {}
@@ -164,6 +181,7 @@ local function read()
   end
   agenda_rows(pda.setting("days"))
   todo_rows(pda.setting("undated"))
+  glance_rows()
   if pda.setting("footer") then
     local l, r = footer_text()
     footer = {left = l, right = r}
@@ -259,11 +277,15 @@ local function draw_row(r, y, w)
   elseif r.kind == "alert" then
     pda.fill_rect(4, y + 1, w - 8, h - 2, pda.TEXT)
     pda.text(8, ty, fit("! " .. r.text, "bold", w - 16), "bold", pda.BG)
+  elseif r.kind == "glance" then
+    local x = pda.text(6, ty, fit(r.name, "bold", w // 2), "bold")
+    pda.text(x + 6, ty, fit(r.text, body, w - x - 8), body)
   elseif r.kind == "note" then
     pda.text(10, ty, r.text, body, pda.FRAME)
   else
     local f = r.small and "small" or body
-    pda.text(6, y + (h - pda.font_height(f)) // 2, fit(r.text, f, w - 8), f)
+    local x = r.indent or 6
+    pda.text(x, y + (h - pda.font_height(f)) // 2, fit(r.text, f, w - x - 2), f)
   end
 end
 
@@ -337,7 +359,7 @@ function app.menu(id)
     show()
   elseif id == M_ABOUT then
     pda.alert("About Today", "The day at a glance: weather, events, to-dos and messages, " ..
-              "read from the other apps. Version 1.0.")
+              "read from the other apps. Version 1.1.")
   end
 end
 

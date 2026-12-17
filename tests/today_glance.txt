@@ -1,0 +1,28 @@
+# themes: both
+# Today (apps/today.pda) with glance cards (pda.h revision 51): two apps' cards and one of an
+# app no longer installed. While glance cards are off (as at first) Today shows none; turned on
+# in Settings, they come after the to-dos, the newest first.
+tz America/New_York
+settime 2026-12-08T10:00
+copydir @APPS@/today.pda /sd/PDA/apps/today.pda
+copydir @OS@/sdk/examples/tiles.pda /sd/PDA/apps/tiles.pda
+copydir @OS@/sdk/examples/units.pda /sd/PDA/apps/units.pda
+putfile /sd/PDA/apps/.glance.txt tiles\t1796742000\tBest:\s41\smoves\\nToday's\spuzzle\swaits\ngone\t1796741900\tNot\sshown\nunits\t1796738400\t1\sUSD\s=\s0.95\sEUR\n
+usb connect
+usb eject
+wait 100
+app today
+wait 100
+check today_glance_off_$THEME
+app settings
+wait 100
+type glance
+wait 100
+tap 60 51                   # Glance Cards
+wait 100
+tap 60 199                  # Shown in the launcher and Today
+tap 34 224                  # OK
+wait 100
+app today
+wait 100
+check today_glance_$THEME
