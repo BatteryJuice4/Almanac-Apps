@@ -104,6 +104,21 @@ for name in $names; do
         fi
     done
 done
+# The compatibility check (os/docs/compatibility.md), on a full run: every app installs,
+# starts and stays open on this system, the Lua apps as they are and the native ones as built.
+if [ -z "$*" ] && command -v python3 >/dev/null 2>&1; then
+    apps=""
+    for a in apps/*.pda; do
+        [ -f "$a/Cargo.toml" ] && a="$pkg/$(basename "$a")"
+        apps="$apps $a"
+    done
+    if python3 os/tools/compat.py --sim "$sim/pda-sim" --out "$out/compat" $apps; then
+        echo "tests: compat ok"
+    else
+        echo "tests: compat FAILED (log: $out/compat/compat.log)"
+        fail=1
+    fi
+fi
 [ -z "$update" ] || echo "tests: pictures written: look at tests/ref/ before committing"
 [ $fail = 0 ] && echo "tests: all passed"
 exit $fail
