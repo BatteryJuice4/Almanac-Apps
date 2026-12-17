@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+<channel>
+<title>Field Notes Radio</title>
+<link>https://www.test/radio/</link>
+<item><title>Hedgerow birds at dawn</title><guid>fn-3</guid>
+<pubDate>Wed, 16 Dec 2026 06:00:00 GMT</pubDate>
+<enclosure url="https://www.test/radio/ep3.mp3" length="11410" type="audio/mpeg"/>
+<itunes:duration>0:02</itunes:duration></item>
+<item><title>A winter pond</title><guid>fn-2</guid>
+<pubDate>Wed, 09 Dec 2026 06:00:00 GMT</pubDate>
+<enclosure url="https://www.test/radio/ep2.opus" length="12329" type="audio/ogg"/>
+<itunes:duration>2</itunes:duration></item>
+<item><title>Only in AAC</title><guid>fn-1</guid>
+<pubDate>Wed, 02 Dec 2026 06:00:00 GMT</pubDate>
+<enclosure url="https://www.test/radio/ep1.m4a" length="999" type="audio/mp4"/></item>
+</channel>
+</rss>

@@ -1,0 +1,12 @@
+[package]
+name = "musiclib"
+description = "The Almanac's Music app without device calls: the song library's cache and groups, podcast shows and episodes, and their file names"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+
+# Its own workspace: the apps use it by path.
+[workspace]

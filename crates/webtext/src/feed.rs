@@ -19,6 +19,21 @@ pub struct Item {
     /// Seconds since 1970, UTC.
     pub date: Option<i64>,
     pub html: String,
+    /// A podcast's file: RSS `<enclosure>` or Atom `<link rel="enclosure">` (the first one).
+    pub enclosure: Option<Enclosure>,
+    /// Its length in seconds (`<itunes:duration>`: seconds, M:S or H:M:S), when given.
+    pub duration: Option<u32>,
+}
+
+/// An item's attached file.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Enclosure {
+    /// Its address, resolved against the feed's.
+    pub url: String,
+    /// Its MIME type ("audio/mpeg"), "" when not given.
+    pub kind: String,
+    /// Its size in bytes, 0 when not given.
+    pub bytes: u64,
 }
 
 #[derive(Debug, Default)]
@@ -156,6 +171,16 @@ pub fn parse(xml: &str, base: &str) -> Option<Feed> {
                         item = Some(Item::default());
                         content.clear();
                     }
+                    "enclosure" if attr(&a, "url").is_some() => {
+                        if let Some(it) = item.as_mut().filter(|it| it.enclosure.is_none()) {
+                            it.enclosure = Some(enclosure(base, attr(&a, "url"), &a));
+                        }
+                    }
+                    "link" if attr(&a, "rel") == Some("enclosure") && attr(&a, "href").is_some() => {
+                        if let Some(it) = item.as_mut().filter(|it| it.enclosure.is_none()) {
+                            it.enclosure = Some(enclosure(base, attr(&a, "href"), &a));
+                        }
+                    }
                     "link" if attr(&a, "href").is_some() => {
                         let rel = attr(&a, "rel").unwrap_or("alternate");
                         if rel == "alternate" {
@@ -237,6 +262,7 @@ fn end_element(
             "updated" | "modified" if it.date.is_none() => it.date = date::parse(text),
             "description" | "summary" if matches!(parent, "item" | "entry") => it.html = body,
             "encoded" | "content" if matches!(parent, "item" | "entry") => *content = body,
+            "duration" if matches!(parent, "item" | "entry") => it.duration = duration(text.trim()),
             _ => {}
         }
     } else {
@@ -249,6 +275,30 @@ fn end_element(
         }
     }
     text.clear();
+}
+
+fn enclosure(base: &str, href: Option<&str>, a: &[(String, String)]) -> Enclosure {
+    Enclosure {
+        url: url::resolve(base, href.unwrap_or("").trim()),
+        kind: attr(a, "type").unwrap_or("").trim().to_string(),
+        bytes: attr(a, "length").and_then(|l| l.trim().parse().ok()).unwrap_or(0),
+    }
+}
+
+/// `<itunes:duration>`: "3600", "59:30" or "1:02:03" (seconds).
+fn duration(s: &str) -> Option<u32> {
+    let mut total: u32 = 0;
+    let mut parts = 0;
+    for p in s.split(':') {
+        let v: u32 = p.trim().split('.').next()?.parse().ok()?;
+        total = total.checked_mul(60)?.checked_add(v)?;
+        parts += 1;
+    }
+    if parts == 0 || parts > 3 {
+        None
+    } else {
+        Some(total)
+    }
 }
 
 /// A web page's feed address (its first `<link rel="alternate">` of an RSS or Atom type).
@@ -350,5 +400,35 @@ mod tests {
 <LINK REL="alternate" TYPE="application/rss+xml" HREF="/feed.xml" title="x"></head></html>"#;
         assert_eq!(discover(page, "https://www.test/blog/").as_deref(), Some("https://www.test/feed.xml"));
         assert_eq!(discover("<html></html>", "https://www.test/"), None);
+    }
+
+    #[test]
+    fn podcasts() {
+        let rss = r#"<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+<channel><title>Field Notes</title>
+<item><title>One</title><guid>e1</guid>
+<enclosure url="/audio/one.mp3" length="1234567" type="audio/mpeg"/>
+<enclosure url="/audio/other.mp3" type="audio/mpeg"/>
+<itunes:duration>1:02:03</itunes:duration></item>
+<item><title>Two</title><guid>e2</guid><itunes:duration>59:30</itunes:duration></item>
+<item><title>Three</title><guid>e3</guid><itunes:duration>bad</itunes:duration></item>
+</channel></rss>"#;
+        let f = parse(rss, "https://pod.test/feed.xml").unwrap();
+        let e = f.items[0].enclosure.as_ref().unwrap();
+        assert_eq!(e.url, "https://pod.test/audio/one.mp3");
+        assert_eq!(e.kind, "audio/mpeg");
+        assert_eq!(e.bytes, 1234567);
+        assert_eq!(f.items[0].duration, Some(3723));
+        assert_eq!(f.items[1].enclosure, None);
+        assert_eq!(f.items[1].duration, Some(3570));
+        assert_eq!(f.items[2].duration, None);
+        let atom = r#"<feed xmlns="http://www.w3.org/2005/Atom"><title>A</title>
+<entry><title>E</title><id>1</id><link rel="alternate" href="page.html"/>
+<link rel="enclosure" type="audio/ogg" href="e.opus" length="99"/></entry></feed>"#;
+        let f = parse(atom, "https://pod.test/a/").unwrap();
+        let it = &f.items[0];
+        assert_eq!(it.link, "https://pod.test/a/page.html");
+        assert_eq!(it.enclosure.as_ref().unwrap().url, "https://pod.test/a/e.opus");
+        assert_eq!(it.enclosure.as_ref().unwrap().bytes, 99);
     }
 }

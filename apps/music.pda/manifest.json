@@ -1,0 +1,10 @@
+{
+  "name": "Music",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Creative"],
+  "net": true,
+  "uses": {"speaker": "optional"},
+  "native": "app.bin"
+}

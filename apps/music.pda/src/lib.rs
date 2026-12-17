@@ -1,0 +1,864 @@
+//! Music: the card's songs and podcasts played on the Almanac (pda.h revision 53).
+//!
+//! Four tabs: Songs (every song by title), Albums and Artists (a tap opens one, its songs in
+//! order), and Shows: podcasts (shows whose feeds are read with the Apps repo's `crates/webtext`,
+//! episodes downloaded to the card's `PDA/podcasts/` and played from where they were left).
+//! The system's player plays them: the music goes on when the app closes, and the note in
+//! the launcher's title row opens Now Playing. The library and the podcast lists are kept by
+//! `crates/musiclib`, whose comments describe the app's files (`library.txt`, `shows.txt`,
+//! `show<N>.txt`).
+#![no_std]
+
+extern crate alloc;
+
+use alloc::collections::BTreeSet;
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use core::cell::Cell;
+use pda::ctl::{self, style, Kind, Rect};
+use pda::dialog;
+use pda::fs::{self, DocKind};
+use pda::media::{self, News as MediaNews, State};
+use pda::net::{self, NetError, News, Request};
+use pda::{AlertKind, App, Event, Font};
+
+use musiclib::library::{self, Group, Song};
+use musiclib::podcast::{self, Episode, Show};
+use musiclib::mmss;
+use webtext::{feed, html, url};
+
+const TABS: u16 = 1;
+const LIST: u16 = 2;
+const B_BACK: u16 = 3;
+const B_ADD: u16 = 4;
+const B_CHECK: u16 = 5;
+const B_PLAY: u16 = 6;
+const B_NEXT: u16 = 7;
+const NOW: u16 = 8;
+const STATUS: u16 = 9;
+const INFO: u16 = 10;
+
+const M_SHUFFLE: u16 = 1;
+const M_RESCAN: u16 = 2;
+const M_ADD: u16 = 3;
+const M_CHECK: u16 = 4;
+const M_ABOUT: u16 = 5;
+
+const FEED_MAX: u32 = 1024 * 1024;
+const TAB_NAMES: [&str; 4] = ["Songs", "Albums", "Artists", "Shows"]; // podcasts ("Podcasts" is too wide)
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Screen {
+    Songs,
+    Albums,
+    Artists,
+    Group(bool, usize), // (an album?, which)
+    Shows,
+    Episodes(usize),
+}
+
+enum Job {
+    Add { discovered: bool },
+    Check(u32),
+}
+
+struct Download {
+    id: i32,
+    show: u32,
+    ep: String, // the episode's id
+    name: String,
+    percent: Option<u8>,
+}
+
+struct Music {
+    screen: Screen,
+    songs: Vec<Song>,
+    order: Vec<usize>, // what the list shows (songs)
+    albums: Vec<Group>,
+    artists: Vec<Group>,
+    shows: Vec<Show>,
+    eps: Vec<Episode>,
+    files: BTreeSet<String>, // the podcasts folder's files
+    loading: Option<(i32, Job, String)>,
+    checks: Vec<u32>,
+    found: usize,
+    dl: Option<Download>,
+    dl_queue: Vec<(u32, String)>,
+    now_on: Cell<bool>, // the player's buttons are shown
+}
+
+fn button(id: u16, x: i32, y: i32, text: &str) -> i32 {
+    let w = pda::text_width(Font::Std, text) + 16;
+    let _ = ctl::add(id, Kind::Button, Rect::new(x, y, w, Font::Std.height() + 4), text, 0);
+    w
+}
+
+fn one_line(s: &str) -> String {
+    s.replace(['\t', '\n', '\r'], " ")
+}
+
+fn net_words(e: NetError) -> &'static str {
+    match e {
+        NetError::Offline => "Wi-Fi is off or not connected. Turn it on in Settings, Wi-Fi.",
+        NetError::Dns => "There is no site with that name.",
+        NetError::Connect => "The site refused the connection or could not be reached.",
+        NetError::Timeout => "The site did not answer in time.",
+        NetError::TooBig => "It is too big.",
+        _ => "Something went wrong with the connection.",
+    }
+}
+
+fn bottom() -> i32 {
+    pda::screen().height - 18
+}
+
+impl Music {
+    // ---- The library -----------------------------------------------------------------
+
+    /// The music folder read: tags from the cache, files new or changed read again.
+    fn scan(&mut self) {
+        let cache = library::parse_cache(&fs::read_to_string("library.txt").unwrap_or_default());
+        let names = fs::documents(DocKind::Music).unwrap_or_default();
+        let mut songs = Vec::with_capacity(names.len());
+        let mut fresh = 0;
+        let mut shown = false;
+        for (i, n) in names.iter().enumerate() {
+            let size = fs::document_size(DocKind::Music, n).unwrap_or(0) as u32;
+            if let Some(s) = library::cached(&cache, n, size) {
+                songs.push(s.clone());
+                continue;
+            }
+            if !shown && names.len() - i > 20 {
+                shown = dialog::progress_open("Music", "Reading the songs...");
+            }
+            if shown && i % 10 == 0 {
+                dialog::progress_set((i * 100 / names.len()) as u32, None);
+            }
+            fresh += 1;
+            let t = media::tags(media::Kind::Music, n).ok();
+            songs.push(Song {
+                name: n.clone(),
+                size,
+                title: t.as_ref().map_or(String::new(), |t| one_line(&t.title)),
+                artist: t.as_ref().map_or(String::new(), |t| one_line(&t.artist)),
+                album: t.as_ref().map_or(String::new(), |t| one_line(&t.album)),
+                track: t.as_ref().map_or(0, |t| t.track),
+                length_ms: t.as_ref().map_or(0, |t| t.length_ms),
+            });
+        }
+        if shown {
+            dialog::progress_close();
+        }
+        if fresh > 0 || songs.len() != cache.len() {
+            let _ = fs::write("library.txt", library::cache_text(&songs));
+        }
+        self.order = library::by_title(&songs);
+        self.albums = library::albums(&songs);
+        self.artists = library::artists(&songs);
+        self.songs = songs;
+    }
+
+    fn play_songs(&mut self, list: &[usize], at: usize, shuffle: bool) {
+        let mut list: Vec<usize> = list.to_vec();
+        let mut at = at.min(list.len().saturating_sub(1));
+        if shuffle {
+            library::shuffle(&mut list, pda::time::now() as u64, None);
+            at = 0;
+        }
+        if list.len() > media::QUEUE_MAX {
+            list = list.split_off(at); // the player takes 1000: from the song tapped
+            list.truncate(media::QUEUE_MAX);
+            at = 0;
+        }
+        let names: Vec<&str> = list.iter().map(|&i| self.songs[i].name.as_str()).collect();
+        if let Err(e) = media::play(media::Kind::Music, &names, at, 0) {
+            self.play_failed(e);
+        }
+    }
+
+    fn play_failed(&self, e: pda::Error) {
+        let why = match e {
+            pda::Error::Format => "It can't be played (MP3, Opus and WAV can).",
+            pda::Error::NotFound => "The file is not on the card any more.",
+            _ => "It could not be played.",
+        };
+        dialog::status(Some(why), 3000);
+    }
+
+    // ---- Screens ---------------------------------------------------------------------
+
+    fn base(&mut self, title: &str, tab: Option<usize>) {
+        ctl::clear();
+        pda::title(title);
+        let s = pda::screen();
+        let top = if let Some(t) = tab {
+            let _ = ctl::add(TABS, Kind::Tabs, Rect::new(0, 16, s.width, 16), "", 0);
+            let _ = ctl::set_style(TABS, style::TABS_SEGMENT);
+            let _ = ctl::set_items(TABS, &TAB_NAMES);
+            let _ = ctl::set_value(TABS, t as i32);
+            34
+        } else {
+            18
+        };
+        let _ = ctl::add(LIST, Kind::List, Rect::new(0, top, s.width, bottom() - 18 - top), "", 0);
+        let _ = ctl::set_style(LIST, style::LIST_COLUMNS);
+        let _ = ctl::add(NOW, Kind::Label, Rect::new(2, bottom() - 15, s.width - 4, Font::Small.height()), "", 0);
+        let _ = ctl::set_font(NOW, Font::Small);
+    }
+
+    fn status_label(&self, x: i32) {
+        let s = pda::screen();
+        let _ = ctl::add(STATUS, Kind::Label, Rect::new(x, bottom() + 2, s.width - x - 2, Font::Small.height()), "", 0);
+        let _ = ctl::set_font(STATUS, Font::Small);
+    }
+
+    /// A note where the list is empty (a label holds 63 bytes).
+    fn info(&self, text: &str) {
+        let s = pda::screen();
+        let _ = ctl::add(INFO, Kind::Label, Rect::new(12, 70, s.width - 24, 90), text, 0);
+        let _ = ctl::set_style(INFO, style::LABEL_WRAP);
+    }
+
+    /// The player's buttons and its line; `x` where they start.
+    fn player_controls(&self, x: i32) -> i32 {
+        let y = bottom();
+        let w1 = button(B_PLAY, x, y, "Pause");
+        let w2 = button(B_NEXT, x + w1 + 4, y, "Next");
+        x + w1 + w2 + 8
+    }
+
+    /// The player's line and buttons set (not drawn).
+    fn set_now(&self) {
+        let st = media::status();
+        self.now_on.set(st.state != State::Stopped);
+        let _ = ctl::show(B_PLAY, st.state != State::Stopped);
+        let _ = ctl::show(B_NEXT, st.state != State::Stopped && st.count > 1);
+        let _ = ctl::set_text(B_PLAY, if st.state == State::Playing { "Pause" } else { "Play" });
+        let text = match st.state {
+            State::Stopped => String::new(),
+            s => {
+                let t = if st.tags.title.is_empty() { st.name.rsplit('/').next().unwrap_or("").to_string() } else { st.tags.title.clone() };
+                let mark = if s == State::Playing { "Playing" } else { "Paused" };
+                if st.tags.artist.is_empty() {
+                    format!("{}: {}", mark, t)
+                } else {
+                    format!("{}: {} - {}", mark, t, st.tags.artist)
+                }
+            }
+        };
+        let _ = ctl::set_text(NOW, &text);
+    }
+
+    fn show_now(&self) {
+        let shown = self.now_on.get();
+        self.set_now();
+        if shown != self.now_on.get() {
+            return pda::form_draw(); // a button came or went
+        }
+        for id in [B_PLAY, B_NEXT, NOW] {
+            ctl::draw(id);
+        }
+    }
+
+    fn show(&mut self, screen: Screen, sel: Option<usize>) {
+        self.screen = screen;
+        let rows: Vec<String> = match screen {
+            Screen::Songs => {
+                self.base("Music", Some(0));
+                self.order.iter().map(|&i| self.song_row(i, false)).collect()
+            }
+            Screen::Albums => {
+                self.base("Music", Some(1));
+                self.albums.iter().map(|g| format!("{}\t{}", g.name, g.detail)).collect()
+            }
+            Screen::Artists => {
+                self.base("Music", Some(2));
+                self.artists.iter().map(|g| format!("{}\t{}", g.name, g.detail)).collect()
+            }
+            Screen::Group(album, g) => {
+                let grp = if album { &self.albums[g] } else { &self.artists[g] };
+                let title = grp.name.clone();
+                let list = grp.songs.clone();
+                self.base(&title, None);
+                list.iter().map(|&i| self.song_row(i, album)).collect()
+            }
+            Screen::Shows => {
+                self.base("Music", Some(3));
+                self.shows.iter().map(|s| format!("{}\t{}", s.title, self.show_count(s))).collect()
+            }
+            Screen::Episodes(i) => {
+                let t = self.shows[i].title.clone();
+                self.base(&t, None);
+                self.eps = podcast::parse_episodes(&fs::read_to_string(&format!("show{}.txt", self.shows[i].n)).unwrap_or_default());
+                (0..self.eps.len()).map(|k| self.episode_row(i, k)).collect()
+            }
+        };
+        let _ = ctl::set_items(LIST, &rows);
+        if let Some(r) = sel.filter(|r| *r < rows.len()) {
+            let _ = ctl::set_value(LIST, r as i32);
+        }
+        let x = match screen {
+            Screen::Group(..) | Screen::Episodes(_) => button(B_BACK, 4, bottom(), "Back") + 8,
+            Screen::Shows => {
+                let _ = ctl::set_row_menu(LIST, &["Open", "Check", "Delete..."]);
+                let wa = button(B_ADD, 4, bottom(), "Add...");
+                let wc = button(B_CHECK, 8 + wa, bottom(), "Check");
+                12 + wa + wc
+            }
+            _ => 4,
+        };
+        if let Screen::Episodes(_) = screen {
+            let _ = ctl::set_row_menu(LIST, &["Play", "Download", "Delete File"]);
+        }
+        let x = self.player_controls(x);
+        self.status_label(x);
+        if rows.is_empty() {
+            match screen {
+                Screen::Shows => self.info("No podcasts yet. Tap Add and type a podcast's address."),
+                Screen::Episodes(_) => self.info("No episodes the Almanac can play in this feed."),
+                _ => self.info("No music yet. Copy MP3, Opus or WAV files to PDA/music."),
+            }
+        }
+        self.set_now();
+        self.set_download();
+        pda::form_draw();
+    }
+
+    fn song_row(&self, i: usize, track: bool) -> String {
+        let s = &self.songs[i];
+        let t = if track && s.track > 0 { format!("{}. {}", s.track, s.shown_title()) } else { s.shown_title().to_string() };
+        let len = if s.length_ms > 0 { mmss(s.length_ms) } else { String::new() };
+        format!("{}\t{}", t, len)
+    }
+
+    fn show_count(&self, s: &Show) -> String {
+        let prefix = format!("{}/", podcast::name_part(&s.title));
+        match self.files.iter().filter(|f| f.starts_with(&prefix)).count() {
+            0 => String::new(),
+            1 => String::from("1 kept"),
+            n => format!("{} kept", n),
+        }
+    }
+
+    // ---- Podcasts --------------------------------------------------------------------
+
+    fn read_files(&mut self) {
+        self.files = fs::documents(DocKind::Podcast).unwrap_or_default().into_iter().collect();
+    }
+
+    fn ep_file(&self, show: usize, k: usize) -> Option<String> {
+        let e = &self.eps[k];
+        let ext = podcast::extension(&e.url, "")?;
+        let clash = self.eps.iter().enumerate().any(|(j, o)| j != k && podcast::name_part(&o.title) == podcast::name_part(&e.title));
+        Some(podcast::file_name(&self.shows[show].title, e, ext, clash))
+    }
+
+    fn episode_row(&self, show: usize, k: usize) -> String {
+        let e = &self.eps[k];
+        let info = match self.ep_file(show, k) {
+            None => String::from("can't play"),
+            Some(f) => {
+                if self.dl.as_ref().is_some_and(|d| d.name == f) {
+                    match self.dl.as_ref().and_then(|d| d.percent) {
+                        Some(p) => format!("{}%", p),
+                        None => String::from("getting"),
+                    }
+                } else if self.dl_queue.iter().any(|(n, id)| *n == self.shows[show].n && *id == e.id) {
+                    String::from("waiting")
+                } else if !self.files.contains(&f) {
+                    if e.seconds >= 60 {
+                        format!("{} min", (e.seconds + 30) / 60)
+                    } else if e.seconds > 0 {
+                        mmss(e.seconds * 1000)
+                    } else {
+                        String::from("not kept")
+                    }
+                } else {
+                    match media::saved_position(media::Kind::Podcast, &f) {
+                        media::Saved::Finished => String::from("played"),
+                        media::Saved::At(ms) if e.seconds > 0 && ms / 1000 < e.seconds => {
+                            format!("{} left", mmss((e.seconds - ms / 1000) * 1000))
+                        }
+                        media::Saved::At(ms) if ms > 0 => format!("at {}", mmss(ms)),
+                        _ => String::from("kept"),
+                    }
+                }
+            }
+        };
+        let t = if e.title.is_empty() { "(no title)" } else { &e.title };
+        format!("{}\t{}", t, info)
+    }
+
+    fn play_episode(&mut self, show: usize, k: usize) {
+        let Some(f) = self.ep_file(show, k) else {
+            return dialog::status(Some("The Almanac can't play this kind of file."), 0);
+        };
+        if !self.files.contains(&f) {
+            return self.download(show, k);
+        }
+        let from = match media::saved_position(media::Kind::Podcast, &f) {
+            media::Saved::At(ms) => ms.saturating_sub(3000), // a little before
+            _ => 0,
+        };
+        if let Err(e) = media::play(media::Kind::Podcast, &[f.as_str()], 0, from) {
+            self.play_failed(e);
+        }
+    }
+
+    fn download(&mut self, show: usize, k: usize) {
+        let n = self.shows[show].n;
+        let id = self.eps[k].id.clone();
+        if self.dl.as_ref().is_some_and(|d| d.show == n && d.ep == id) || self.dl_queue.iter().any(|(s, e)| *s == n && *e == id) {
+            return;
+        }
+        self.dl_queue.push((n, id));
+        self.next_download();
+        self.refresh_row(show, k);
+    }
+
+    fn next_download(&mut self) {
+        while self.dl.is_none() && !self.dl_queue.is_empty() {
+            let (n, id) = self.dl_queue.remove(0);
+            let Some(si) = self.shows.iter().position(|s| s.n == n) else { continue };
+            let eps = podcast::parse_episodes(&fs::read_to_string(&format!("show{}.txt", n)).unwrap_or_default());
+            let Some(e) = eps.iter().find(|e| e.id == id) else { continue };
+            let ext = podcast::extension(&e.url, "").unwrap_or("mp3");
+            let clash = eps.iter().any(|o| o.id != e.id && podcast::name_part(&o.title) == podcast::name_part(&e.title));
+            let name = podcast::file_name(&self.shows[si].title, e, ext, clash);
+            match net::download(&e.url, media::Kind::Podcast, &name, true) {
+                Ok(did) => self.dl = Some(Download { id: did, show: n, ep: id, name, percent: None }),
+                Err(pda::Error::Denied) => {
+                    self.dl_queue.clear();
+                    pda::alert(AlertKind::Error, "Music", "Music is not allowed to use the network. Allow it from the launcher: hold its icon, then Info.", "OK");
+                }
+                Err(_) => dialog::status(Some("The episode could not be asked for."), 0),
+            }
+        }
+        self.show_download();
+    }
+
+    fn show_download(&self) {
+        self.set_download();
+        ctl::draw(STATUS);
+    }
+
+    fn set_download(&self) {
+        let text = match &self.dl {
+            Some(d) => {
+                let more = if self.dl_queue.is_empty() { String::new() } else { format!(" (+{})", self.dl_queue.len()) };
+                match d.percent {
+                    Some(p) => format!("Getting {}%{}", p, more),
+                    None => format!("Getting...{}", more),
+                }
+            }
+            None => String::new(),
+        };
+        let _ = ctl::set_text(STATUS, &text);
+    }
+
+    /// The row of the episode being shown, drawn again.
+    fn refresh_row(&mut self, show: usize, k: usize) {
+        if self.screen == Screen::Episodes(show) && k < self.eps.len() {
+            let rows: Vec<String> = (0..self.eps.len()).map(|j| self.episode_row(show, j)).collect();
+            let sel = ctl::value(LIST).ok();
+            let _ = ctl::set_items(LIST, &rows);
+            if let Some(s) = sel.filter(|s| *s >= 0) {
+                let _ = ctl::set_value(LIST, s);
+            }
+            ctl::draw(LIST);
+        }
+    }
+
+    fn refresh_episodes(&mut self) {
+        if let Screen::Episodes(i) = self.screen {
+            self.refresh_row(i, 0);
+        }
+    }
+
+    fn download_news(&mut self, id: i32, news: News) {
+        let Some(d) = self.dl.as_mut().filter(|d| d.id == id) else { return };
+        match news {
+            News::Progress(p) => {
+                if d.percent != p {
+                    d.percent = p;
+                    self.show_download();
+                    self.refresh_episodes();
+                }
+            }
+            News::Done(r) => {
+                let a = net::answer(id);
+                net::close(id);
+                let d = self.dl.take().unwrap();
+                let err = match (&r, &a) {
+                    (Err(e), _) => Some(net_words(*e)),
+                    (_, Ok(a)) if a.status >= 400 => Some("The site has no such episode."),
+                    (_, Err(_)) => Some("Something went wrong."),
+                    _ => None,
+                };
+                if let Some(e) = err {
+                    dialog::status(Some(e), 3000);
+                } else {
+                    self.files.insert(d.name);
+                }
+                self.next_download();
+                self.refresh_episodes();
+            }
+            _ => {}
+        }
+    }
+
+    fn add(&mut self) {
+        if self.shows.len() >= podcast::SHOWS_MAX {
+            return dialog::status(Some("100 podcasts: delete one first."), 0);
+        }
+        let Some(t) = dialog::prompt("Add Podcast", "Address:", "", dialog::Input::Text, 400) else {
+            return;
+        };
+        let Some(u) = url::from_typed(t.trim()) else {
+            return dialog::status(Some("Type an address, such as example.org/podcast.xml"), 0);
+        };
+        self.request(&u, Job::Add { discovered: false });
+    }
+
+    fn request(&mut self, u: &str, job: Job) {
+        match Request::get(u).max_bytes(FEED_MAX).send() {
+            Ok(id) => {
+                self.loading = Some((id, job, u.to_string()));
+                let _ = ctl::set_text(STATUS, "Checking...");
+                ctl::draw(STATUS);
+            }
+            Err(pda::Error::Denied) => {
+                self.checks.clear();
+                pda::alert(AlertKind::Error, "Music", "Music is not allowed to use the network. Allow it from the launcher: hold its icon, then Info.", "OK");
+            }
+            Err(_) => {
+                self.checks.clear();
+                dialog::status(Some("The feed could not be asked for."), 0);
+            }
+        }
+    }
+
+    fn check(&mut self, which: Vec<u32>) {
+        if self.loading.is_some() {
+            return dialog::status(Some("Already checking."), 0);
+        }
+        if which.is_empty() {
+            return dialog::status(Some("No podcasts yet: tap Add."), 0);
+        }
+        self.checks = which;
+        self.found = 0;
+        self.next_check();
+    }
+
+    fn next_check(&mut self) {
+        while let Some(n) = (!self.checks.is_empty()).then(|| self.checks.remove(0)) {
+            if let Some(s) = self.shows.iter().find(|s| s.n == n) {
+                let u = s.url.clone();
+                return self.request(&u, Job::Check(n));
+            }
+        }
+        let msg = match self.found {
+            0 => String::from("No new episodes"),
+            1 => String::from("1 new episode"),
+            k => format!("{} new episodes", k),
+        };
+        self.redraw();
+        dialog::status(Some(&msg), 2000);
+    }
+
+    /// A feed's episodes kept: those with a file the Almanac can play.
+    fn store(&mut self, n: u32, title: &str, items: Vec<feed::Item>) -> usize {
+        let fresh: Vec<Episode> = items
+            .into_iter()
+            .filter_map(|it| {
+                let e = it.enclosure?;
+                podcast::extension(&e.url, &e.kind)?;
+                Some(Episode { id: it.id, date: it.date, seconds: it.duration.unwrap_or(0), url: e.url, bytes: e.bytes, title: one_line(&it.title) })
+            })
+            .collect();
+        let old = podcast::parse_episodes(&fs::read_to_string(&format!("show{}.txt", n)).unwrap_or_default());
+        let prefix = format!("{}/", podcast::name_part(title));
+        let files = &self.files;
+        let (list, new) = podcast::merge(&old, fresh, |e| files.iter().any(|f| f.starts_with(&prefix) && f.contains(&podcast::name_part(&e.title))));
+        let _ = fs::write(&format!("show{}.txt", n), podcast::episodes_text(&list));
+        new
+    }
+
+    fn feed_done(&mut self, id: i32) {
+        let Some((lid, job, u)) = self.loading.take() else {
+            return net::close(id);
+        };
+        if lid != id {
+            self.loading = Some((lid, job, u));
+            return net::close(id);
+        }
+        let a = net::answer(id);
+        let final_url = net::url(id);
+        net::close(id);
+        let u = if final_url.is_empty() { u } else { final_url };
+        let err = match &a {
+            Err(_) => Some("Something went wrong."),
+            Ok(a) if a.error.is_some() => Some(net_words(a.error.unwrap())),
+            Ok(a) if a.status >= 400 => Some("The site has no such page."),
+            _ => None,
+        };
+        let text = a.as_ref().map(|a| html::decode(&a.body, &a.content_type)).unwrap_or_default();
+        let _ = ctl::set_text(STATUS, "");
+        ctl::draw(STATUS);
+        match job {
+            Job::Check(n) => {
+                let title = self.shows.iter().find(|s| s.n == n).map(|s| s.title.clone()).unwrap_or_default();
+                match err.map(|e| e.to_string()).or_else(|| match feed::parse(&text, &u) {
+                    Some(f) => {
+                        self.found += self.store(n, &title, f.items);
+                        None
+                    }
+                    None => Some("It is not a feed any more.".to_string()),
+                }) {
+                    Some(e) => dialog::status(Some(&format!("{}: {}", title, e)), 3000),
+                    None => {}
+                }
+                self.next_check();
+            }
+            Job::Add { discovered } => {
+                if let Some(e) = err {
+                    return dialog::status(Some(e), 3000);
+                }
+                let Some(f) = feed::parse(&text, &u) else {
+                    if !discovered {
+                        if let Some(fu) = feed::discover(&text, &u) {
+                            return self.request(&fu, Job::Add { discovered: true });
+                        }
+                    }
+                    pda::alert(AlertKind::Error, "Add Podcast", "No podcast feed was found at that address.", "OK");
+                    return;
+                };
+                if self.shows.iter().any(|x| x.url == u) {
+                    return dialog::status(Some("That podcast is already here."), 0);
+                }
+                let n = podcast::free_number(&self.shows);
+                let title = if f.title.is_empty() { url::short(&u).to_string() } else { one_line(&f.title) };
+                self.shows.push(Show { n, url: u, title: title.clone() });
+                self.save_shows();
+                let count = self.store(n, &title, f.items);
+                let i = self.shows.len() - 1;
+                self.show(Screen::Episodes(i), Some(0));
+                dialog::status(Some(&format!("Added, {} episode{}", count, if count == 1 { "" } else { "s" })), 2000);
+            }
+        }
+    }
+
+    fn save_shows(&self) {
+        let _ = fs::write("shows.txt", podcast::shows_text(&self.shows));
+    }
+
+    fn delete_show(&mut self, i: usize) {
+        let q = format!("Delete the podcast \"{}\"? Its downloaded episodes stay on the card until you delete them.", self.shows[i].title);
+        if pda::alert(AlertKind::Confirm, "Delete Podcast", &q, "Delete|Cancel") != Some(0) {
+            return;
+        }
+        let s = self.shows.remove(i);
+        let _ = fs::remove(&format!("show{}.txt", s.n));
+        self.dl_queue.retain(|(n, _)| *n != s.n);
+        self.save_shows();
+        self.show(Screen::Shows, Some(i.saturating_sub(1)));
+    }
+
+    fn delete_file(&mut self, show: usize, k: usize) {
+        let Some(f) = self.ep_file(show, k) else { return };
+        if !self.files.contains(&f) {
+            return dialog::status(Some("It is not on the card."), 0);
+        }
+        match fs::remove_document(DocKind::Podcast, &f) {
+            Ok(()) => {
+                self.files.remove(&f);
+                self.refresh_row(show, k);
+            }
+            Err(_) => dialog::status(Some("It could not be deleted."), 0),
+        }
+    }
+
+    // ---- Controls and menus ----------------------------------------------------------
+
+    fn redraw(&mut self) {
+        let sel = ctl::value(LIST).ok().filter(|v| *v >= 0).map(|v| v as usize);
+        self.show(self.screen, sel);
+    }
+
+    fn back(&mut self) {
+        match self.screen {
+            Screen::Group(true, g) => self.show(Screen::Albums, Some(g)),
+            Screen::Group(false, g) => self.show(Screen::Artists, Some(g)),
+            Screen::Episodes(i) => self.show(Screen::Shows, Some(i)),
+            _ => {}
+        }
+    }
+
+    fn tap(&mut self, row: usize) {
+        match self.screen {
+            Screen::Songs if row < self.order.len() => {
+                let list = self.order.clone();
+                self.play_songs(&list, row, false);
+            }
+            Screen::Albums if row < self.albums.len() => self.show(Screen::Group(true, row), None),
+            Screen::Artists if row < self.artists.len() => self.show(Screen::Group(false, row), None),
+            Screen::Group(album, g) => {
+                let list = if album { self.albums[g].songs.clone() } else { self.artists[g].songs.clone() };
+                if row < list.len() {
+                    self.play_songs(&list, row, false);
+                }
+            }
+            Screen::Shows if row < self.shows.len() => self.show(Screen::Episodes(row), None),
+            Screen::Episodes(i) if row < self.eps.len() => self.play_episode(i, row),
+            _ => {}
+        }
+    }
+
+    fn control(&mut self, id: u16, value: i32) {
+        match id {
+            TABS => {
+                let s = [Screen::Songs, Screen::Albums, Screen::Artists, Screen::Shows];
+                if let Some(&sc) = s.get(value.max(0) as usize) {
+                    self.show(sc, None);
+                }
+            }
+            LIST if value >= 0 => self.tap(value as usize),
+            B_BACK => self.back(),
+            B_ADD => self.add(),
+            B_CHECK => self.check(self.shows.iter().map(|s| s.n).collect()),
+            B_PLAY => {
+                if media::status().state == State::Playing {
+                    media::pause();
+                } else if !media::resume() {
+                    dialog::status(Some("It could not go on: is a speaker or headphones there?"), 0);
+                }
+            }
+            B_NEXT => {
+                media::skip(1);
+            }
+            _ => {}
+        }
+    }
+
+    fn row_menu(&mut self, row: usize, item: i32) {
+        match self.screen {
+            Screen::Shows if row < self.shows.len() => match item {
+                0 => self.show(Screen::Episodes(row), None),
+                1 => self.check(alloc::vec![self.shows[row].n]),
+                2 => self.delete_show(row),
+                _ => {}
+            },
+            Screen::Episodes(i) if row < self.eps.len() => match item {
+                0 => self.play_episode(i, row),
+                1 => self.download(i, row),
+                2 => self.delete_file(i, row),
+                _ => {}
+            },
+            _ => {}
+        }
+    }
+
+    fn menu(&mut self, id: u16) {
+        match id {
+            M_SHUFFLE => {
+                let list = match self.screen {
+                    Screen::Group(true, g) => self.albums[g].songs.clone(),
+                    Screen::Group(false, g) => self.artists[g].songs.clone(),
+                    _ => self.order.clone(),
+                };
+                if list.is_empty() {
+                    return dialog::status(Some("No songs to play."), 0);
+                }
+                self.play_songs(&list, 0, true);
+            }
+            M_RESCAN => {
+                let _ = fs::remove("library.txt");
+                self.scan();
+                self.show(Screen::Songs, None);
+            }
+            M_ADD => self.add(),
+            M_CHECK => self.check(self.shows.iter().map(|s| s.n).collect()),
+            M_ABOUT => {
+                pda::alert(
+                    AlertKind::Info,
+                    "About Music",
+                    "Music 1.0 plays MP3, Opus and WAV files from the card's PDA/music folder, and podcasts. It goes on playing when you close it: the note at the top of the app list opens Now Playing.",
+                    "OK",
+                );
+            }
+            _ => {}
+        }
+    }
+}
+
+impl App for Music {
+    fn start() -> Self {
+        for (m, id, label, key) in [
+            ("Music", M_SHUFFLE, "Shuffle", Some('S')),
+            ("Music", M_RESCAN, "Read the Songs Again", None),
+            ("Podcasts", M_ADD, "Add Podcast...", Some('A')),
+            ("Podcasts", M_CHECK, "Check for New", Some('R')),
+            ("Options", M_ABOUT, "About Music", None),
+        ] {
+            let _ = pda::menu::add(m, id, label, key);
+        }
+        let mut m = Music {
+            screen: Screen::Songs,
+            songs: Vec::new(),
+            order: Vec::new(),
+            albums: Vec::new(),
+            artists: Vec::new(),
+            shows: podcast::parse_shows(&fs::read_to_string("shows.txt").unwrap_or_default()),
+            eps: Vec::new(),
+            files: BTreeSet::new(),
+            loading: None,
+            checks: Vec::new(),
+            found: 0,
+            dl: None,
+            dl_queue: Vec::new(),
+            now_on: Cell::new(false),
+        };
+        m.scan();
+        m.read_files();
+        // What plays now, if it is a podcast: opened on its show.
+        let st = media::status();
+        let start = if st.state != State::Stopped && st.kind == media::Kind::Podcast {
+            let show = st.name.split('/').next().unwrap_or("");
+            m.shows.iter().position(|s| podcast::name_part(&s.title) == show).map(Screen::Episodes)
+        } else {
+            None
+        };
+        m.show(start.unwrap_or(Screen::Songs), None);
+        m
+    }
+
+    fn event(&mut self, e: &Event) {
+        match *e {
+            Event::Net { id, news } if self.dl.as_ref().is_some_and(|d| d.id == id) => self.download_news(id, news),
+            Event::Net { id, news: News::Done(_) } => self.feed_done(id),
+            Event::Media(n) => {
+                self.show_now();
+                if matches!(n, MediaNews::State(State::Paused | State::Stopped) | MediaNews::Track(_)) {
+                    self.refresh_episodes(); // a place was saved
+                }
+            }
+            Event::Control { id, value, .. } => self.control(id, value),
+            Event::RowMenu { row, item, .. } if row >= 0 => self.row_menu(row as usize, item),
+            Event::Menu(id) => self.menu(id),
+            _ => {}
+        }
+    }
+
+    fn stop(&mut self) {
+        // The music goes on; a download stops (its .part is kept and continued next time).
+        if let Some(d) = self.dl.take() {
+            net::close(d.id);
+        }
+        if let Some((id, ..)) = self.loading.take() {
+            net::close(id);
+        }
+    }
+}
+
+pda::app!(Music);

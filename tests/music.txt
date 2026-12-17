@@ -1,0 +1,58 @@
+# themes: both
+# Music (apps/music.pda, Rust): songs from the card listed by their tags (by title, album and
+# artist) and played as a list by the system's player (pda.h revision 53); the music goes on
+# after the app closes. A podcast added by its feed's address (tests/data/music via
+# `web serve`): episodes the Almanac can play (not the AAC one), one downloaded to the card,
+# played, its place kept and shown.
+part builtin speaker
+reboot
+wait 100
+settime 2026-12-17T09:00
+copydir @OS@/tests/data/media/cbr.mp3 /sd/PDA/music/Vectors/cbr.mp3
+copydir @OS@/tests/data/media/tones.opus /sd/PDA/music/tones.opus
+copydir @OS@/tests/data/media/tones.wav /sd/PDA/music/beep.wav
+copydir @BUILT@/music.pda /sd/PDA/apps/music.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /radio/feed.xml @HERE@/tests/data/music/fieldnotes.xml application/rss+xml
+web serve www.test /radio/ep3.mp3 @OS@/tests/data/media/vbr.mp3 audio/mpeg
+web serve www.test /radio/ep2.opus @OS@/tests/data/media/tones.opus audio/ogg
+wait 100
+app music
+wait 300
+check music_songs_$THEME
+tap 90 24                       # Albums
+wait 100
+check music_albums_$THEME
+tap 60 42                       # Vectors
+wait 100
+check music_album_$THEME
+tap 60 26                       # its first song
+wait 300
+aout is speaker 200
+check music_playing_$THEME
+tap 20 229                      # Back
+wait 100
+tap 150 24                      # Artists
+wait 100
+check music_artists_$THEME
+tap 210 24                      # Shows (podcasts)
+wait 100
+check music_noshows_$THEME
+tap 25 229                      # Add...
+wait 100
+type www.test/radio/feed.xml\n
+wait 100
+tap 30 220                      # Allow the network, the first time
+wait 2500                       # the "Added" message goes
+check music_episodes_$THEME
+tap 60 26                       # the newest: not kept, so downloaded
+wait 800
+check music_downloaded_$THEME
+tap 60 26                       # played now
+wait 600
+aout is speaker 300
+tap 76 229                      # Pause: the place is kept
+wait 100
+check music_place_$THEME

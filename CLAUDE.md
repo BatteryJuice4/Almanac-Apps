@@ -87,6 +87,11 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Authenticator (`apps/authenticator.pda`; its file at the top of `lib.rs`, opened on a PC by
   `tools/authcodes.py`, checked by `tests/authenticator.post`). Its file is user data: change it
   only with a new version in its first line, and keep reading the old one.
+- `crates/musiclib` (Music's library and podcasts, no device calls: the tag cache
+  `library.txt`, albums and artists, shuffling, `shows.txt` and `show<N>.txt`, episode file
+  names). Used by Music (`apps/music.pda`, `tests/music.txt` with a feed in
+  `tests/data/music/`). Podcast enclosures and `<itunes:duration>` are read by `crates/webtext`'s
+  feed parser (`Item::enclosure`, `Item::duration`).
 - `crates/timelog` (Time Sheet's log, no device calls: `log.csv`, starting and stopping,
   totals; the format at its top). Used by Time Sheet (`apps/timesheet.pda`).
 - `crates/timetable` (timetables, no device calls: `file.rs` pages of the file kept in memory

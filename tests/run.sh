@@ -96,6 +96,8 @@ for name in $names; do
             if [ -x "tests/$name.post" ] && ! "tests/$name.post" "$out/data-$name-$t"; then
                 echo "tests: $name ($t) FAILED in tests/$name.post"
                 fail=1
+            else
+                rm -rf "$out/data-$name-$t"  # its copies of the apps fill a small drive
             fi
         else
             grep -E " E |check|fail" "$out/$name-$t.log" | head -20

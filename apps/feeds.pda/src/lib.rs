@@ -161,6 +161,7 @@ fn load_items(n: u32) -> Vec<Item> {
             link: link.to_string(),
             date: if d < 0 { None } else { Some(d) },
             html: body.to_string(),
+            ..Item::default()
         });
         rest = after.get(len + 1..).unwrap_or("");
     }

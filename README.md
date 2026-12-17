@@ -33,6 +33,7 @@ API, `pda.h` and its Lua bindings.
 | [Power Log](apps/powerlog.pda) | Lua | The battery now and an estimate of the time left; a chart of the last day or week; time on and off, wakes (by you, alarms, or the system for mail and weather) and charges; the power events, newest first. |
 | [Transit](apps/transit.pda) | Rust | Timetables of buses, trains and ferries without a connection, made on a computer (below) from the GTFS file an agency publishes: find a stop by part of its name or by the GPS's position, see what leaves next (or at another day and time), tap a departure for the run's stops, save stops. Journey plans the way from one stop to another with up to five rides and short walks: up to four journeys, each with its changes and waits. It can't know about delays. |
 | [Authenticator](apps/authenticator.pda) | Rust | Two-step login codes (TOTP and HOTP, RFC 6238 and 4226) for sites and services: add an account by typing the secret a site shows, from an `otpauth://` link (a QR code scanned with the camera module, a link opened by another app, a copied link) or from a file of links; tap it to copy its code (taken off the clipboard after 30 seconds). Kept encrypted with your password; Show as QR Code moves an account to another device. |
+| [Music](apps/music.pda) | Rust | The card's songs (MP3, Opus and WAV in `PDA/music/`, in folders if you like) by title, album and artist, played as a list or shuffled; and podcasts: shows added by their feed's address, episodes downloaded to `PDA/podcasts/` (resumed if a download stops) and played from where you left off. The system plays them, so the music goes on when Music closes; the note at the top of the app list opens Now Playing. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
@@ -43,6 +44,7 @@ Maps needs revision 32 (the card's maps and GPS tracks) and asks once before rea
 Dictionary, Bible and Transit need revision 32 (reading their own files in parts);
 Metronome and Tuner need revision 39 (Tuner asks once before it listens);
 Authenticator needs revision 52 (the UTC time);
+Music needs revision 53 (the music player and downloads to the card);
 From system revision 41 the Find button also looks in Journal, Flashcards, Recipes, Sheets,
 Trips and Time Sheet, and opens what it finds there;
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
