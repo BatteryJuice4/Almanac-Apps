@@ -1,0 +1,11 @@
+[package]
+name = "outlinedoc"
+description = "Outlines as Markdown lists and OPML, and their editing, for the Outliner card app"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+
+[workspace]

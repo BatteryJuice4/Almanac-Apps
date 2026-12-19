@@ -1,0 +1,95 @@
+# themes: both
+# Outliner (apps/outliner.pda, Rust): the outlines (tests/data/outliner), Garden opened with its
+# boxes, counts, a note mark and a long item wrapped; folding, ticking, choosing and editing an
+# item, Add (Return) making the next ones, moving them in, out, up and down, the hold menu.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/outliner /sd/PDA/appdata/outliner
+copydir @BUILT@/outliner.pda /sd/PDA/apps/outliner.pda
+usb connect
+usb eject
+app outliner
+wait 200
+check outliner_list_$THEME
+tap 60 25                       # Garden
+wait 200
+check outliner_garden_$THEME
+tap 28 78                       # Dig the beds' box: ticked
+wait 200
+tap 70 112                      # Beans: chosen, in the edit line
+wait 200
+check outliner_chosen_$THEME    # 3/7 now
+type \s(runner)\n
+wait 200
+check outliner_added_$THEME     # Beans renamed; a new box under it, the cursor in the line
+type Radishes\n
+type Carrots
+tap 95 231                      # up: Carrots above Radishes
+wait 200
+check outliner_up_$THEME
+tap 49 231                      # out: after Sow's branch, under Spring
+wait 200
+check outliner_out_$THEME
+tap 72 231                      # in: back under Sow, its last
+wait 200
+check outliner_in_$THEME
+tap 5 27                        # Spring folded
+wait 200
+check outliner_folded_$THEME    # Spring's line shows 3/9 still
+tap 5 27                        # open again
+wait 200
+down 60 163                     # hold Lettuce
+wait 800
+up 60 163
+wait 200
+check outliner_hold_$THEME
+tap 60 118                      # Note...
+tap 25 223
+wait 200
+check outliner_note_$THEME
+type Mulch the beds in June.
+tap 15 231                      # Done
+wait 200
+check outliner_noted_$THEME     # a note mark on Lettuce
+down 60 129                     # hold Radishes
+wait 800
+up 60 129
+tap 60 198                      # Delete
+tap 25 223
+wait 200
+check outliner_deleted_$THEME   # gone, with Undo offered
+tap 215 207                     # Undo
+wait 200
+check outliner_undone_$THEME
+down 40 95                      # hold Sow
+wait 800
+up 40 95
+tap 60 150                      # Focus on This Branch
+tap 25 223
+wait 200
+check outliner_focus_$THEME     # Sow's items alone; Up at the top
+tap 226 8                       # Up: one level, to Spring's branch
+wait 200
+check outliner_upagain_$THEME   # Sow chosen
+tap 226 8                       # Up: the whole outline
+wait 200
+key menu
+tap 120 6                       # the Item menu (after the system's Edit)
+wait 200
+check outliner_itemmenu_$THEME
+tap 120 109                     # Find...
+wait 200
+type garlic\n
+wait 200
+check outliner_found_$THEME     # Plant garlic, scrolled to
+key menu
+tap 165 6                       # the View menu
+tap 165 61                      # Hide Ticked Items
+wait 200
+check outliner_hidden_$THEME
+tap 226 8                       # List
+wait 200
+check outliner_back_$THEME      # Garden: 16 items now
+filehas /sd/PDA/appdata/outliner/outliner.state Garden.md\t\thide
+filehas /sd/PDA/appdata/outliner/Garden.md \sGarden\n\n-\sSpring\n
+filehas /sd/PDA/appdata/outliner/Garden.md \s\s\s\s-\s[\s]\sRadishes\n
+filehas /sd/PDA/appdata/outliner/Garden.md \s\s\s\s\s\sMulch\sthe\sbeds\sin\sJune.

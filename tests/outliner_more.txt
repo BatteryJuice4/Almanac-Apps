@@ -1,0 +1,78 @@
+# themes: both
+# Outliner (apps/outliner.pda, Rust), more: an OPML file imported (its title, boxes and note),
+# a new outline typed item by item with Return, Fold All and Open All, renaming, exporting OPML
+# and deleting from the list's row menu.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/outliner /sd/PDA/appdata/outliner
+copydir @BUILT@/outliner.pda /sd/PDA/apps/outliner.pda
+usb connect
+usb eject
+app outliner
+wait 200
+tap 60 231                      # Import...
+wait 200
+check outliner_import_$THEME    # the OPML files in the folder
+tap 25 223
+wait 200
+check outliner_imported_$THEME  # "Books to read": Middlemarch ticked, a note on The Leopard
+filehas /sd/PDA/appdata/outliner/Books_to_read.md \sBooks\sto\sread\n\n-\sNovels\n\s\s-\s[x]\sMiddlemarch
+tap 226 8                       # List
+wait 200
+tap 15 231                      # New
+wait 200
+type Week
+tap 25 220                      # OK
+wait 200
+check outliner_new_$THEME       # empty: a hint
+type Monday\n
+type Swim
+tap 72 231                      # in: under Monday
+type \n                        # the next: under Monday too
+type Tuesday
+tap 49 231                      # out
+wait 200
+check outliner_typed_$THEME
+key menu
+tap 165 6                       # View
+tap 165 45                      # Fold All
+wait 200
+check outliner_foldall_$THEME
+key menu
+tap 165 6
+tap 165 29                      # Open All
+wait 200
+tap 226 8                       # List
+wait 200
+check outliner_list2_$THEME     # Books to read, Garden, Trip, Week
+filehas /sd/PDA/appdata/outliner/Week.md \sWeek\n\n-\sMonday\n\s\s-\sSwim\n-\sTuesday\n
+down 60 79                      # hold Week (the fourth row)
+wait 800
+up 60 79
+wait 200
+check outliner_rowmenu_$THEME
+tap 80 102                      # Rename...
+wait 200
+type \sahead
+tap 25 220                      # OK
+wait 200
+check outliner_renamed_$THEME
+filehas /sd/PDA/appdata/outliner/Week_ahead.md \sWeek\sahead\n
+down 60 63                      # hold Trip
+wait 800
+up 60 63
+tap 80 102                      # Export OPML (the menu opens under the row)
+wait 200
+check outliner_exported_$THEME
+filehas /sd/PDA/appdata/outliner/Trip.opml <title>Trip\sto\sLyon,\sété</title>
+filehas /sd/PDA/appdata/outliner/Trip.opml \s\s\s\s\s\s<outline\stext="Socks"/>
+tap 25 220
+wait 200
+down 60 79                      # hold Week ahead
+wait 800
+up 60 79
+tap 80 134                      # Delete...
+wait 200
+check outliner_delete_$THEME
+tap 25 220                      # Delete
+wait 200
+check outliner_deleted2_$THEME

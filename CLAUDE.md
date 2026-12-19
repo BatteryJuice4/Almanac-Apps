@@ -223,6 +223,16 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `zeros`, `extremes`, `meets`, `integral`, `slope`; `graph.txt` (`parse_doc`, `doc_text`). Used by
   Graph (`apps/graph.pda`), which draws the graph itself and handles `Event::Redraw` by redrawing it.
   A table's column widths: only one may be 0 (it takes what is left).
+- `crates/outlinedoc` (no device calls): an outline as a flat list of items with depths (`Outline`,
+  `Node`: text, note, `task`, `folded`), its editing (`add_after` as Return does, `add_child`, `indent`,
+  `outdent` to after the parent's branch, `move_up`/`down` by branches, `delete`/`restore`, `visible`
+  with folds, a focused branch and hidden ticked items), Markdown lists in and out (`parse_md`: any
+  list marks and indents, headings nest what follows, indented lines are notes; `to_md`), the title as a
+  first-line heading (`split_title`, `with_title`), OPML (`parse_opml`, `to_opml`), `wrap`. Used by
+  Outliner (`apps/outliner.pda`), which draws the tree in a gadget and times a hold itself.
+- **App file names hold only letters, digits, `.`, `-` and `_`** (no spaces), at most 31 bytes:
+  keep a name people choose inside the file (`outlinedoc::file_name` makes a safe one). A script's
+  `#` starts a comment, so `filehas` cannot look for one. A list's row menu opens just under the row.
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

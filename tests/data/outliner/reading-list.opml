@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Books to read</title></head>
+  <body>
+    <outline text="Novels">
+      <outline text="Middlemarch" _status="checked"/>
+      <outline text="The Leopard" _status="unchecked" _note="From the library"/>
+    </outline>
+    <outline text="Science &amp; nature"/>
+  </body>
+</opml>

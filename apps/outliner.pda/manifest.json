@@ -1,0 +1,10 @@
+{
+  "name": "Outliner",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "screen": "any",
+  "sync": ["*.md", "*.opml"],
+  "native": "app.bin"
+}

@@ -765,6 +765,31 @@ def graph():
     return g
 
 
+def outliner():
+    g = new()
+    # An outline: an open arrow and its line, two lines indented under it with dots, a box
+    # ticked, and a folded arrow with its line below.
+    def bar(x0, x1, y):
+        for x in range(x0, x1 + 1):
+            px(g, x, y)
+            px(g, x, y + 1)
+    for k in range(4):           # open arrow (pointing down) at the top
+        for x in range(3 + k, 10 - k):
+            px(g, x, 6 + k)
+    bar(12, 28, 6)
+    for (y, w) in ((13, 24), (20, 20)):
+        px(g, 10, y)
+        px(g, 11, y)
+        px(g, 10, y + 1)
+        px(g, 11, y + 1)
+        bar(14, w, y)
+    for k in range(4):           # folded arrow (pointing right) at the bottom
+        for y in range(24 + k, 31 - k):
+            px(g, 4 + k, y)
+    bar(12, 26, 26)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -809,4 +834,5 @@ write(os.path.join(apps, "workouts.pda", "icon.pbm"), workouts(), "Workouts")
 write(os.path.join(apps, "inventory.pda", "icon.pbm"), inventory(), "Inventory")
 write(os.path.join(apps, "chat.pda", "icon.pbm"), chat(), "Chat")
 write(os.path.join(apps, "graph.pda", "icon.pbm"), graph(), "Graph")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph")
+write(os.path.join(apps, "outliner.pda", "icon.pbm"), outliner(), "Outliner")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner")
