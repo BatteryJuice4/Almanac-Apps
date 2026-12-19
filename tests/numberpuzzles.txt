@@ -1,0 +1,8 @@
+# themes: both
+# Number Puzzles (apps/numberpuzzles.pda, Rust): the first run's rules, then puzzle 7 at Medium.
+copydir @BUILT@/numberpuzzles.pda /sd/PDA/apps/numberpuzzles.pda
+usb connect
+usb eject
+app numberpuzzles
+wait 200
+check numbers_rules_$THEME

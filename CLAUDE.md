@@ -253,6 +253,11 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `Thinker`), `backgammon.rs` (places counted the mover's way; every legal play judged). Each game is a line
   of text (`to_text`). `cargo test --release -- --ignored --nocapture cost` says what a move costs. Used by
   Board Games (`apps/boardgames.pda`): `lib.rs` is the frame, levels, Undo and files, each game a `Table`.
+- `crates/numgrid` (no device calls): Sudoku and More or Less, made by taking numbers out while `Solver` still
+  finds the rest by reasoning (so one answer, no guessing), hints, notes, undo, the text format (`to_text`).
+  A saved game holds its puzzle's number and the numbers given: a change to `make` gives other puzzles for the
+  same number and drops games being played, so avoid it. Used by Number Puzzles (`apps/numberpuzzles.pda`);
+  its tests' files come from the `a_file` test.
 - A label holds 63 bytes: longer texts need a label for each sentence. `filehas` reads text files only
   (check a binary one in the test's `.post`).
 - **App file names hold only letters, digits, `.`, `-` and `_`** (no spaces), at most 31 bytes:

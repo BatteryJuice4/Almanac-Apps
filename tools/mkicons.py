@@ -845,7 +845,7 @@ def boardgames():
         for y in range(32):
             for x in range(32):
                 d = math.hypot(x - cx, y - cy)
-                if d <= 3.6 and (dark or d > 2.4):
+                if d <= 2.95 and (dark or d > 2.0):
                     px(g, x, y)
     piece(6.5, 6.5, True)
     piece(15.5, 15.5, True)
@@ -855,6 +855,23 @@ def boardgames():
     rect(g, 18, 18, 29, 29)
     for (x, y) in ((20, 20), (26, 20), (23, 23), (20, 26), (26, 26)):
         fill(g, x, y, x + 1, y + 1)
+    return g
+
+
+def numberpuzzles():
+    g = new()
+    # One box of a number square, three of its cells filled in.
+    rect(g, 2, 2, 29, 29)
+    rect(g, 3, 3, 28, 28)
+    for k in (11, 20):
+        vline(g, k, 2, 29)
+        hline(g, 2, 29, k)
+    digits = {1: "010110010010111", 2: "110001010100111", 3: "110001010001110"}
+    for (d, cx, cy) in ((1, 4, 4), (2, 22, 13), (3, 13, 22)):
+        for k, on in enumerate(digits[d]):
+            if on == "1":
+                px(g, cx + 1 + k % 3, cy + 1 + k // 3)
+                px(g, cx + 2 + k % 3, cy + 1 + k // 3)
     return g
 
 
@@ -906,4 +923,5 @@ write(os.path.join(apps, "outliner.pda", "icon.pbm"), outliner(), "Outliner")
 write(os.path.join(apps, "pixels.pda", "icon.pbm"), pixels(), "Pixels")
 write(os.path.join(apps, "melody.pda", "icon.pbm"), melody(), "Melody")
 write(os.path.join(apps, "boardgames.pda", "icon.pbm"), boardgames(), "Board Games")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames")
+write(os.path.join(apps, "numberpuzzles.pda", "icon.pbm"), numberpuzzles(), "Number Puzzles")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames, numberpuzzles")

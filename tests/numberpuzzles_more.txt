@@ -1,0 +1,74 @@
+# themes: both
+# Number Puzzles: the four kinds part solved (tests/data/numberpuzzles, made by crates/numgrid's
+# a_file test), notes, a hint, a clash, the last number.
+copydir @HERE@/tests/data/numberpuzzles /sd/PDA/appdata/numberpuzzles
+copydir @BUILT@/numberpuzzles.pda /sd/PDA/apps/numberpuzzles.pda
+usb connect
+usb eject
+app numberpuzzles
+wait 200
+check numbers2_start_$THEME
+key menu
+wait 50
+check numbers2_menu_$THEME
+key menu
+wait 50
+tap 146 232                    # Notes on
+wait 50
+tap 14 31                      # the first cell: 4 and 8 noted
+tap 222 88
+tap 222 168
+wait 50
+check numbers2_notes_$THEME
+tap 146 232                    # Notes off: 8 again in the third row
+wait 50
+tap 102 119
+tap 222 168
+wait 50
+check numbers2_clash_$THEME
+tap 95 232                     # Hint: the wrong number
+wait 50
+check numbers2_wrong_$THEME
+tap 30 222
+wait 50
+tap 55 232                     # Undo
+wait 50
+tap 95 232                     # Hint
+wait 50
+check numbers2_hint_$THEME
+tap 75 222                     # Write It
+wait 100
+check numbers2_written_$THEME
+tap 215 8
+wait 50
+check numbers2_kinds_$THEME
+tap 60 196                     # More or Less, 6 x 6
+tap 30 222
+wait 100
+check numbers2_more6_$THEME
+tap 215 8
+wait 50
+tap 60 164                     # Sudoku, 6 x 6
+tap 30 222
+wait 100
+check numbers2_small_$THEME
+key menu
+wait 50
+tap 75 8                       # Solve: Write All Notes
+wait 50
+tap 90 70
+wait 50
+check numbers2_allnotes_$THEME
+tap 215 8
+wait 50
+tap 60 180                     # More or Less, 5 x 5: its last number
+tap 30 222
+wait 100
+check numbers2_more5_$THEME
+type 5
+wait 100
+check numbers2_solved_$THEME
+tap 30 222
+wait 50
+filehas /sd/PDA/appdata/numberpuzzles/solved.txt 0 0 0 0 0 0 0 1 0 0 0 0
+filehas /sd/PDA/appdata/numberpuzzles/last.txt 2
