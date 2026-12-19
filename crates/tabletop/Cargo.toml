@@ -1,0 +1,11 @@
+[package]
+name = "tabletop"
+description = "Reversi, checkers, Go and backgammon: rules and engines, for the Board Games card app"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+
+[workspace]

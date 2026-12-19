@@ -1,0 +1,35 @@
+# themes: both
+# Board Games (apps/boardgames.pda, Rust): the four games kept from tests/data/boardgames.
+copydir @HERE@/tests/data/boardgames /sd/PDA/appdata/boardgames
+copydir @BUILT@/boardgames.pda /sd/PDA/apps/boardgames.pda
+usb connect
+usb eject
+app boardgames
+wait 200
+check boardgames_tiles_$THEME
+tap 60 70
+wait 200
+check boardgames_reversi_$THEME
+tap 92 70
+wait 100
+check boardgames_reversi_moved_$THEME
+wait 2000
+check boardgames_reversi_reply_$THEME
+tap 215 8
+wait 100
+tap 180 70
+wait 200
+check boardgames_checkers_$THEME
+tap 64 150
+wait 100
+check boardgames_checkers_chosen_$THEME
+tap 215 8
+wait 100
+tap 60 180
+wait 200
+check boardgames_go_$THEME
+tap 215 8
+wait 100
+tap 180 180
+wait 200
+check boardgames_backgammon_$THEME

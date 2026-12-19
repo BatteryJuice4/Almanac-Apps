@@ -834,6 +834,30 @@ def melody():
     return g
 
 
+def boardgames():
+    g = new()
+    # A corner of a board with a dark and two light pieces, and a die on it.
+    rect(g, 2, 2, 29, 29)
+    for k in (11, 20):
+        vline(g, k, 2, 29)
+        hline(g, 2, 29, k)
+    def piece(cx, cy, dark):
+        for y in range(32):
+            for x in range(32):
+                d = math.hypot(x - cx, y - cy)
+                if d <= 3.6 and (dark or d > 2.4):
+                    px(g, x, y)
+    piece(6.5, 6.5, True)
+    piece(15.5, 15.5, True)
+    piece(24.5, 6.5, False)
+    piece(6.5, 24.5, False)
+    fill(g, 17, 17, 30, 30, 0)           # the die
+    rect(g, 18, 18, 29, 29)
+    for (x, y) in ((20, 20), (26, 20), (23, 23), (20, 26), (26, 26)):
+        fill(g, x, y, x + 1, y + 1)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -881,4 +905,5 @@ write(os.path.join(apps, "graph.pda", "icon.pbm"), graph(), "Graph")
 write(os.path.join(apps, "outliner.pda", "icon.pbm"), outliner(), "Outliner")
 write(os.path.join(apps, "pixels.pda", "icon.pbm"), pixels(), "Pixels")
 write(os.path.join(apps, "melody.pda", "icon.pbm"), melody(), "Melody")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody")
+write(os.path.join(apps, "boardgames.pda", "icon.pbm"), boardgames(), "Board Games")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames")

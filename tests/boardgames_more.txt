@@ -1,0 +1,79 @@
+# themes: both
+# Board Games further on: a double jump, Go counted up, the last disc, backgammon from the bar,
+# the menus and the dialogs (tests/data/boardgames2).
+copydir @HERE@/tests/data/boardgames2 /sd/PDA/appdata/boardgames
+copydir @BUILT@/boardgames.pda /sd/PDA/apps/boardgames.pda
+usb connect
+usb eject
+app boardgames
+wait 200
+check boardgames2_tiles_$THEME
+tap 180 70                     # Checkers: another piece must jump
+wait 100
+check boardgames2_jump_$THEME
+tap 165 205
+wait 50
+check boardgames2_must_$THEME
+tap 15 205
+tap 64 155
+wait 50
+check boardgames2_again_$THEME
+tap 115 105
+wait 100
+check boardgames2_taken_$THEME
+tap 215 8
+wait 100
+tap 60 180                     # Go: both pass, the lost stone is marked
+wait 100
+down 170 90
+wait 50
+check boardgames2_ghost_$THEME
+up 170 90
+wait 50
+check boardgames2_stone_$THEME
+tap 98 232
+wait 50
+tap 98 232
+wait 200
+check boardgames2_count_$THEME
+tap 98 232
+wait 100
+check boardgames2_settled_$THEME
+tap 30 222                     # OK
+wait 50
+tap 215 8
+wait 100
+tap 60 70                      # Reversi's last disc
+wait 100
+tap 20 35
+wait 200
+check boardgames2_over_$THEME
+tap 30 222
+wait 50
+key menu
+wait 50
+check boardgames2_menu_$THEME
+key menu
+wait 50
+tap 215 8
+wait 100
+tap 180 180                    # Backgammon: roll, come in, and the Almanac's turn
+wait 100
+check boardgames2_roll_$THEME
+tap 98 232
+wait 50
+check boardgames2_bar_$THEME
+tap 110 40                     # the man on the bar
+wait 50
+check boardgames2_enter_$THEME
+tap 217 60
+wait 50
+tap 130 210
+tap 164 180
+wait 100
+check boardgames2_passed_$THEME
+wait 4000
+check boardgames2_answer_$THEME
+tap 18 232                     # New
+wait 100
+check boardgames2_new_$THEME

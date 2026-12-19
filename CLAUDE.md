@@ -248,6 +248,11 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   system's one timer (`arm`), and stops a long `pda::beep` with a 1 to 8 ms one. A pattern's loop on the speaker is
   a file of about 16 s played again at its end; a changed pattern is made again when it next comes round.
   Its files are checked by `tests/data/melody/filecheck.py`. `PenUp`'s place may be past the last `PenMove`.
+- `crates/tabletop` (no device calls): `reversi.rs`, `checkers.rs` (both checked by the published counts of
+  games), `go.rs` (area scoring, earlier positions never repeated; Monte Carlo tree search in slices;
+  `Thinker`), `backgammon.rs` (places counted the mover's way; every legal play judged). Each game is a line
+  of text (`to_text`). `cargo test --release -- --ignored --nocapture cost` says what a move costs. Used by
+  Board Games (`apps/boardgames.pda`): `lib.rs` is the frame, levels, Undo and files, each game a `Table`.
 - A label holds 63 bytes: longer texts need a label for each sentence. `filehas` reads text files only
   (check a binary one in the test's `.post`).
 - **App file names hold only letters, digits, `.`, `-` and `_`** (no spaces), at most 31 bytes:
