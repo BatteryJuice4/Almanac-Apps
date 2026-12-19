@@ -238,6 +238,16 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `crates/bible`'s: keep the two alike). Used by Pixels (`apps/pixels.pda`), whose `blit` draws any
   rectangle of patterned pixels as one 1-bit image a color. Its tests' pictures come from
   `tests/data/pixels/mkpixels.py`; `pngcheck.py` there checks a written PNG with Python's zlib.
+- `crates/stepseq` (no device calls): tunes (`song.rs`, the `.tune` text format at its top: user data, change
+  it only with a new version in its first line; lines not understood are kept), `time.rs` (steps turned into
+  any unit from the start, with swing, so nothing drifts), `synth.rs` (whole-number synthesis at 16,000 samples
+  a second: overtones under the limit only, the same samples whatever size of part is asked for; `WAV=file cargo
+  test wav_out` writes the example to listen to), `buzz.rs` (one tone at a time for the beeper: chords as fast
+  turns, drums as clicks), `midi.rs`, `extra.rs` (rhythms, the example tune). Used by Melody
+  (`apps/melody.pda`), which draws its grid, keys and order itself, keeps one list of what is due for the
+  system's one timer (`arm`), and stops a long `pda::beep` with a 1 to 8 ms one. A pattern's loop on the speaker is
+  a file of about 16 s played again at its end; a changed pattern is made again when it next comes round.
+  Its files are checked by `tests/data/melody/filecheck.py`. `PenUp`'s place may be past the last `PenMove`.
 - A label holds 63 bytes: longer texts need a label for each sentence. `filehas` reads text files only
   (check a binary one in the test's `.post`).
 - **App file names hold only letters, digits, `.`, `-` and `_`** (no spaces), at most 31 bytes:

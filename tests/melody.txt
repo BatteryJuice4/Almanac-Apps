@@ -1,0 +1,44 @@
+# themes: both
+# Melody (apps/melody.pda, Rust) on the beeper: the empty list, the example's song, steps and
+# piano, a new tune drawn with notes, a chord and drums, Undo, recording, the order.
+settime 2026-12-19T10:00
+copydir @BUILT@/melody.pda /sd/PDA/apps/melody.pda
+usb connect
+usb eject
+app melody
+wait 300
+check melody_empty_$THEME
+tap 70 228                      # Example
+wait 300
+check melody_song_$THEME
+tap 20 228                      # Play: the order's place goes with it
+wait 2300
+sound was beep
+check melody_playing_$THEME
+tap 20 228                      # Stop
+wait 100
+sound was beep
+wait 500
+sound was none
+tap 24 26                       # Steps
+wait 200
+check melody_steps_$THEME
+tap 70 44                       # Chords
+wait 200
+check melody_chords_$THEME
+tap 162 44                      # Drums
+wait 200
+check melody_drums_$THEME
+tap 70 26                       # Piano: pads
+wait 200
+check melody_pads_$THEME
+tap 24 44                       # Lead: keys
+wait 200
+down 48 200
+wait 100
+check melody_piano_$THEME
+sound was beep
+up 48 200
+tap 220 8                       # List
+wait 300
+check melody_list_$THEME

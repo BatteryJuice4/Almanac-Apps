@@ -1,0 +1,139 @@
+# themes: both
+# Melody: a new tune drawn step by step, a longer note, one taken out, a chord, a rhythm, Undo and
+# Redo, recording from the piano, the order, three beats, copying, files, and the list's menu.
+settime 2026-12-19T10:00
+copydir @BUILT@/melody.pda /sd/PDA/apps/melody.pda
+usb connect
+usb eject
+app melody
+wait 300
+tap 22 228                      # New
+wait 200
+type Garden\sgate\n
+wait 300
+tap 34 211                      # a note at the first step, C4's row
+wait 50
+sound was beep
+down 86 185                     # a longer one, the fifth step
+move 100 185
+up 125 185
+wait 100
+tap 190 150                     # one more
+wait 100
+tap 190 150                     # and out again
+wait 100
+down 125 185                    # the long one's end: shorter
+move 112 185
+up 100 185
+wait 100
+check melodym_drawn_$THEME
+tap 22 228                      # Play
+wait 700
+check melodym_head_$THEME
+tap 22 228
+wait 100
+tap 70 44                       # Chords
+wait 100
+tap 115 228                     # what a tap adds
+wait 200
+check melodym_adds_$THEME
+tap 115 183
+wait 200
+down 34 211
+move 100 211
+up 135 211
+wait 100
+check melodym_chord_$THEME
+key menu
+tap 70 6
+wait 200
+check melodym_menu_$THEME
+tap 70 22                       # Undo
+wait 200
+check melodym_undone_$THEME
+key menu
+tap 70 6
+wait 100
+tap 70 36                       # Redo
+wait 200
+tap 162 44                      # Drums
+wait 100
+tap 80 228                      # Rhythm...
+wait 200
+check melodym_rhythms_$THEME
+tap 60 132                      # Rock
+wait 100
+tap 32 221
+wait 300
+check melodym_rhythm_$THEME
+tap 24 44                       # Lead
+tap 70 26                       # Piano
+wait 200
+tap 75 228                      # Record: a bar counted in at 100 a minute
+wait 50
+sound was beep
+wait 2400
+check melodym_recording_$THEME
+down 100 200                    # a third of the way into the bar
+wait 450
+up 100 200
+wait 200
+tap 75 228                      # Finish
+wait 200
+tap 24 26                       # Steps
+wait 200
+check melodym_recorded_$THEME
+tap 220 8                       # List: saved
+wait 300
+filehas /sd/PDA/appdata/melody/Garden_gate.tune title\sGarden\sgate
+filehas /sd/PDA/appdata/melody/Garden_gate.tune lead\sC4@1+1
+filehas /sd/PDA/appdata/melody/Garden_gate.tune D4@5+2
+check melodym_list_$THEME
+tap 60 26                       # open it again: the order
+wait 300
+tap 48 208                      # add B, C, A
+tap 78 208
+tap 20 208
+wait 100
+tap 38 63                       # choose the second place
+wait 100
+check melodym_order_$THEME
+tap 80 228                      # Remove
+wait 100
+check melodym_removed_$THEME
+key menu
+tap 25 6
+wait 100
+check melodym_tunemenu_$THEME
+tap 60 102                      # Save as a MIDI File
+wait 300
+check melodym_midi_$THEME
+tap 32 227
+wait 200
+key menu
+tap 25 6
+wait 100
+tap 60 54                       # Beats in a Bar...
+wait 200
+check melodym_bar_$THEME
+tap 60 195                      # Three
+tap 32 221
+wait 200
+tap 24 26                       # Steps: the place chosen was C
+wait 200
+tap 34 211
+wait 200
+check melodym_three_$THEME
+tap 220 8                       # List
+wait 300
+down 60 26                      # hold it
+wait 800
+up 60 26
+wait 200
+check melodym_hold_$THEME
+tap 70 78                       # Delete, with Undo
+wait 200
+check melodym_deleted_$THEME
+tap 215 206
+wait 300
+check melodym_back_$THEME

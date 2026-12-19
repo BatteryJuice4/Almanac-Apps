@@ -1,0 +1,3 @@
+#!/bin/sh
+# after melody_more.txt: the MIDI file it saved is sound
+python3 -I "$(dirname "$0")/data/melody/filecheck.py" "$1/sd/PDA/appdata/melody/Garden_gate.mid"

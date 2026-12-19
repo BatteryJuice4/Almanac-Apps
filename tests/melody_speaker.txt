@@ -1,0 +1,51 @@
+# Melody through the built-in speaker: the example made into a sound file and played with every
+# part, the piano, a looping pattern, and the tune saved as a sound file and a MIDI file.
+settime 2026-12-19T10:00
+part builtin speaker
+reboot
+copydir @BUILT@/melody.pda /sd/PDA/apps/melody.pda
+usb connect
+usb eject
+app melody
+wait 300
+tap 70 228                      # Example
+wait 300
+tap 20 228                      # Play: made first
+wait 3000
+aout is speaker 2000
+check melodys_playing
+sound was none                  # not on the beeper
+tap 20 228                      # Stop
+wait 200
+tap 24 26                       # Steps
+wait 200
+tap 20 228                      # the pattern, again and again
+wait 1500
+check melodys_loop
+wait 17000
+aout is speaker 15000
+tap 20 228
+wait 200
+tap 70 26                       # Piano
+wait 200
+down 48 200
+wait 600
+up 48 200
+aout is speaker 300
+key menu
+tap 25 6
+wait 100
+tap 60 86                       # Save as a Sound File
+wait 500
+check melodys_saved
+tap 32 227
+wait 200
+key menu
+tap 25 6
+wait 100
+tap 60 102                      # Save as a MIDI File
+wait 300
+tap 32 227
+wait 200
+app launcher
+wait 200

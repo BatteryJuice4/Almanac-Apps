@@ -1,0 +1,5 @@
+#!/bin/sh
+# after melody_speaker.txt: the files it saved are sound, and its working files are gone
+D="$1/sd/PDA/appdata/melody"
+python3 -I "$(dirname "$0")/data/melody/filecheck.py" "$D/Ode_to_Joy.wav" "$D/Ode_to_Joy.mid" || exit 1
+! ls "$D" | grep -q '\.tmp$'

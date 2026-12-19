@@ -812,6 +812,28 @@ def pixels():
     return g
 
 
+def melody():
+    g = new()
+    # Two notes joined by a beam, over a row of piano keys.
+    for (cx, cy) in ((9, 15), (20, 13)):
+        for y in range(cy - 3, cy + 4):
+            for x in range(cx - 4, cx + 5):
+                if (x - cx) ** 2 / 14.0 + (y - cy) ** 2 / 7.0 <= 1.0:
+                    px(g, x, y)
+    for (x, y0, y1) in ((12, 4, 15), (23, 2, 13)):
+        fill(g, x, y0, x + 1, y1)
+    for x in range(12, 25):
+        for k in range(3):
+            px(g, x, 4 - (x - 12) * 2 // 11 + k)
+    rect(g, 2, 20, 29, 30)
+    for x in (6, 10, 14, 18, 22, 26):
+        for y in range(21, 30):
+            px(g, x, y)
+    for x in (6, 10, 18, 22, 26):
+        fill(g, x - 1, 21, x + 1, 25)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -858,4 +880,5 @@ write(os.path.join(apps, "chat.pda", "icon.pbm"), chat(), "Chat")
 write(os.path.join(apps, "graph.pda", "icon.pbm"), graph(), "Graph")
 write(os.path.join(apps, "outliner.pda", "icon.pbm"), outliner(), "Outliner")
 write(os.path.join(apps, "pixels.pda", "icon.pbm"), pixels(), "Pixels")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels")
+write(os.path.join(apps, "melody.pda", "icon.pbm"), melody(), "Melody")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody")

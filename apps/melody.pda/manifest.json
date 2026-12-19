@@ -1,0 +1,11 @@
+{
+  "name": "Melody",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Creative"],
+  "screen": "any",
+  "uses": {"sound": "optional", "speaker": "optional"},
+  "sync": ["*.tune", "*.mid", "*.wav"],
+  "native": "app.bin"
+}
