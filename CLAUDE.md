@@ -198,6 +198,12 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   or mi), Epley's best single lift, last time, progress, weeks running, and `next_set` (the
   routine's set at this place, else last time's). Used by Workouts (`apps/workouts.pda`); its
   test data's `settings.json` sets the app's settings.
+- `crates/stocklist` (no device calls): `items.csv` with a header row (`id,name,quantity,low,place,
+  category,value,bought,warranty,serial,note`; columns found by name, other columns kept after
+  ours, a file without our header read in our order, a blank quantity is one), running low at or
+  below `low`, views (all, low, warranties, a place), worth, the shopping list. Used by Inventory
+  (`apps/inventory.pda`), which asks for records only when Shopping List adds to To Do.
+- A list's row menu opens on a hold inside a row: hold a row's middle in tests, not its top edge.
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

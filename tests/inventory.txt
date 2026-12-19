@@ -1,0 +1,94 @@
+# themes: both
+# Inventory (apps/inventory.pda, Rust): the list from tests/data/inventory (a column of
+# another name kept), searching, the views, using one up from a row's menu, editing, a new
+# thing, the report and its Shopping List into To Do.
+settime 2026-12-18T10:00
+copydir @HERE@/tests/data/inventory /sd/PDA/appdata/inventory
+copydir @BUILT@/inventory.pda /sd/PDA/apps/inventory.pda
+usb connect
+usb eject
+app inventory
+wait 200
+check inventory_list_$THEME      # by name, place and how many; low ones marked
+type pan
+wait 100
+check inventory_search_$THEME    # "pan": the pantry's
+tap 128 31                       # clear the search
+wait 100
+tap 210 31                       # the view
+wait 200
+check inventory_views_$THEME     # All, Running low, Warranties, then each place
+tap 170 45                       # Running low
+wait 200
+check inventory_low_$THEME
+tap 210 31
+wait 200
+tap 170 61                       # Warranties
+wait 200
+check inventory_warranty_$THEME  # the laptop's ended 16 days ago, then the drill's
+tap 210 31
+wait 200
+tap 170 93                       # Office
+wait 200
+check inventory_office_$THEME
+down 60 49                       # hold the batteries
+wait 600
+up 60 49
+check inventory_rowmenu_$THEME
+tap 70 68                        # Use One
+wait 1600
+down 60 49
+wait 600
+up 60 49
+tap 70 68                        # and another
+wait 200
+check inventory_used_$THEME      # 8 left
+filehas /sd/PDA/appdata/inventory/items.csv aa000006,Batteries\sAA,8,4,Office,Household,0.60,,,,,\n
+tap 60 81                        # the laptop
+wait 200
+check inventory_edit_$THEME
+tap 150 208                      # the note
+type Work laptop
+tap 10 235                       # OK
+wait 200
+tap 15 235                       # New, in the Office view: the place filled in
+wait 200
+type Printer paper
+tap 147 53                       # +
+wait 400
+tap 147 53
+wait 400
+tap 226 53                       # Low at
+type 2
+tap 100 98                       # Kind
+type Office supplies
+tap 100 120                      # Worth
+type 5.49
+tap 82 164                       # a warranty? (none: shown, then taken back)
+wait 100
+check inventory_new_$THEME
+tap 82 164
+wait 100
+tap 10 235                       # OK
+wait 200
+check inventory_added_$THEME     # chosen in the Office list
+filehas /sd/PDA/appdata/inventory/items.csv Printer\spaper,3,2,Office,Office\ssupplies,5.49,,,,,\n
+filehas /sd/PDA/appdata/inventory/items.csv PF3K91Z,Work\slaptop,\n
+tap 60 235                       # Report
+wait 200
+check inventory_report_$THEME
+key down
+key down
+wait 100
+check inventory_report2_$THEME  # the warranties
+tap 70 235                       # Shopping List: asks first
+wait 200
+check inventory_ask_$THEME
+tap 30 220                       # Allow
+wait 300
+check inventory_shopped_$THEME   # 2 items added
+app todo
+wait 300
+check inventory_todo_$THEME
+filehas /sd/PDA/appdata/inventory/items.csv ,serial,note,shelf\n
+filehas /sd/PDA/appdata/inventory/items.csv \n3f2a91c0,Paper\stowels,2,2,Pantry,Household,1.99,,,,,B\n

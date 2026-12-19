@@ -1,0 +1,9 @@
+id,name,quantity,low,place,category,value,bought,warranty,serial,note,shelf
+3f2a91c0,Paper towels,2,2,Pantry,Household,1.99,,,,,B
+77b0e412,Cordless drill,1,,Garage,Tools,89.00,2025-01-12,2027-01-12,DX-55012,Blue case,
+aa000001,Coffee beans,1,1,Pantry,Food,12.50,,,,"Dark, whole",A
+aa000002,Rice,4,1,Pantry,Food,2.40,,,,,A
+aa000003,Light bulbs,6,2,Garage,Household,3.25,,,,E27 warm white,
+aa000004,Laptop,1,,Office,Electronics,749.00,2024-12-02,2026-12-02,PF3K91Z,,
+aa000005,Desk lamp,1,,Office,Electronics,34.00,2025-11-20,2027-11-20,,,
+aa000006,Batteries AA,10,4,Office,Household,0.60,,,,,

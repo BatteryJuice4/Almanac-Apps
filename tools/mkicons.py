@@ -700,6 +700,20 @@ def workouts():
     return g
 
 
+def inventory():
+    g = new()
+    # A storage box: its lid, its body, and a label on the front.
+    for y in range(32):
+        for x in range(32):
+            lid = 7 <= y <= 11 and 3 <= x <= 28 and (y in (7, 11) or x in (3, 28))
+            body = 11 <= y <= 27 and 5 <= x <= 26 and (y == 27 or x in (5, 26))
+            label = 15 <= y <= 20 and 11 <= x <= 20 and (y in (15, 20) or x in (11, 20))
+            lines = y in (17, 18) and 13 <= x <= 18 and not (y == 18 and x > 16)
+            if lid or body or label or lines:
+                px(g, x, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -741,4 +755,5 @@ write(os.path.join(apps, "tides.pda", "icon.pbm"), tides(), "Tides")
 write(os.path.join(apps, "medicines.pda", "icon.pbm"), medicines(), "Medicines")
 write(os.path.join(apps, "budget.pda", "icon.pbm"), budget(), "Budget")
 write(os.path.join(apps, "workouts.pda", "icon.pbm"), workouts(), "Workouts")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts")
+write(os.path.join(apps, "inventory.pda", "icon.pbm"), inventory(), "Inventory")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory")

@@ -1,0 +1,45 @@
+# themes: both
+# Inventory with nothing yet: the first thing, used up to running low from its row's menu,
+# Shopping List refused To Do, the report, then deleted from its editor.
+settime 2026-12-19T09:00
+copydir @BUILT@/inventory.pda /sd/PDA/apps/inventory.pda
+usb connect
+usb eject
+app inventory
+wait 200
+check inventory_none_$THEME
+tap 15 235                       # New
+wait 200
+check inventory_blank_$THEME     # one, no place, no dates
+type Dish soap
+tap 226 53                       # low at 1
+type 1
+tap 100 76
+type Kitchen
+tap 10 235                       # OK
+wait 200
+down 60 49                       # use one: none left
+wait 600
+up 60 49
+tap 70 68
+wait 200
+check inventory_runout_$THEME
+tap 60 235                       # Report
+wait 200
+tap 70 235                       # Shopping List
+wait 200
+tap 90 220                       # Don't Allow
+wait 300
+check inventory_refused_$THEME
+tap 15 235                       # Done
+wait 200
+tap 60 49                        # the soap
+wait 200
+tap 120 235                      # Delete...
+wait 200
+check inventory_delete_$THEME
+tap 25 220                       # Delete
+wait 200
+check inventory_gone_$THEME
+filehas /sd/PDA/appdata/inventory/items.csv id,name,quantity,low,place,category,value,bought,warranty,serial,note\n
+filelacks /sd/PDA/appdata/inventory/items.csv soap

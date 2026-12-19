@@ -1,0 +1,11 @@
+{
+  "name": "Inventory",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "screen": "any",
+  "records": true,
+  "sync": ["items.csv"],
+  "native": "app.bin"
+}
