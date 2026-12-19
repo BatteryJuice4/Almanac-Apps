@@ -1,4 +1,5 @@
-//! Pictures from the web for the Almanac's card apps (Browser, Feeds): a page's picture is
+//! Pictures from the web for the Almanac's card apps (Browser, Feeds; the Wiki's from its
+//! files through `Viewer::show_bytes`): a page's picture is
 //! fetched only when the user asks (webtext writes each `<img>` as a link to `img:URL`),
 //! kept in one file in the app's folder, and shown in the system's picture view (PNG and
 //! baseline JPEG, dithered, with its zoom buttons and dragging) over the app's screen with a
@@ -121,6 +122,21 @@ impl Viewer {
         }
         fs::write(FILE, &a.body).map_err(|_| "Not kept: the card may be full.".to_string())?;
         drop(a);
+        self.show(hide, title_back);
+        Ok(())
+    }
+
+    /// Shows a picture the app already has (from a file it reads, such as the Wiki's), as
+    /// `net_done` does: Ok once shown, else the reason it is not.
+    pub fn show_bytes(&mut self, data: &[u8], hide: &[u16], title_back: &str) -> Result<(), String> {
+        self.stop();
+        if data.len() > MAX_BYTES as usize {
+            return Err(format!("Too big: over {} KB.", MAX_BYTES / 1024));
+        }
+        if let Some(what) = unsupported(data) {
+            return Err(format!("Not shown: {}.", what));
+        }
+        fs::write(FILE, data).map_err(|_| "Not kept: the card may be full.".to_string())?;
         self.show(hide, title_back);
         Ok(())
     }

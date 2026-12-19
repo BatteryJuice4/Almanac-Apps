@@ -585,6 +585,38 @@ def transit():
     return g
 
 
+def wiki():
+    g = new()
+    # A globe of lines over an open book: the world's knowledge, kept in pages.
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 15.5, y - 10.5)
+            if 8.3 < d <= 9.5:
+                px(g, x, y)
+            # a meridian: an ellipse half as wide
+            e = math.hypot((x - 15.5) * 2.2, y - 10.5)
+            if 8.6 < e <= 10.4 and d <= 9:
+                px(g, x, y)
+    hline(g, 8, 23, 10)      # the equator
+    hline(g, 9, 22, 6)       # two parallels
+    hline(g, 9, 22, 15)
+    vline(g, 15, 2, 19)      # the middle meridian
+    # the book: two pages bending down to the spine
+    for i in range(14):
+        px(g, 1 + i, 22 + (i > 9) * (i - 9) // 2)
+        px(g, 30 - i, 22 + (i > 9) * (i - 9) // 2)
+    hline(g, 1, 14, 29)
+    hline(g, 17, 30, 29)
+    vline(g, 1, 22, 29)
+    vline(g, 30, 22, 29)
+    vline(g, 15, 24, 29)
+    vline(g, 16, 24, 29)
+    for y in (25, 27):       # lines of text
+        hline(g, 4, 12, y)
+        hline(g, 19, 27, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -621,4 +653,5 @@ write(os.path.join(apps, "metronome.pda", "icon.pbm"), metronome(), "Metronome")
 write(os.path.join(apps, "tuner.pda", "icon.pbm"), tuner(), "Tuner")
 write(os.path.join(apps, "transit.pda", "icon.pbm"), transit(), "Transit")
 write(os.path.join(apps, "authenticator.pda", "icon.pbm"), authenticator(), "Authenticator")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator")
+write(os.path.join(apps, "wiki.pda", "icon.pbm"), wiki(), "Wiki")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki")

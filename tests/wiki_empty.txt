@@ -1,0 +1,9 @@
+# themes: both
+# Wiki with no wiki on the card yet: where to get one and where it goes.
+settime 2026-12-18T09:00
+copydir @BUILT@/wiki.pda /sd/PDA/apps/wiki.pda
+usb connect
+usb eject
+app wiki
+wait 200
+check wiki_empty_$THEME

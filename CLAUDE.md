@@ -159,6 +159,18 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   quotes and related words bullets). Used by Dictionary (`apps/dictionary.pda`; its
   dictionaries are its own files, read with `fs::read_at`). Test wordnet:
   `tests/data/dict/tiny-wn.xml`, our own definitions (never copy WordNet's into tests).
+- `crates/zim` (Kiwix's ZIM files, no device calls): `lib.rs` (the header, MIME types,
+  entries by address and by title through `Source`, halving the pointer lists; titles from the
+  header's list in older files, else `X/listing/titleOrdered/v1`, read in place when its
+  cluster isn't packed; blobs from clusters, zstd and xz unpacked from the cluster's start and
+  refused with `Error::TooBig` past `Zim::room`; links; main page; metadata; random articles),
+  `xz.rs` (our own xz/LZMA2 decoder, from the specification), `tidy.rs` (Kiwix's HTML made
+  ready for the text view: placeholder pictures, the main page's cards, reference marks, the
+  infobox after the first paragraph). zstd is `ruzstd/`, a copy of ruzstd 0.9.1 (MIT) whose
+  window is the frame's content size (`ruzstd/ALMANAC.md`): change it only there. Used by
+  Wiki (`apps/wiki.pda`; wikis are its own files, read with `fs::read_at`, 32-bit offsets, so
+  2 GB at most). Test files: `tests/data/wiki/mkhedgely.py`; `ZIM_FILE=... cargo test real_file`
+  checks a real one (Kiwix's `wikipedia_en_chemistry_mini` was, 2026-12-18).
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

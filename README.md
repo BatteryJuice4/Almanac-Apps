@@ -34,6 +34,7 @@ API, `pda.h` and its Lua bindings.
 | [Transit](apps/transit.pda) | Rust | Timetables of buses, trains and ferries without a connection, made on a computer (below) from the GTFS file an agency publishes: find a stop by part of its name or by the GPS's position, see what leaves next (or at another day and time), tap a departure for the run's stops, save stops. Journey plans the way from one stop to another with up to five rides and short walks: up to four journeys, each with its changes and waits. It can't know about delays. |
 | [Authenticator](apps/authenticator.pda) | Rust | Two-step login codes (TOTP and HOTP, RFC 6238 and 4226) for sites and services: add an account by typing the secret a site shows, from an `otpauth://` link (a QR code scanned with the camera module, a link opened by another app, a copied link) or from a file of links; tap it to copy its code (taken off the clipboard after 30 seconds). Kept encrypted with your password; Show as QR Code moves an account to another device. |
 | [Music](apps/music.pda) | Rust | The card's songs (MP3, Opus and WAV in `PDA/music/`, in folders if you like) by title, album and artist, played as a list or shuffled; and podcasts: shows added by their feed's address, episodes downloaded to `PDA/podcasts/` (resumed if a download stops) and played from where you left off. The system plays them, so the music goes on when Music closes; the note at the top of the app list opens Now Playing. |
+| [Wiki](apps/wiki.pda) | Rust | Offline wikis from Kiwix's library (Wikipedia, Wiktionary, Wikivoyage and many more, as `.zim` files copied to `PDA/appdata/wiki/`): it opens on the wiki's main page; type in the search field for titles that start so (case aside); an article is shown as text with its links, which open other articles in the wiki (outside addresses go to the app that opens them), Back, long articles in parts, PNG and JPEG pictures when tapped. Random Article, Find in Article, several wikis, the article last read kept. Files of up to 2 GB; files made since 2021 (zstd) and older ones (xz) both read. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
@@ -45,10 +46,19 @@ Dictionary, Bible and Transit need revision 32 (reading their own files in parts
 Metronome and Tuner need revision 39 (Tuner asks once before it listens);
 Authenticator needs revision 52 (the UTC time);
 Music needs revision 53 (the music player and downloads to the card);
+Wiki needs revision 46 (reading its files in parts, and how much memory is free);
 From system revision 41 the Find button also looks in Journal, Flashcards, Recipes, Sheets,
 Trips and Time Sheet, and opens what it finds there;
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
 revision 19, Journal revision 15 and Tens revision 13.
+
+**Getting a wiki for Wiki:** choose one in Kiwix's library (https://library.kiwix.org, or the
+lists at https://download.kiwix.org/zim/), download the `.zim` file on a computer and copy it to
+`PDA/appdata/wiki/` on the card (FAT cards take files of up to 4 GB, and the app reads up to 2 GB:
+the "mini" and "nopic" kinds of Wikipedia selections fit, such as chemistry, medicine or the top
+articles). A wiki's parts unpack to about 2 MB in memory, which the 16 MB device has room for;
+on a board with 8 MB of PSRAM some articles say they need more memory. Each wiki keeps its
+own licence (Wikipedia's text is CC BY-SA).
 
 **Authenticator's accounts** are `PDA/appdata/authenticator/codes.bin` (format at the top of
 `apps/authenticator.pda/src/lib.rs`): `tools/authcodes.py codes.bin` prints them on a computer as
@@ -150,7 +160,7 @@ Each feed has its own terms: if they ask for a credit, give it with `--credit` (
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes, Chess, Mines, Mancala, Bible, Trips, Crossword, Time Sheet, Metronome, Tuner and Transit are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes, Chess, Mines, Mancala, Bible, Trips, Crossword, Time Sheet, Metronome, Tuner, Transit, Authenticator, Music and Wiki are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh
@@ -179,6 +189,10 @@ and, with `# themes: both`, in color as well; the pictures it is compared with a
 `tests/data/maps/device/maps/hedgely.map` is `tools/mkmap.py`'s output (`crates/omap`'s
 unit test fails if it is stale). Dictionary's is `tests/data/dict/tiny-wn.xml`, a made-up
 wordnet with our own definitions, made into `device/english.dict` (checked by `crates/dict`).
+Wiki's are `tests/data/wiki/mkhedgely.py`'s small ZIM files about the same town (zstd and
+the new namespaces, xz and the old ones, and clusters not packed) and two xz streams for
+`crates/zim`'s own decoder; `ZIM_FILE=/path/to/real.zim cargo test real_file -- --nocapture` in
+`crates/zim` reads a real wiki from Kiwix's library too.
 Transit's are `tests/data/transit/mkhedgely.py`'s made-up buses, train and ferry of the same town,
 and a tangle of random lines with the answers of a plain search over every run, which
 `crates/timetable`'s planner must agree with.
@@ -192,4 +206,5 @@ adds two permissions: it may be linked with the Pico's Bluetooth and Wi-Fi libra
 Contributions come under the same terms.
 The apps here are not covered by the second permission: a changed version of one stays under the
 GPL. Data made by others (Bible texts, map and dictionary data, Sky's star catalogue) keeps its own terms.
-The Browser contains Duktape (MIT licence, `crates/js/duktape/LICENSE.txt`).
+The Browser contains Duktape (MIT licence, `crates/js/duktape/LICENSE.txt`); Wiki contains a
+copy of ruzstd (MIT licence, `crates/zim/ruzstd/LICENSE`, one change described in its `ALMANAC.md`).

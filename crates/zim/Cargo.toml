@@ -1,0 +1,13 @@
+[package]
+name = "zim"
+description = "ZIM files (Kiwix's offline wikis) read in parts for the Almanac's Wiki app: entries by address and title, zstd and xz clusters"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+ruzstd = { path = "ruzstd", default-features = false }
+
+# Its own workspace: the apps use it by path.
+[workspace]

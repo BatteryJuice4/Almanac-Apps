@@ -1,0 +1,69 @@
+# themes: both
+# Wiki (apps/wiki.pda, Rust): a tiny made-up wiki about Hedgely (tests/data/wiki/
+# mkhedgely.py, zstd clusters): the main page at the start, titles found by typing, an
+# article, a link followed, Back, a picture, a link written with %-escapes, the older xz
+# file chosen in Wikis... and a redirect found in it, About, and the place kept.
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/wiki/device /sd/PDA/appdata/wiki
+copydir @BUILT@/wiki.pda /sd/PDA/apps/wiki.pda
+usb connect
+usb eject
+app wiki
+wait 200
+check wiki_main_$THEME
+tap 70 231                      # Search
+wait 100
+type he
+wait 100
+check wiki_typed_$THEME
+type \n                         # Open: the first row, Hedgely
+wait 200
+check wiki_article_$THEME
+tap 187 42                      # the link "Mill Pond"
+wait 200
+check wiki_link_$THEME
+tap 18 231                      # Back: Hedgely
+wait 200
+tap 75 26                       # the picture of the church
+wait 200
+check wiki_picture_$THEME
+tap 18 231                      # Done
+wait 100
+tap 18 231                      # Back: past the first article, the search
+wait 100
+check wiki_back_$THEME
+tap 80 231                      # Main Page
+wait 200
+tap 42 130                      # "Café Rose": its link is written Caf%C3%A9_Rose
+wait 200
+check wiki_escaped_$THEME
+key menu
+tap 90 8                        # Options
+tap 100 26                      # Wikis...
+wait 100
+check wiki_wikis_$THEME
+tap 60 195                      # hedgely_old.zim: xz clusters, the old namespaces
+tap 25 221                      # OK
+wait 200
+type hedgely t
+wait 100
+check wiki_redirect_$THEME      # the older file lists redirects too
+type \n                         # Hedgely Town: a redirect to Hedgely
+wait 200
+check wiki_old_$THEME
+tap 75 26                       # its picture: ../I/church.png
+wait 200
+check wiki_oldpic_$THEME
+tap 18 231                      # Done
+wait 100
+key menu                        # Options again (the menu used last)
+tap 100 42                      # About Wiki
+wait 100
+check wiki_about_$THEME
+tap 120 200                     # OK
+wait 100
+app launcher
+wait 100
+app wiki                        # back where it was
+wait 200
+check wiki_kept_$THEME

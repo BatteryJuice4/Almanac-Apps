@@ -1,0 +1,19 @@
+[package]
+name = "wiki"
+description = "Wiki: offline wikis (Kiwix's ZIM files) on the card, for the Almanac"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+webtext = { path = "../../crates/webtext" }
+picview = { path = "../../crates/picview" }
+zim = { path = "../../crates/zim" }
+
+# Its own workspace (cargo-pda sets the profiles).
+[workspace]
