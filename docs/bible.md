@@ -269,6 +269,21 @@ Where it differs from the plan above, and why:
   folder (no subfolders); a zip's own folders are fine.
 - Verse ranges longer than 255 verses lose their end (no translation has one).
 
+## Listening (Bible 1.2, 2026-12-18)
+
+Recordings are played by the system's player (`pda.h` revision 53), so they go on with the
+app closed. They live in the card's `PDA/music/Bible/`, a folder each (BSB, WEB, ...), and
+`crates/bible/src/audio.rs` matches each file to a chapter by its name: the first part that
+names a book (USFM code, name, abbreviation or a common spelling such as "Tts" or "Psalm"),
+then the first number after it. Listen ▸ Play This Chapter queues the chapter and those after
+it in the recording (up to the player's 1,000); the page follows while the chapter screen
+shows. The recording chosen is `audio` in `state.txt`.
+
+Free recordings checked 2026-12-18: the BSB read by Frederick Surrey (openbible.com, CC0, all
+1,189 chapters, `tools/getaudio.sh bsb`), the WEB (eBible.org, public domain, Mark and
+Ephesians only so far), LibriVox's KJV (public domain in the USA; most files hold several
+chapters, so they don't match a chapter each). No recording is shipped or fetched by the app.
+
 ## Open questions for later
 
 - Whether reading plans should show in Today (needs a way for card apps to give Today a

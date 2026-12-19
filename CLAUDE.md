@@ -116,7 +116,8 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - A status line (`dialog::status`) holds about 40 letters: longer messages need `pda::alert`
   (`say()` in Trips and Crossword picks).
 - `crates/bible` (Bibles, no device calls): `books.rs` (USFM book codes in listing order,
-  English names), `usfm.rs` (one book a file into chapters in `markup.rs`'s form: control
+  English names), `audio.rs` (2026-12-18: recordings in `PDA/music/Bible/<folder>/` matched to
+  chapters by file name, for Listen; `tools/getaudio.sh` fetches the BSB's, CC0), `usfm.rs` (one book a file into chapters in `markup.rs`'s form: control
   bytes for blocks, verses, red letters and footnotes), `file.rs` (the `.bible` file,
   "ALBIB" version 1: reader and writer; format at its top), `search.rs` (the index at
   the file's end: folded words, verse lists; phrases checked against the text), `refs.rs`

@@ -11,9 +11,9 @@ wait 200
 check biblewide_one_$THEME
 key menu                        # Options > Side by Side...: the other translations
 wait 100
-tap 75 10
+tap 125 10                      # Options
 wait 100
-tap 90 26
+tap 150 26
 wait 100
 check biblewide_choose_$THEME
 tap 40 274                      # WEB, OK: two text views

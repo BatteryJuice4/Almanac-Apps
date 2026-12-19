@@ -1,0 +1,56 @@
+# themes: both
+# Bible 1.2's Listen (apps/bible.pda; crates/bible/src/audio.rs): recordings in the card's
+# PDA/music/Bible/ (tests/data/bible/audio: short tones named as eBible.org's and
+# openbible.com's files are), matched to chapters by name and played by the system's
+# player on the speaker; the page follows the recording.
+part builtin speaker
+reboot
+wait 100
+settime 2026-12-10T09:00
+copydir @HERE@/tests/data/bible/device /sd/PDA/appdata/bible
+copydir @BUILT@/bible.pda /sd/PDA/apps/bible.pda
+usb connect
+usb eject
+app bible
+wait 200
+key menu
+tap 72 10                       # Listen
+wait 100
+check biblelisten_menu_$THEME
+tap 100 26                      # Play This Chapter: no recordings yet
+wait 100
+check biblelisten_none_$THEME
+tap 32 221                      # OK
+copydir @HERE@/tests/data/bible/audio /sd/PDA/music
+usb connect
+usb eject
+app bible
+wait 200
+key menu
+tap 72 10                       # Listen
+tap 100 26                      # Play This Chapter: two recordings, which?
+wait 100
+check biblelisten_which_$THEME
+tap 60 194                      # WEB (3 chapters of John and Genesis 1)
+tap 32 221                      # OK: John 1 plays
+wait 100
+check biblelisten_playing_$THEME
+wait 600                        # John 2 plays: the page follows
+aout is speaker 400
+check biblelisten_follows_$THEME
+key menu
+tap 100 42                      # Stop Playing
+wait 100
+tap 50 231                      # <: John 1
+wait 100
+tap 50 231                      # <: Matthew 5
+wait 100
+key menu
+tap 100 26                      # Play This Chapter
+wait 100
+check biblelisten_missing_$THEME
+key menu
+tap 100 58                      # Recording...
+wait 100
+check biblelisten_recording_$THEME
+tap 32 221                      # OK
