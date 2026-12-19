@@ -210,7 +210,10 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   keeping the windows), `networks.txt`, and `render` (a window as the text view's markup, user text
   escaped). Used by Chat (`apps/chat.pda`), tested against the simulator's `irc.test` (`os/sim/irc_fake.c`,
   script `irc ...`). A script's `#` starts a comment anywhere on a line: type channels without it
-  (`/join help`, `irc say bob almanac ...`). Return in a field presses the form's default button (the
+  (`/join help`, `irc say bob almanac ...`), and `%23` for a `#` inside `irc say` text. The fake also has SASL
+  (password `secret`), a self-signed port 6698 and `irc mute` (the keepalive's test). A status line
+  (`dialog::status`) goes with `Event::Redraw`: handle it with `pda::form_draw()`, and never clear a status just
+  before a modal dialog (its loop takes the redraw). Return in a field presses the form's default button (the
   `BUTTON_DEFAULT` style), unless a word suggestion is showing; apps never see Return while a field has focus.
   App files' names are at most 31 characters.
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the

@@ -16,8 +16,10 @@
 //! join #almanac #help
 //! ```
 //!
-//! `identify yes`: the NickServ password is asked when connecting (never kept). Unknown
-//! lines are kept.
+//! `identify yes`: the NickServ password is asked when connecting (kept only while Chat runs);
+//! `identify sasl` signs in with SASL PLAIN instead (account = the nick). `trust yes`: the
+//! server's own certificate is trusted on first use. `ignore a b`: people whose messages are
+//! not shown. Unknown lines are kept.
 #![no_std]
 
 extern crate alloc;
@@ -102,7 +104,7 @@ pub fn line(command: &str, params: &[&str]) -> String {
         s.push(' ');
         let last = i + 1 == params.len();
         // text (a message, a reason, a topic, a real name) always after ':'
-        let text = matches!(command, "QUIT") || (i > 0 && matches!(command, "PRIVMSG" | "NOTICE" | "PART" | "TOPIC" | "USER" | "KICK"));
+        let text = matches!(command, "QUIT" | "AWAY") || (i > 0 && matches!(command, "PRIVMSG" | "NOTICE" | "PART" | "TOPIC" | "USER" | "KICK"));
         if last && (text || p.is_empty() || p.contains(' ') || p.starts_with(':')) {
             s.push(':');
         }
@@ -206,6 +208,11 @@ pub enum Input {
     /// Closes the window (parting a channel).
     Close,
     Raw(String),
+    /// Lists the ignored (None), or ignores someone.
+    Ignore(Option<String>),
+    Unignore(String),
+    /// Away with a reason, or back (None).
+    Away(Option<String>),
     Help,
     /// Why it was not understood.
     Bad(String),
@@ -264,6 +271,11 @@ pub fn parse_input(text: &str) -> Option<Input> {
         "list" => Input::List,
         "quit" | "disconnect" => Input::Quit(rest.to_string()),
         "close" => Input::Close,
+        "ignore" => Input::Ignore(if rest.is_empty() { None } else { Some(word(rest).0) }),
+        "unignore" if !rest.is_empty() => Input::Unignore(word(rest).0),
+        "unignore" => need("nick"),
+        "away" => Input::Away(if rest.is_empty() { None } else { Some(rest.to_string()) }),
+        "back" => Input::Away(None),
         "quote" | "raw" if !rest.is_empty() => Input::Raw(rest.to_string()),
         "quote" | "raw" => need("command"),
         "help" | "?" => Input::Help,
@@ -271,7 +283,7 @@ pub fn parse_input(text: &str) -> Option<Input> {
     })
 }
 
-pub const HELP: &str = "/join #channel, /part, /me does, /msg nick text, /query nick, /nick new, /topic text, /whois nick, /names, /list, /close, /quote LINE, /quit";
+pub const HELP: &str = "/join #channel, /part, /me does, /msg nick text, /query nick, /nick new, /topic text, /whois nick, /names, /list, /away why, /back, /ignore nick, /unignore nick, /close, /quote LINE, /quit";
 
 // ---- A session ----
 
@@ -319,6 +331,9 @@ pub struct Window {
     pub joined: bool,
     /// Lines ever added (more than `lines` holds once old ones go), for logging.
     pub added: usize,
+    /// Where the lines not yet seen start (counted as `added`), shown as a mark until the
+    /// user leaves the window.
+    pub marker: Option<usize>,
     /// A NAMES reply is coming in: the list starts again.
     names_fresh: bool,
 }
@@ -335,6 +350,7 @@ impl Window {
             people: Vec::new(),
             joined: kind != WinKind::Channel,
             added: 0,
+            marker: None,
             names_fresh: true,
         }
     }
@@ -372,6 +388,10 @@ pub enum Effect {
     Welcomed,
     /// The server is closing the link.
     Closing(String),
+    /// SASL may go on: send `sasl_plain`'s lines.
+    SaslReady,
+    /// A channel list came: (name, people, topic), the busiest first.
+    Channels(Vec<(String, u32, String)>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -386,6 +406,13 @@ pub struct Session {
     pub shown: usize,
     /// The minute now (the app sets it before each call).
     pub minute: i32,
+    /// People whose messages are not shown (nicks).
+    pub ignore: Vec<String>,
+    /// Signing in with SASL: the capability talk is under way.
+    sasl: bool,
+    /// A channel list coming in.
+    listing: Vec<(String, u32, String)>,
+    pub away: bool,
 }
 
 impl Session {
@@ -398,13 +425,22 @@ impl Session {
             windows: alloc::vec![Window::new(network, WinKind::Server)],
             shown: 0,
             minute: 0,
+            ignore: Vec::new(),
+            sasl: false,
+            listing: Vec::new(),
+            away: false,
         }
+    }
+
+    pub fn ignored(&self, nick: &str) -> bool {
+        self.ignore.iter().any(|n| same_name(n, nick))
     }
 
     /// Starting again on the same network after the connection was lost: the windows and
     /// their lines stay; the channels' names are returned, to join again once welcomed.
     pub fn restart(&mut self) -> Vec<String> {
         self.welcomed = false;
+        self.away = false;
         self.nick = self.wanted.clone();
         let mut chans = Vec::new();
         for w in self.windows.iter_mut() {
@@ -420,11 +456,19 @@ impl Session {
         chans
     }
 
-    /// The lines that start the connection.
-    pub fn register(&self, real_name: &str) -> Vec<String> {
+    /// The lines that start the connection; with `sasl`, the capability talk first (the
+    /// server waits for its end before welcoming).
+    pub fn register(&mut self, real_name: &str, sasl: bool) -> Vec<String> {
         let user = user_name(&self.wanted);
         let real = if real_name.trim().is_empty() { "Almanac user" } else { real_name.trim() };
-        alloc::vec![line("NICK", &[&self.wanted]), line("USER", &[&user, "0", "*", real])]
+        self.sasl = sasl;
+        let mut out = Vec::new();
+        if sasl {
+            out.push("CAP LS 302".to_string());
+        }
+        out.push(line("NICK", &[&self.wanted]));
+        out.push(line("USER", &[&user, "0", "*", real]));
+        out
     }
 
     pub fn find(&self, name: &str) -> Option<usize> {
@@ -442,6 +486,9 @@ impl Session {
 
     pub fn show(&mut self, i: usize) {
         if i < self.windows.len() {
+            if i != self.shown && self.shown < self.windows.len() {
+                self.windows[self.shown].marker = None; // left: what was new is seen
+            }
             self.shown = i;
             self.windows[i].unread = 0;
             self.windows[i].mentioned = false;
@@ -456,6 +503,8 @@ impl Session {
         self.windows.remove(i);
         if self.shown >= i {
             self.shown = self.shown.saturating_sub(1);
+            self.windows[self.shown].unread = 0;
+            self.windows[self.shown].mentioned = false;
         }
     }
 
@@ -468,6 +517,9 @@ impl Session {
         let minute = self.minute;
         let shown = self.shown;
         let w = &mut self.windows[i];
+        if i != shown && w.marker.is_none() {
+            w.marker = Some(w.added);
+        }
         w.lines.push(Line { minute, what, text, mention });
         w.added += 1;
         if w.lines.len() > LINES_MAX {
@@ -567,6 +619,35 @@ impl Session {
                 self.close(i);
             }
             Input::Raw(l) => out.push(l),
+            Input::Ignore(None) => {
+                let t = if self.ignore.is_empty() {
+                    "Nobody is ignored.".to_string()
+                } else {
+                    format!("Ignored: {}", self.ignore.join(", "))
+                };
+                self.info(i, &t);
+            }
+            Input::Ignore(Some(n)) => {
+                if same_name(&n, &self.nick) {
+                    return Err("That is you.".to_string());
+                }
+                if !self.ignored(&n) {
+                    self.ignore.push(n.clone());
+                }
+                self.info(i, &format!("Ignoring {}: /unignore {} undoes it", n, n));
+            }
+            Input::Unignore(n) => {
+                let before = self.ignore.len();
+                self.ignore.retain(|x| !same_name(x, &n));
+                if self.ignore.len() == before {
+                    return Err(format!("{} is not ignored.", n));
+                }
+                self.info(i, &format!("{} is shown again", n));
+            }
+            Input::Away(why) => out.push(match why {
+                Some(w) => line("AWAY", &[&w]),
+                None => "AWAY".to_string(),
+            }),
             Input::Help => self.info(i, HELP),
             Input::Bad(why) => return Err(why),
         }
@@ -581,6 +662,62 @@ impl Session {
         let me = same_name(&from, &self.nick);
         match m.command.as_str() {
             "PING" => fx.push(Effect::Send(line("PONG", &[m.param(0)]))),
+            "CAP" => {
+                let sub = m.param(1).to_ascii_uppercase();
+                let caps = m.params.last().map_or("", |s| s.as_str());
+                let more = m.param(2) == "*"; // a list in several lines
+                match sub.as_str() {
+                    "LS" if self.sasl && !more => {
+                        if caps.split(' ').any(|c| c == "sasl" || c.starts_with("sasl=")) {
+                            fx.push(Effect::Send("CAP REQ :sasl".to_string()));
+                        } else {
+                            self.sasl = false;
+                            self.add(0, What::Problem, "This server does not offer SASL sign-in.");
+                            fx.push(Effect::Send("CAP END".to_string()));
+                        }
+                    }
+                    "ACK" if caps.split(' ').any(|c| c == "sasl") => fx.push(Effect::Send("AUTHENTICATE PLAIN".to_string())),
+                    "NAK" => {
+                        self.sasl = false;
+                        self.add(0, What::Problem, "The server refused SASL sign-in.");
+                        fx.push(Effect::Send("CAP END".to_string()));
+                    }
+                    _ => {}
+                }
+            }
+            "AUTHENTICATE" => {
+                if m.param(0) == "+" && self.sasl {
+                    fx.push(Effect::SaslReady);
+                }
+            }
+            "900" => {
+                let t = m.params.last().cloned().unwrap_or_default();
+                self.info(0, &t);
+            }
+            "903" | "907" => {
+                self.sasl = false;
+                fx.push(Effect::Send("CAP END".to_string()));
+            }
+            "902" | "904" | "905" | "906" => {
+                self.sasl = false;
+                self.add(0, What::Problem, "Signing in failed: is the password right?");
+                fx.push(Effect::Send("CAP END".to_string()));
+            }
+            "305" => {
+                self.away = false;
+                self.info(0, "You are back");
+            }
+            "306" => {
+                self.away = true;
+                self.info(0, "You are away");
+            }
+            "301" => {
+                // the person written to is away
+                if let Some(i) = self.find(m.param(1)) {
+                    let t = format!("{} is away: {}", m.param(1), m.param(2));
+                    self.info(i, &t);
+                }
+            }
             "001" => {
                 self.nick = m.param(0).to_string();
                 self.welcomed = true;
@@ -738,6 +875,9 @@ impl Session {
                 let target = m.param(0);
                 let text = m.param(1).to_string();
                 let notice = m.command == "NOTICE";
+                if !from.is_empty() && !me && self.ignored(&from) {
+                    return fx;
+                }
                 // a server's notice, or one before registering, goes to the server window
                 let i = if is_channel(target) {
                     self.window(target, WinKind::Channel)
@@ -778,14 +918,20 @@ impl Session {
                 self.add(0, What::Problem, &t);
                 fx.push(Effect::Closing(t));
             }
-            "MODE" | "CAP" | "PONG" | "002" | "003" | "004" | "005" | "250" | "251" | "252" | "253" | "254" | "255"
+            "MODE" | "PONG" | "002" | "003" | "004" | "005" | "250" | "251" | "252" | "253" | "254" | "255"
             | "265" | "266" | "366_" => {}
-            "321" => {}
+            "321" => self.listing.clear(),
             "322" => {
-                let t = format!("{} ({}): {}", m.param(1), m.param(2), strip_formatting(m.param(3)));
-                self.info(0, &t);
+                if self.listing.len() < 2000 {
+                    let n = m.param(2).parse().unwrap_or(0);
+                    self.listing.push((m.param(1).to_string(), n, strip_formatting(m.param(3))));
+                }
             }
-            "323" => self.info(0, "End of the list"),
+            "323" => {
+                let mut list = core::mem::take(&mut self.listing);
+                list.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| irc_lower(&a.0).cmp(&irc_lower(&b.0))));
+                fx.push(Effect::Channels(list));
+            }
             "311" => {
                 let t = format!("{} is {}@{} ({})", m.param(1), m.param(2), m.param(3), m.param(5));
                 let i = self.shown;
@@ -854,6 +1000,39 @@ pub fn split_text(t: &str, max: usize) -> Vec<String> {
     out
 }
 
+/// SASL PLAIN's AUTHENTICATE lines for an account and password (400 bytes of Base64 a line;
+/// "+" ends a payload that is a whole number of lines).
+pub fn sasl_plain(account: &str, password: &str) -> Vec<String> {
+    let mut raw = Vec::new();
+    raw.extend_from_slice(account.as_bytes());
+    raw.push(0);
+    raw.extend_from_slice(account.as_bytes());
+    raw.push(0);
+    raw.extend_from_slice(password.as_bytes());
+    let b = base64(&raw);
+    let mut out: Vec<String> = b.as_bytes().chunks(400).map(|c| format!("AUTHENTICATE {}", core::str::from_utf8(c).unwrap_or(""))).collect();
+    if b.len() % 400 == 0 {
+        out.push("AUTHENTICATE +".to_string());
+    }
+    out
+}
+
+pub fn base64(data: &[u8]) -> String {
+    const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut s = String::new();
+    for c in data.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        for k in 0..4 {
+            if k <= c.len() {
+                s.push(A[(n >> (18 - 6 * k) & 63) as usize] as char);
+            } else {
+                s.push('=');
+            }
+        }
+    }
+    s
+}
+
 // ---- The networks kept ----
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -864,9 +1043,20 @@ pub struct Network {
     pub tls: bool,
     pub nick: String,
     pub real_name: String,
-    pub identify: bool,
+    pub login: Login,
+    /// The server's own certificate trusted on first use.
+    pub trust: bool,
     pub join: Vec<String>,
+    pub ignore: Vec<String>,
     pub other: Vec<String>,
+}
+
+/// How the user signs in to their account.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Login {
+    None,
+    NickServ,
+    Sasl,
 }
 
 impl Default for Network {
@@ -878,8 +1068,10 @@ impl Default for Network {
             tls: true,
             nick: String::new(),
             real_name: String::new(),
-            identify: false,
+            login: Login::None,
+            trust: false,
             join: Vec::new(),
+            ignore: Vec::new(),
             other: Vec::new(),
         }
     }
@@ -906,8 +1098,10 @@ pub fn parse_networks(text: &str) -> Vec<Network> {
             "tls" => n.tls = yes,
             "nick" => n.nick = v.to_string(),
             "name" => n.real_name = v.to_string(),
-            "identify" => n.identify = yes,
+            "identify" => n.login = if v == "sasl" { Login::Sasl } else if yes { Login::NickServ } else { Login::None },
+            "trust" => n.trust = yes,
             "join" => n.join = v.split_whitespace().map(|c| c.to_string()).collect(),
+            "ignore" => n.ignore = v.split_whitespace().map(|c| c.to_string()).collect(),
             _ => n.other.push(raw.to_string()),
         }
     }
@@ -922,11 +1116,19 @@ pub fn networks_text(list: &[Network]) -> String {
         if !n.real_name.is_empty() {
             s.push_str(&format!("name {}\n", n.real_name));
         }
-        if n.identify {
-            s.push_str("identify yes\n");
+        match n.login {
+            Login::NickServ => s.push_str("identify yes\n"),
+            Login::Sasl => s.push_str("identify sasl\n"),
+            Login::None => {}
+        }
+        if n.trust {
+            s.push_str("trust yes\n");
         }
         if !n.join.is_empty() {
             s.push_str(&format!("join {}\n", n.join.join(" ")));
+        }
+        if !n.ignore.is_empty() {
+            s.push_str(&format!("ignore {}\n", n.ignore.join(" ")));
         }
         for o in &n.other {
             s.push_str(o);
@@ -950,16 +1152,75 @@ pub fn escape(text: &str) -> String {
     s
 }
 
-/// A window's last `n` lines as the text view's Markdown, a line each (times small).
+/// Where web addresses and channel names are in `text`: (start, end, target).
+pub fn find_links(text: &str) -> Vec<(usize, usize, String)> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    let b = text.as_bytes();
+    while i < b.len() {
+        let rest = &text[i..];
+        let start_ok = i == 0 || !b[i - 1].is_ascii_alphanumeric();
+        let scheme = ["https://", "http://", "gemini://", "gopher://", "www."].iter().find(|p| rest.len() > p.len() && rest[..p.len()].eq_ignore_ascii_case(p)).copied();
+        let chan = b[i] == b'#' && start_ok && rest.len() >= 2 && rest.as_bytes()[1].is_ascii_alphanumeric();
+        if start_ok && (scheme.is_some() || chan) {
+            let mut end = rest.find(|c: char| c.is_whitespace() || c == '<' || c == '>' || c == '"' || (chan && matches!(c, ',' | '\x07'))).unwrap_or(rest.len());
+            // closing punctuation is the sentence's, and a ')' only when unmatched
+            while end > 1 {
+                let last = rest.as_bytes()[end - 1];
+                let open = rest[..end].matches('(').count();
+                let close = rest[..end].matches(')').count();
+                if b".,;:!?'".contains(&last) || (last == b')' && close > open) {
+                    end -= 1;
+                } else {
+                    break;
+                }
+            }
+            let word = &rest[..end];
+            let mut target = if scheme == Some("www.") { format!("https://{}", word) } else { word.to_string() };
+            target = target.replace('(', "%28").replace(')', "%29");
+            if (chan || word.len() > scheme.map_or(0, |p| p.len())) && target.len() <= 250 && end > 0 {
+                out.push((i, i + end, target));
+                i += end;
+                continue;
+            }
+        }
+        i += rest.chars().next().map_or(1, |c| c.len_utf8());
+    }
+    out
+}
+
+/// Text escaped, with its web addresses and channel names (but `here`) as links.
+fn linked(text: &str, here: &str) -> String {
+    let mut s = String::new();
+    let mut at = 0;
+    for (a, b, target) in find_links(text) {
+        if same_name(&target, here) {
+            continue;
+        }
+        s.push_str(&escape(&text[at..a]));
+        let shown = escape(&text[a..b]).replace("](", "]\\(");
+        s.push_str(&format!("[{}]({})", shown, target));
+        at = b;
+    }
+    s.push_str(&escape(&text[at..]));
+    s
+}
+
+/// A window's last `n` lines as the text view's Markdown, a line each (times small). Web
+/// addresses and channel names are links; the lines not yet seen start under a mark.
 pub fn render(w: &Window, n: usize, times: bool) -> String {
     let from = w.lines.len().saturating_sub(n);
+    let first = w.added - w.lines.len(); // the count of the first line kept
     let mut out: Vec<String> = Vec::new();
-    for l in &w.lines[from..] {
+    for (k, l) in w.lines.iter().enumerate().skip(from) {
+        if w.marker == Some(first + k) && k > 0 {
+            out.push("{r|**\\- new \\-**}".to_string());
+        }
         let mut s = String::new();
         if times {
             s.push_str(&format!("{{s|{}}} ", clock(l.minute)));
         }
-        let text = escape(&l.text);
+        let text = linked(&l.text, &w.name);
         match &l.what {
             What::Said { nick, .. } if l.mention => s.push_str(&format!("**{}: {}**", escape(nick), text)),
             What::Said { nick, .. } => s.push_str(&format!("**{}:** {}", escape(nick), text)),

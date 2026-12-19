@@ -1,7 +1,8 @@
 # themes: both
 # Chat (apps/chat.pda, Rust): the simulator's irc.test (sim/irc_fake.c). The networks, a
 # secure connection (Allow asked once) that joins #almanac, talking, a mention that sounds,
-# another channel, a private talk opened from People, /commands, and leaving.
+# another channel, a private talk opened from People, /commands, a broken connection tried
+# again by itself, leaving, and another network (a nick in use, NickServ).
 settime 2026-12-19T09:00
 copydir @HERE@/tests/data/chat /sd/PDA/appdata/chat
 copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
@@ -43,7 +44,10 @@ wait 200
 check chat_people_$THEME
 type ali
 wait 100
-tap 60 60                        # alice: a private talk
+tap 60 60                        # alice: what to do
+wait 200
+check chat_person_$THEME
+tap 25 223                       # Talk Privately
 wait 200
 type psst, a question\n
 wait 200
@@ -66,12 +70,9 @@ wait 200
 check chat_server_$THEME         # the welcome, the message of the day
 irc drop
 wait 200
-check chat_dropped_$THEME        # offline
-key menu
-wait 200
-check chat_menu_$THEME
-tap 40 93                        # Reconnect: the windows stay, the channels are joined again
-wait 300
+check chat_dropped_$THEME        # waiting to try again
+irc reset
+wait 5500                        # tried again: the windows stay, the channels are joined again
 irc asked JOIN
 tap 60 25
 wait 200

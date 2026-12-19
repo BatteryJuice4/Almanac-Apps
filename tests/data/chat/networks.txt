@@ -14,3 +14,11 @@ port 6667
 tls no
 nick taken
 identify yes
+
+== Small
+host irc.test
+port 6698
+tls yes
+nick ray
+identify sasl
+join #books

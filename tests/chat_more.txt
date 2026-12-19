@@ -1,0 +1,113 @@
+# themes: both
+# Chat's other parts: links in lines (a channel's name joins it), the channel list, what to do
+# with someone (mention, ignore), away, the reading place kept while lines come, the
+# keepalive and trying again, and SASL on a server with its own certificate.
+settime 2026-12-19T18:00
+copydir @HERE@/tests/data/chat /sd/PDA/appdata/chat
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+wait 100
+app chat
+wait 200
+tap 60 25                        # TestNet
+wait 100
+tap 30 220                       # Allow
+wait 300
+irc say bob almanac Routes are talked about in %23maps, see https://maps.test/routes (new).
+wait 100
+check chat_links_$THEME          # the channel and the address underlined
+tap 150 129                      # the address: no app here opens web links
+wait 200
+check chat_nolink_$THEME
+tap 18 129                       # the channel: joined
+wait 300
+irc asked JOIN %23maps
+check chat_maps_$THEME
+key menu
+wait 200
+tap 40 61                        # Channel List...
+wait 300
+check chat_chanlist_$THEME       # the busiest first
+type boo
+wait 100
+tap 60 60                        # #books: joined
+wait 300
+check chat_books_$THEME
+tap 60 25                        # back to #almanac
+wait 200
+tap 60 47
+wait 200
+tap 215 30                       # People: bob
+wait 200
+tap 60 76
+wait 200
+tap 40 166                       # Mention
+tap 25 223
+wait 200
+type the routes work
+wait 100
+check chat_mention_$THEME        # "bob: the routes work" ready to send
+type \n
+wait 100
+irc asked PRIVMSG %23almanac :bob: the routes work
+tap 215 30                       # People: bob, Ignore
+wait 200
+tap 60 76
+wait 200
+tap 40 198
+wait 200
+tap 25 223
+wait 200
+irc say bob almanac buy my map files
+irc act bob almanac sulks
+irc say alice almanac anyone around?
+wait 100
+check chat_ignored_$THEME        # bob's lines not shown; noted once
+filehas /sd/PDA/appdata/chat/networks.txt ignore\sbob\n
+type /away dinner\n
+wait 200
+check chat_away_$THEME           # the title says so
+irc asked AWAY :dinner
+type /back\n
+wait 100
+irc say alice almanac Here is a long story, line one.
+irc say alice almanac Line two of it.
+irc say alice almanac Line three, with more words to wrap it round.
+irc say alice almanac Line four.
+irc say alice almanac Line five.
+irc say alice almanac Line six, nearly there.
+wait 100
+key up                           # read back a page
+wait 100
+irc say alice almanac And the end of it.
+wait 100
+check chat_place_$THEME          # the place kept while the new line came
+key down                         # back to the end
+irc reset
+irc mute                         # the server goes quiet: pinged after 90 s
+wait 92000
+irc asked PING :almanac
+wait 60000
+check chat_quiet_$THEME          # no answer at 150 s: trying again soon
+wait 6000
+irc asked JOIN
+check chat_back_again_$THEME
+key menu
+wait 100
+tap 40 29                        # Networks
+wait 200
+tap 60 57                        # Small: SASL on a server with its own certificate
+wait 200
+tap 25 220                       # leave TestNet
+wait 200
+type secret\n
+wait 300
+check chat_cert_$THEME
+tap 25 220                       # Trust
+wait 300
+check chat_sasl_$THEME           # signed in, #books joined
+irc asked AUTHENTICATE cmF5AHJheQBzZWNyZXQ=
+irc asked CAP END
+filehas /sd/PDA/appdata/chat/networks.txt ==\sSmall\nhost\sirc.test\nport\s6698\ntls\syes\nnick\sray\nidentify\ssasl\ntrust\syes\n

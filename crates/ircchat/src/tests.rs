@@ -45,7 +45,7 @@ fn typing() {
 fn welcomed() -> Session {
     let mut s = Session::new("TestNet", "ray");
     s.minute = 9 * 60;
-    assert_eq!(s.register(""), vec!["NICK ray", "USER ray 0 * :Almanac user"]);
+    assert_eq!(s.register("", false), vec!["NICK ray", "USER ray 0 * :Almanac user"]);
     assert_eq!(s.handle(":irc.test 433 * ray :Nickname is already in use."), vec![Effect::Send("NICK ray_".into())]);
     assert_eq!(s.handle(":irc.test 001 ray_ :Welcome to TestNet"), vec![Effect::Welcomed]);
     assert_eq!(s.nick, "ray_");
@@ -135,7 +135,7 @@ fn networks() {
     let list = parse_networks(text);
     assert_eq!(list.len(), 2);
     assert_eq!(list[0].join, vec!["#almanac", "#help"]);
-    assert!(list[0].identify && !list[1].tls);
+    assert!(list[0].login == Login::NickServ && !list[1].tls);
     assert_eq!(list[0].other, vec!["sasl later"]);
     assert_eq!(parse_networks(&networks_text(&list)), list);
 }
@@ -150,7 +150,78 @@ fn rendering() {
     let r = render(&s.windows[c], 3, false);
     assert!(r.contains("**alice:** \\*bold\\* \\[x\\] \\{r|y\\}"));
     assert!(r.contains("**alice: 3. ray\\_ look**"));
-    assert!(r.starts_with("{s|You joined #a}"));
+    assert!(r.starts_with("{s|You joined #a}"), "{}", r);
     let r = render(&s.windows[c], 1, true);
     assert!(r.starts_with("{s|09:00} **alice: "));
+}
+
+#[test]
+fn sasl() {
+    let mut s = Session::new("Libera", "ray");
+    assert_eq!(s.register("Ray", true), vec!["CAP LS 302", "NICK ray", "USER ray 0 * :Ray"]);
+    assert_eq!(s.handle(":srv CAP * LS * :multi-prefix"), vec![]); // more to come
+    assert_eq!(s.handle(":srv CAP * LS :sasl=PLAIN,EXTERNAL away-notify"), vec![Effect::Send("CAP REQ :sasl".into())]);
+    assert_eq!(s.handle(":srv CAP * ACK :sasl "), vec![Effect::Send("AUTHENTICATE PLAIN".into())]);
+    assert_eq!(s.handle("AUTHENTICATE +"), vec![Effect::SaslReady]);
+    assert_eq!(sasl_plain("ray", "secret"), vec!["AUTHENTICATE cmF5AHJheQBzZWNyZXQ="]);
+    assert_eq!(s.handle(":srv 903 ray :SASL authentication successful"), vec![Effect::Send("CAP END".into())]);
+    // a wrong password, and a server without SASL
+    let mut t = Session::new("X", "ray");
+    t.register("", true);
+    t.handle(":srv CAP * LS :sasl");
+    t.handle(":srv CAP * ACK :sasl");
+    assert_eq!(t.handle(":srv 904 ray :failed"), vec![Effect::Send("CAP END".into())]);
+    assert!(t.windows[0].lines.last().unwrap().text.contains("password"));
+    let mut u = Session::new("Y", "ray");
+    u.register("", true);
+    assert_eq!(u.handle(":srv CAP * LS :multi-prefix"), vec![Effect::Send("CAP END".into())]);
+    assert_eq!(base64(b"ab"), "YWI=");
+    assert_eq!(base64(b"abc"), "YWJj");
+    assert_eq!(sasl_plain("a", &"p".repeat(397)).len(), 2); // exactly 400: "+" follows
+}
+
+#[test]
+fn lists_ignoring_away() {
+    let mut s = welcomed();
+    s.handle(":srv 321 ray_ Channel :Users Name");
+    s.handle(":srv 322 ray_ #small 3 :quiet");
+    s.handle(":srv 322 ray_ #big 40 :\x02busy\x02");
+    let fx = s.handle(":srv 323 ray_ :End");
+    assert_eq!(fx, vec![Effect::Channels(vec![("#big".into(), 40, "busy".into()), ("#small".into(), 3, "quiet".into())])]);
+    s.handle(":ray_!r@h JOIN #a");
+    let c = s.find("#a").unwrap();
+    assert!(s.input(c, "/ignore troll").unwrap().is_empty());
+    let n = s.windows[c].lines.len();
+    assert_eq!(s.handle(":Troll!t@h PRIVMSG #a :ray_ buy now"), vec![]);
+    assert_eq!(s.handle(":troll!t@h PRIVMSG ray_ :hi"), vec![]);
+    assert_eq!(s.windows[c].lines.len(), n);
+    assert!(s.find("troll").is_none());
+    assert!(s.input(c, "/unignore TROLL").is_ok() && s.ignore.is_empty());
+    assert!(s.input(c, "/unignore troll").is_err());
+    assert_eq!(s.input(c, "/away lunch").unwrap(), vec!["AWAY :lunch"]);
+    assert_eq!(s.input(c, "/back").unwrap(), vec!["AWAY"]);
+    s.handle(":srv 306 ray_ :You have been marked as being away");
+    assert!(s.away);
+}
+
+#[test]
+fn links_and_marker() {
+    let l = find_links("see https://ex.org/a_(b)), www.test.org. and #help, or me#not");
+    let t: Vec<&str> = l.iter().map(|x| x.2.as_str()).collect();
+    assert_eq!(t, vec!["https://ex.org/a_%28b%29", "https://www.test.org", "#help"]);
+    assert!(find_links("http:// alone # no").is_empty());
+    let mut s = welcomed();
+    s.handle(":ray_!r@h JOIN #a");
+    s.handle(":ray_!r@h JOIN #b");
+    let a = s.find("#a").unwrap();
+    s.handle(":bob!b@h PRIVMSG #a :old");
+    s.show(a);
+    s.handle(":bob!b@h PRIVMSG #a :seen while shown");
+    let r = render(&s.windows[a], 50, false);
+    assert!(r.contains("\\- new \\-**}\\\n**bob:** old"));
+    assert!(r.contains("[https://x.org](https://x.org)") == false);
+    s.show(0); // left: the mark goes
+    assert!(!render(&s.windows[a], 50, false).contains("new"));
+    s.handle(":bob!b@h PRIVMSG #a :look at https://x.org/p now");
+    assert!(render(&s.windows[a], 50, false).contains("[https://x.org/p](https://x.org/p) now"));
 }

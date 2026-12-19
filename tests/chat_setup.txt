@@ -1,6 +1,6 @@
 # themes: both
-# Chat with no networks: making one (a plain connection, a nickname someone has, NickServ),
-# the network question refused then allowed, the taken nick changed, NickServ's answer.
+# Chat with no networks: making one (a plain connection, the nickname "taken", SASL sign-in),
+# its password asked at connect, and the network question refused. Signing in: chat_more.txt.
 settime 2026-12-19T20:15
 copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
 usb connect
@@ -22,13 +22,16 @@ tap 150 106
 type taken
 tap 150 154
 type almanac help
-tap 110 178                      # identify with NickServ
+tap 110 178                      # Sign in: the choices
 wait 100
 check chat_edit_$THEME
+tap 110 211                      # With SASL
+wait 100
+check chat_edit_sasl_$THEME
 tap 10 235                       # OK
 wait 200
 check chat_list_$THEME
-tap 60 25                        # connect: the password asked
+tap 60 25                        # connect: the sign-in password asked
 wait 200
 check chat_password_$THEME
 type secret\n
@@ -36,4 +39,4 @@ wait 200
 tap 90 220                       # Don't Allow the network
 wait 300
 check chat_refused_$THEME
-filehas /sd/PDA/appdata/chat/networks.txt == Plain\nhost irc.test\nport 6667\ntls no\nnick taken\nidentify yes\njoin #almanac #help\n
+filehas /sd/PDA/appdata/chat/networks.txt == Plain\nhost irc.test\nport 6667\ntls no\nnick taken\nidentify sasl\njoin #almanac #help\n
