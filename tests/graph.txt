@@ -1,0 +1,123 @@
+# themes: both
+# Graph (apps/graph.pda, Rust): three functions (tests/data/graph) drawn, a tap tracing the nearest,
+# the arrows moving along and between curves, zeros, where two meet, an area shaded, zoom, Fit, a
+# drag, Trace following the pen, the table and its step, the Window page (degrees, a grid), a mistake.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/graph /sd/PDA/appdata/graph
+copydir @BUILT@/graph.pda /sd/PDA/apps/graph.pda
+usb connect
+usb eject
+app graph
+wait 200
+check graph_fns_$THEME
+tap 15 231                      # Graph
+wait 200
+check graph_plot_$THEME
+tap 120 60                      # a tap traces the nearest curve
+wait 200
+check graph_tap_$THEME
+key right
+key right
+key right
+key down                        # the next curve down the list: y2
+wait 200
+check graph_trace2_$THEME
+tap 85 231                      # Find
+wait 200
+check graph_find_$THEME
+tap 25 223
+wait 200
+check graph_which_$THEME       # y2, the one traced, chosen
+tap 25 223
+wait 200
+check graph_zeros_$THEME       # ±2.82843, marked
+tap 25 220
+wait 200
+check graph_zeros2_$THEME      # the marks stay; the trace on the first
+tap 85 231                      # Find
+wait 200
+tap 60 150                      # Where two meet
+tap 25 223
+wait 200
+tap 60 168                      # y1
+tap 25 223
+wait 200
+check graph_meet_$THEME        # with which? y2 and y3 left
+tap 25 223                      # y2
+wait 200
+check graph_met_$THEME
+tap 25 220
+wait 200
+tap 85 231                      # Find
+wait 200
+tap 60 198                      # Area...
+tap 25 223
+wait 200
+tap 60 168                      # y1
+tap 25 223
+wait 200
+check graph_from_$THEME
+type \b\b\b0\n
+wait 200
+type \b\bpi\n                  # to π
+wait 200
+check graph_area_$THEME        # 2, shaded
+tap 25 220
+wait 200
+tap 137 231                     # +: twice as close, about the traced point
+wait 200
+check graph_zoom_$THEME
+tap 118 231                     # -: back
+tap 163 231                     # Fit
+wait 200
+check graph_fit_$THEME         # the height of what shows (1/x's far ends left out)
+stroke 120 120 100 110 60 100   # dragged: the graph follows the pen, left and up
+wait 200
+check graph_pan_$THEME
+tap 202 231                     # Trace on
+wait 200
+stroke 60 150 90 150 130 150    # the pen reads along y1
+wait 200
+check graph_traced_$THEME
+tap 50 231                      # Table
+wait 200
+check graph_table_$THEME       # from -2 by 0.5
+tap 160 36                      # Step: 0.25
+type \b\b\b.25\n
+wait 200
+check graph_step_$THEME
+tap 234 217                     # the scroll bar's arrow
+tap 234 217
+wait 200
+check graph_down_$THEME
+tap 40 231                      # Graph
+wait 200
+key menu
+tap 60 6                        # the Window menu
+wait 200
+check graph_menu_$THEME
+tap 60 29                       # Window...
+wait 200
+check graph_window_$THEME
+tap 130 137                     # Angles
+wait 200
+check graph_angles_$THEME
+tap 130 153                     # Degrees
+wait 200
+tap 140 85                      # Smallest y
+type \b\b\b\b\b\b\b\b\b\b-2
+tap 100 163                     # Grid
+wait 200
+check graph_window2_$THEME
+tap 15 231                      # OK
+wait 200
+check graph_degrees_$THEME     # sin in degrees: flat near the axis; a grid
+filehas /sd/PDA/appdata/graph/graph.txt angle\sdegrees
+filehas /sd/PDA/appdata/graph/graph.txt grid\syes
+tap 15 231                      # y=
+wait 200
+tap 120 57                      # y2: a mistake
+type \b\b\b\b\b\b\b\b\b\b\b\b2x+(
+tap 15 231                      # Graph
+wait 200
+check graph_mistake_$THEME     # the message, the cursor in y2

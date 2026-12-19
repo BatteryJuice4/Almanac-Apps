@@ -740,6 +740,31 @@ def chat():
     return g
 
 
+def graph():
+    g = new()
+    # Axes with ticks, and a wave across them drawn two pixels thick.
+    import math
+    for k in range(3, 29):
+        px(g, 6, k)
+        px(g, k, 16)
+    for t in (10, 14, 18, 22, 26):
+        px(g, t, 15)
+        px(g, t, 17)
+    for t in (6, 10, 22, 26):
+        px(g, 5, t)
+        px(g, 7, t)
+    prev = None
+    for x in range(3, 30):
+        y = int(round(16 - 10 * math.sin((x - 6) * math.pi / 11)))
+        if prev is not None:
+            for yy in range(min(prev, y), max(prev, y) + 1):
+                px(g, x, yy)
+        px(g, x, y)
+        px(g, x, y + 1)
+        prev = y
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -783,4 +808,5 @@ write(os.path.join(apps, "budget.pda", "icon.pbm"), budget(), "Budget")
 write(os.path.join(apps, "workouts.pda", "icon.pbm"), workouts(), "Workouts")
 write(os.path.join(apps, "inventory.pda", "icon.pbm"), inventory(), "Inventory")
 write(os.path.join(apps, "chat.pda", "icon.pbm"), chat(), "Chat")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat")
+write(os.path.join(apps, "graph.pda", "icon.pbm"), graph(), "Graph")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph")

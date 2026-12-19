@@ -1,0 +1,7 @@
+y1 on sin(x)
+y2 on x^2/4 - 2
+y3 on 1/x
+window -10 10 -7 7
+angle radians
+grid no
+table -2 0.5

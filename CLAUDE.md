@@ -216,6 +216,13 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   before a modal dialog (its loop takes the redraw). Return in a field presses the form's default button (the
   `BUTTON_DEFAULT` style), unless a word suggestion is showing; apps never see Return while a field has focus.
   App files' names are at most 31 characters.
+- `crates/plotmath` (no device calls): expressions in x as people write them (`parse`: implicit
+  multiplication, `sin x` taking the factors after it, `√`, `²`, `y1(...)`; errors with a position),
+  `eval` in radians or degrees (NaN where there is no value), `fmt`/`fmt_digits`, `nice_step`, the
+  `View` and its pixels, `polylines` (broken at jumps and asymptotes), `clip`, `fit_y`, and Find's
+  `zeros`, `extremes`, `meets`, `integral`, `slope`; `graph.txt` (`parse_doc`, `doc_text`). Used by
+  Graph (`apps/graph.pda`), which draws the graph itself and handles `Event::Redraw` by redrawing it.
+  A table's column widths: only one may be 0 (it takes what is left).
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

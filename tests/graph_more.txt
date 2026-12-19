@@ -1,0 +1,94 @@
+# themes: both
+# Graph (apps/graph.pda, Rust), more: the first start (sin x to see), a function written with
+# Insert (cos), one using another (y2 = y1(x-2)), lowest and highest points, the value and the slope
+# at x with its tangent, Clear Functions.
+settime 2026-12-19T10:00
+copydir @BUILT@/graph.pda /sd/PDA/apps/graph.pda
+usb connect
+usb eject
+app graph
+wait 200
+check graph_first_$THEME        # sin(x) to start with
+tap 15 231                      # Graph
+wait 200
+check graph_firstplot_$THEME    # the standard window
+tap 15 231                      # y=
+wait 200
+tap 120 57                      # y2
+type x^3/10-
+tap 125 231                     # Insert...
+wait 200
+check graph_insert_$THEME
+tap 60 102                      # cos(
+tap 25 223
+wait 200
+type x)
+tap 120 83                      # y3: y1, two to the right, doubled
+type 2y1(x-2)
+wait 200
+check graph_written_$THEME
+tap 15 231                      # Graph
+wait 200
+check graph_three_$THEME
+tap 85 231                      # Find
+wait 200
+tap 60 118                      # Lowest points
+tap 25 223
+wait 200
+tap 60 184                      # y2
+tap 25 223
+wait 200
+check graph_lowest_$THEME
+tap 25 220
+wait 200
+tap 85 231                      # Find
+wait 200
+tap 60 134                      # Highest points
+tap 25 223
+wait 200
+tap 60 200                      # y3
+tap 25 223
+wait 200
+check graph_highest_$THEME      # 2 at 2 + π/2 + 2πk
+tap 25 220
+wait 200
+tap 85 231                      # Find
+wait 200
+tap 60 182                      # Slope at x...
+tap 25 223
+wait 200
+tap 60 184                      # y2
+tap 25 223
+wait 200
+type \b\b\b\b\b\b\b\b\b\b3\n
+wait 200
+check graph_slope_$THEME        # a tangent through (3, ...)
+tap 25 220
+wait 200
+tap 85 231                      # Find
+wait 200
+tap 60 166                      # Value at x...
+tap 25 223
+wait 200
+tap 60 168                      # y1
+tap 25 223
+wait 200
+type \b\b\b\b\b\b\b\b\bpi/6\n
+wait 200
+check graph_value_$THEME        # 0.5
+tap 25 220
+wait 200
+key menu
+tap 20 6                        # the Graph menu
+wait 200
+tap 60 77                       # Clear Functions...
+wait 200
+check graph_clear_$THEME
+tap 25 220                      # Clear
+wait 200
+check graph_cleared_$THEME
+tap 15 231                      # Graph with nothing: an empty graph
+wait 200
+tap 163 231                     # Fit
+wait 200
+check graph_none_$THEME         # "No function is shown."
