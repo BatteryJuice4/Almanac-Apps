@@ -163,7 +163,7 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - Planned apps (OS CLAUDE.md §7 items 9 and 10): more games in Cards; later
   games; Browser:
   forms and pictures on request.
-- Cards: a game module (`klondike.lua`, `spider.lua`) has `new(number, option)`, `draw`,
+- Cards: a game module (`klondike.lua`, `spider.lua`, `freecell.lua`, `pyramid.lua`, `golf.lua`; 1.1, 2026-12-19) has `new(number, option)`, `draw`,
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are
   `deck.save` text (read back without running code). A new card game adds a module and an
   entry in `main.lua`'s `GAMES`/`ORDER`.

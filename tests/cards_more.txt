@@ -1,0 +1,114 @@
+# themes: both
+# Cards 1.1's games (apps/cards.pda): FreeCell, Pyramid and Golf on deal 1 (a few moves each,
+# and the messages for moves the rules refuse), then each won from a game that is nearly over.
+tz America/New_York
+settime 2026-12-19T09:00
+copydir @APPS@/cards.pda /sd/PDA/apps/cards.pda
+usb connect
+usb eject
+wait 100
+app cards
+wait 100
+check cardsmore_choose_$THEME
+tap 60 79                   # FreeCell
+tap 18 228                  # Play
+wait 50
+key menu
+tap 60 74                   # Choose Game Number...
+wait 50
+type \b\b\b\b\b\b\b
+type 1\n
+wait 50
+check cardsmore_freecell_$THEME
+tap 187 140                 # the ace of diamonds (column 7), twice: home
+tap 187 140
+tap 13 150                  # the six of spades (column 1)
+tap 13 30                   # into the first free cell
+tap 13 137                  # the ace of clubs under it, twice: home
+tap 13 137
+tap 13 124                  # the two of diamonds, twice: onto its ace
+tap 13 124
+wait 50
+check cardsmore_freecell_moved_$THEME
+tap 100 115                 # the ten of spades with the king and nine on it: not a run
+wait 50
+check cardsmore_freecell_norun_$THEME
+key menu
+tap 60 90                   # Choose Game...
+wait 50
+tap 60 95                   # Pyramid
+tap 18 228                  # Play
+wait 50
+key menu
+tap 60 74                   # Choose Game Number...
+type \b\b\b\b\b\b\b
+type 1\n
+wait 50
+check cardsmore_pyramid_$THEME
+tap 60 160                  # the two of spades
+tap 90 160                  # and the jack of diamonds: 13
+tap 22 215                  # turn the stock: the ten of diamonds
+tap 56 215                  # the ten
+tap 30 160                  # and the three of clubs: 13
+wait 50
+check cardsmore_pyramid_pairs_$THEME
+tap 106 25                  # the top card is covered
+wait 50
+check cardsmore_pyramid_covered_$THEME
+key menu
+tap 60 90                   # Choose Game...
+wait 50
+tap 60 111                  # Golf
+tap 18 228                  # Play
+wait 50
+key menu
+tap 60 74                   # Choose Game Number...
+type \b\b\b\b\b\b\b
+type 1\n
+wait 50
+check cardsmore_golf_$THEME
+tap 86 60                   # the jack of spades onto the ten
+tap 52 60                   # the nine of clubs does not fit the jack
+wait 50
+check cardsmore_golf_nofit_$THEME
+tap 18 212                  # the stock: the king of diamonds
+tap 18 212                  # and the eight of hearts
+tap 52 60                   # now the nine fits
+wait 50
+check cardsmore_golf_moved_$THEME
+key home
+filehas /sd/PDA/appdata/cards/last golf
+copydir @HERE@/tests/data/cards-more-win /sd/PDA/appdata/cards
+app cards                   # FreeCell, the four kings left
+wait 100
+check cardsmore_freecell_end_$THEME
+tap 13 70                   # the king of hearts, twice: home, and the rest follow
+tap 13 70
+wait 50
+check cardsmore_freecell_won_$THEME
+tap 110 220                 # Not Now
+key menu
+tap 60 90                   # Choose Game...
+wait 50
+tap 60 95                   # Pyramid (in play)
+tap 18 228
+wait 50
+tap 120 30                  # the last card, a king
+wait 50
+check cardsmore_pyramid_won_$THEME
+tap 110 220                 # Not Now
+key menu
+tap 60 90                   # Choose Game...
+wait 50
+tap 60 111                  # Golf (in play)
+tap 18 228
+wait 50
+tap 120 40                  # the five onto the four
+wait 50
+check cardsmore_golf_won_$THEME
+tap 110 220                 # Not Now
+key menu
+tap 60 90                   # Choose Game...
+wait 50
+check cardsmore_stats_$THEME
+filehas /sd/PDA/appdata/cards/stats freecell 1 1\npyramid 1 1\ngolf 1 1

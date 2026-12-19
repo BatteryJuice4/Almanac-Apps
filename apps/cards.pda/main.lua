@@ -1,14 +1,16 @@
--- Cards: patience games played with the stylus. Solitaire (klondike.lua) and Spider
--- (spider.lua) for now; more card games later. Each deal has a number, so a game can be
+-- Cards: patience games played with the stylus. Solitaire (klondike.lua), Spider
+-- (spider.lua), FreeCell (freecell.lua), Pyramid (pyramid.lua) and Golf (golf.lua); a new
+-- game is a module with new/tap/draw/won/can_finish/finish/status and a line in ORDER. Each deal has a number, so a game can be
 -- played again (Game > Choose Game Number). The game in progress is kept when you leave
 -- and comes back as you left it; Undo goes back as far as you like within a session.
 --
--- Files in the app's folder: solitaire.sav / spider.sav (the game in progress), last (the
+-- Files in the app's folder: <game>.sav (the game in progress), last (the
 -- game played last), stats (games played and won).
 
 local deck = require("deck")
-local GAMES = {solitaire = require("klondike"), spider = require("spider")}
-local ORDER = {"solitaire", "spider"}
+local GAMES = {solitaire = require("klondike"), spider = require("spider"),
+               freecell = require("freecell"), pyramid = require("pyramid"), golf = require("golf")}
+local ORDER = {"solitaire", "spider", "freecell", "pyramid", "golf"}
 
 local app = {}
 
@@ -55,6 +57,7 @@ end
 
 local function options(k)
   if k == "solitaire" then return pda.setting("draw") == 2 end
+  if k ~= "spider" then return nil end
   local n = pda.setting("suits")
   return n == 3 and 4 or n == 2 and 2 or 1
 end
@@ -144,12 +147,12 @@ local function show_choose()
   pda.clear_controls()
   pda.title("Cards")
   pda.label{id = 3, x = 6, y = 22, text = "Choose a game", font = "bold"}
-  pda.list{id = C_LIST, x = 0, y = 38, w = W, h = 60, items = choose_rows(), style = "columns",
+  pda.list{id = C_LIST, x = 0, y = 38, w = W, h = 82, items = choose_rows(), style = "columns",
            sel = 1}
   pda.button{id = C_PLAY, x = 4, y = H - 18, text = "Play", style = "default"}
-  pda.label{id = 4, x = 8, y = 110, w = W - 16, h = 32, style = "wrap",
+  pda.label{id = 4, x = 8, y = 128, w = W - 16, h = 32, style = "wrap",
             text = "Tap a card to choose it, then tap where it goes."}
-  pda.label{id = 5, x = 8, y = 144, w = W - 16, h = 32, style = "wrap",
+  pda.label{id = 5, x = 8, y = 162, w = W - 16, h = 32, style = "wrap",
             text = "Tap a chosen card again to send it home."}
   pda.draw_controls()
 end
@@ -198,6 +201,16 @@ local HELP = {
   spider = "Build down regardless of suit; only cards of one suit in order move together. " ..
            "King to ace of one suit leaves the table. Tap the stock (bottom right) to deal " ..
            "a card onto every column. Clear all eight runs to win.",
+  freecell = "Every card is face up. Build the columns down in alternating colours and the " ..
+             "four piles at the top right up from the ace by suit. The four places at the " ..
+             "top left each hold one card. A run moves together when there is room to move " ..
+             "it a card at a time.",
+  pyramid = "Take away two uncovered cards that add up to 13: a jack is 11, a queen 12, " ..
+            "and a king goes by itself. Tap one card, then the other. The top of the waste " ..
+            "counts too. Tap the stock to turn a card; the waste turns over twice.",
+  golf = "Tap a column to move its bottom card onto the waste when it is one higher or one " ..
+         "lower, whatever the suit. Nothing goes on a king. Tap the stock for a new card " ..
+         "when nothing fits. Clear all seven columns to win.",
 }
 
 function app.menu(id)
@@ -219,8 +232,8 @@ function app.menu(id)
     return
   end
   if id == M_ABOUT then
-    pda.alert("About Cards", "Patience games: Solitaire and Spider, with more card games " ..
-              "to come. Every deal has a number, so a good one can be played again. Version 1.0.")
+    pda.alert("About Cards", "Patience games: Solitaire, Spider, FreeCell, Pyramid and Golf. " ..
+              "Every deal has a number, so a good one can be played again. Version 1.1.")
     return
   end
   if not state then return end
