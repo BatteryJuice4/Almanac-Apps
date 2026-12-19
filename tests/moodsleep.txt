@@ -1,0 +1,44 @@
+# themes: both
+# Mood and Sleep (apps/moodsleep.pda, Rust) on Saturday 2026-12-19 with 200 days before it
+# (tests/data/moodsleep): a new day noted, the day before, Trends, the things offered, Clear Day.
+settime 2026-12-19T20:30
+copydir @HERE@/tests/data/moodsleep /sd/PDA/appdata/moodsleep
+copydir @BUILT@/moodsleep.pda /sd/PDA/apps/moodsleep.pda
+usb connect
+usb eject
+app moodsleep
+wait 200
+check mood_empty_$THEME
+tap 116 93                     # Good
+tap 133 133                    # slept well: 4
+wait 50
+check mood_noted_$THEME
+tap 200 115                    # Usual: the last weeks' times
+wait 50
+tap 30 152                     # Exercise
+tap 100 205                    # the note
+type Snow, at last
+wait 2000
+check mood_usual_$THEME
+filehas /sd/PDA/appdata/moodsleep/log.csv 2026-12-19,4,
+filehas /sd/PDA/appdata/moodsleep/log.csv ,4,Exercise,"Snow,\sat\slast"
+tap 190 50                     # Friday
+wait 100
+check mood_friday_$THEME
+tap 30 232                     # Trends
+wait 100
+check mood_trends_$THEME
+tap 145 27                     # 90 Days
+wait 100
+check mood_trends3_$THEME
+tap 205 27                     # Year, in weeks
+wait 100
+check mood_year_$THEME
+tap 20 232                     # Done
+wait 100
+tap 85 232                     # Things...
+wait 100
+check mood_things_$THEME
+tap 60 26                      # Exercise renamed, in every day too
+wait 100
+check mood_rename_$THEME

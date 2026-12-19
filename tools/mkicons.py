@@ -875,6 +875,24 @@ def numberpuzzles():
     return g
 
 
+def moodsleep():
+    g = new()
+    # A smiling face with a crescent moon over its shoulder.
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 11.5, y - 19.5)
+            if 8.4 < d <= 10.2:
+                px(g, x, y)
+            if math.hypot(x - 24.5, y - 7) <= 6.0 and math.hypot(x - 27.5, y - 5) > 5.0:
+                px(g, x, y)
+    fill(g, 7, 15, 8, 18)
+    fill(g, 15, 15, 16, 18)
+    for (x, y) in ((6, 21), (7, 22), (8, 23), (9, 24), (10, 24), (11, 24), (12, 24), (13, 24), (14, 24), (15, 23), (16, 22), (17, 21)):
+        px(g, x, y)
+        px(g, x, y + 1)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -924,4 +942,5 @@ write(os.path.join(apps, "pixels.pda", "icon.pbm"), pixels(), "Pixels")
 write(os.path.join(apps, "melody.pda", "icon.pbm"), melody(), "Melody")
 write(os.path.join(apps, "boardgames.pda", "icon.pbm"), boardgames(), "Board Games")
 write(os.path.join(apps, "numberpuzzles.pda", "icon.pbm"), numberpuzzles(), "Number Puzzles")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames, numberpuzzles")
+write(os.path.join(apps, "moodsleep.pda", "icon.pbm"), moodsleep(), "Mood and Sleep")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames, numberpuzzles, moodsleep")

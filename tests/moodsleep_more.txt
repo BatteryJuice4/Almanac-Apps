@@ -1,0 +1,68 @@
+# themes: both
+# Mood and Sleep: what goes with what, a day opened from the chart, Clear Day and its Undo, a
+# thing renamed and one removed, the daily reminder ringing, then the first run without a log.
+settime 2026-12-19T20:30
+copydir @HERE@/tests/data/moodsleep /sd/PDA/appdata/moodsleep
+copydir @BUILT@/moodsleep.pda /sd/PDA/apps/moodsleep.pda
+usb connect
+usb eject
+app moodsleep
+wait 200
+tap 30 232                     # Trends
+wait 50
+tap 145 27                     # 90 Days
+wait 50
+down 100 215
+move 100 170
+move 100 130
+up 100 130
+tap 236 200                    # the text, a page on
+wait 100
+check mood2_patterns_$THEME
+tap 200 50                     # a day in the chart
+wait 100
+check mood2_day_$THEME
+key menu
+wait 50
+tap 30 50                      # Clear Day
+wait 100
+check mood2_cleared_$THEME
+tap 215 212                    # Undo
+wait 100
+check mood2_undone_$THEME
+tap 85 232                     # Things...
+wait 100
+tap 60 26
+wait 50
+type \sand\swalks
+tap 30 222
+wait 100
+check mood2_renamed_$THEME
+filehas /sd/PDA/appdata/moodsleep/log.csv Exercise\sand\swalks;\sWork
+filehas /sd/PDA/appdata/moodsleep/tags.txt Exercise\sand\swalks\nOutdoors
+down 60 138                    # hold Ill: Remove...
+wait 600
+up 60 138
+wait 50
+check mood2_hold_$THEME
+tap 84 172
+wait 50
+check mood2_remove_$THEME
+tap 35 222
+wait 100
+key menu
+wait 50
+tap 60 8
+tap 80 40                      # Daily Reminder...
+wait 100
+check mood2_reminder_$THEME
+tap 60 180                     # 8:00 pm is past today: tomorrow's
+tap 30 222
+wait 100
+filehas /sd/PDA/appdata/moodsleep/tags.txt Alcohol\n
+app memo
+wait 100
+skip 23h
+skip 40m
+wait 1000
+check mood2_ring_$THEME

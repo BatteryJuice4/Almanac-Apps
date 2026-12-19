@@ -1,0 +1,13 @@
+[package]
+name = "moodlog"
+description = "Days with a mood, a night of sleep and what they had, and what goes with what, for the Mood and Sleep card app"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+days = { path = "../days" }
+
+# Its own workspace: the apps use it by path.
+[workspace]

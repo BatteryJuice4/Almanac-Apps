@@ -258,6 +258,10 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   A saved game holds its puzzle's number and the numbers given: a change to `make` gives other puzzles for the
   same number and drops games being played, so avoid it. Used by Number Puzzles (`apps/numberpuzzles.pda`);
   its tests' files come from the `a_file` test.
+- `crates/moodlog` (no device calls; uses `crates/days`): a day's mood, night, tags and note in `log.csv` (user
+  data: add columns only at the end, and keep lines not understood), averages, `patterns` (the mood with and
+  without something). A night belongs to the day of getting up; bed times are averaged from noon, so both sides
+  of midnight agree. Used by Mood and Sleep (`apps/moodsleep.pda`).
 - A label holds 63 bytes: longer texts need a label for each sentence. `filehas` reads text files only
   (check a binary one in the test's `.post`).
 - **App file names hold only letters, digits, `.`, `-` and `_`** (no spaces), at most 31 bytes:

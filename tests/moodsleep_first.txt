@@ -1,0 +1,17 @@
+# themes: mono
+# Mood and Sleep on a card without a log: the first day, Trends with nothing in it.
+settime 2026-12-19T20:30
+copydir @BUILT@/moodsleep.pda /sd/PDA/apps/moodsleep.pda
+usb connect
+usb eject
+app moodsleep
+wait 200
+tap 30 232
+wait 100
+check mood3_none_$THEME
+tap 20 232
+wait 100
+tap 200 115                    # Usual, without any nights to go by
+wait 2000
+check mood3_usual_$THEME
+filehas /sd/PDA/appdata/moodsleep/log.csv 2026-12-19,,23:00,07:00,,,\n
