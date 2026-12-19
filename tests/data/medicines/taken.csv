@@ -1,0 +1,7 @@
+date,scheduled,number,name,status,time
+2026-12-16,08:00,1,Metformin,taken,08:02
+2026-12-16,08:00,2,Vitamin D,taken,08:02
+2026-12-16,20:00,1,Metformin,taken,20:15
+2026-12-17,08:00,1,Metformin,taken,08:05
+2026-12-17,08:00,2,Vitamin D,skipped,08:05
+2026-12-17,,3,Ibuprofen,taken,14:30

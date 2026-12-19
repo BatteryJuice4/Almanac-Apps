@@ -1,0 +1,14 @@
+# themes: both
+# Medicines with none added yet, and the editor for the first.
+settime 2026-12-18T09:00
+copydir @BUILT@/medicines.pda /sd/PDA/apps/medicines.pda
+usb connect
+usb eject
+app medicines
+wait 200
+check med_empty_$THEME
+tap 80 231                      # List
+wait 100
+tap 55 231                      # New
+wait 100
+check med_first_$THEME

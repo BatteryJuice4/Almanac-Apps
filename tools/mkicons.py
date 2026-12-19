@@ -644,6 +644,26 @@ def tides():
     return g
 
 
+def medicines():
+    g = new()
+    # A capsule lying across, half filled, and a small round tablet with its score line.
+    for y in range(32):
+        for x in range(32):
+            # the capsule: a rounded bar from (5, 21) to (20, 6), 6 pixels thick
+            ax, ay, bx, by = 6.0, 17.0, 17.0, 6.0
+            t = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+            d = math.hypot(x - (ax + t * (bx - ax)), y - (ay + t * (by - ay)))
+            if d <= 5.4 and (d > 3.9 or (t > 0.5 and (x + y) % 2 == 0)):
+                px(g, x, y)
+            if 4.6 > d and abs(t - 0.5) < 0.05:
+                px(g, x, y)
+            # the tablet
+            r = math.hypot(x - 23.5, y - 24.0)
+            if r <= 6.5 and (r > 5.2 or y == 24):
+                px(g, x, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -682,4 +702,5 @@ write(os.path.join(apps, "transit.pda", "icon.pbm"), transit(), "Transit")
 write(os.path.join(apps, "authenticator.pda", "icon.pbm"), authenticator(), "Authenticator")
 write(os.path.join(apps, "wiki.pda", "icon.pbm"), wiki(), "Wiki")
 write(os.path.join(apps, "tides.pda", "icon.pbm"), tides(), "Tides")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides")
+write(os.path.join(apps, "medicines.pda", "icon.pbm"), medicines(), "Medicines")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines")

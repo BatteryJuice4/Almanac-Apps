@@ -36,6 +36,7 @@ API, `pda.h` and its Lua bindings.
 | [Music](apps/music.pda) | Rust | The card's songs (MP3, Opus and WAV in `PDA/music/`, in folders if you like) by title, album and artist, played as a list or shuffled; and podcasts: shows added by their feed's address, episodes downloaded to `PDA/podcasts/` (resumed if a download stops) and played from where you left off. The system plays them, so the music goes on when Music closes; the note at the top of the app list opens Now Playing. |
 | [Wiki](apps/wiki.pda) | Rust | Offline wikis from Kiwix's library (Wikipedia, Wiktionary, Wikivoyage and many more, as `.zim` files copied to `PDA/appdata/wiki/`): it opens on the wiki's main page; type in the search field for titles that start so (case aside); an article is shown as text with its links, which open other articles in the wiki (outside addresses go to the app that opens them), Back, long articles in parts, PNG and JPEG pictures when tapped. Random Article, Find in Article, several wikis, the article last read kept. Files of up to 2 GB; files made since 2021 (zstd) and older ones (xz) both read. |
 | [Tides](apps/tides.pda) | Rust | Tide predictions worked out on the device from a station's harmonic constants, as NOAA does them: a day's curve with now marked, its highs and lows, the height wherever the pen touches it, other days by the arrows or the date. Stations: any of NOAA's 1,374 found by name or nearest the GPS or the home city, downloaded once and then used with no network; or a `.tide` file written by hand from another office's constants (format in `crates/tidecalc/src/station.rs`) or made by `tools/mktides.py`, copied to `PDA/appdata/tides/`. Metres or feet (App Settings). Not for navigation. |
+| [Medicines](apps/medicines.pda) | Rust | What to take when: each medicine's dose, up to four times a day on chosen weekdays, or none for one taken as needed. A day's doses as a check list (hold one for Taken, Skipped, Not Yet or its history), missed ones marked, Take Now for an extra or as-needed dose, other days by the arrows or the date. Counts what is left and warns when a week or less remains; each medicine's history (how many doses were taken in the last week and month). Reminders ring at the next four times with doses to take, even while the device is off (kept set by an hourly background run). Its files are plain text: `medicines.txt` and `taken.csv`, which a doctor can read. Not medical advice. |
 
 Today and Power Log need system revision 20 (the read-only summaries: `pda.agenda`, `pda.todos`,
 `pda.unread`, `pda.forecast`, `pda.power_history`, `pda.power_source`) and say so on an
@@ -49,6 +50,7 @@ Authenticator needs revision 52 (the UTC time);
 Music needs revision 53 (the music player and downloads to the card);
 Wiki needs revision 46 (reading its files in parts, and how much memory is free);
 Tides shows times in the device's time zone from revision 52 (the UTC time), in UTC before;
+Medicines needs revision 44 (reminders and background runs);
 From system revision 41 the Find button also looks in Journal, Flashcards, Recipes, Sheets,
 Trips and Time Sheet, and opens what it finds there;
 Passwords needs revision 21 (the cryptography), Sky revision 20, Flashcards and Cards
@@ -162,7 +164,7 @@ Each feed has its own terms: if they ask for a credit, give it with `--credit` (
 Copy an app's folder (for example `apps/today.pda`) into `PDA/apps/` on the device's
 memory card, using Almanac Desktop or the card in a card reader.
 
-Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes, Chess, Mines, Mancala, Bible, Trips, Crossword, Time Sheet, Metronome, Tuner, Transit, Authenticator, Music, Wiki and Tides are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
+Browser, Feeds, DAV Sync, Maps, Dictionary, Habits, Sheets, Recipes, Chess, Mines, Mancala, Bible, Trips, Crossword, Time Sheet, Metronome, Tuner, Transit, Authenticator, Music, Wiki, Tides and Medicines are native (Rust): build them first with the Almanac Rust SDK (in `rust/`, with its
 `cargo-pda`), then copy `manifest.json`, `icon.pbm` and the built `app.bin`:
 
 ```sh

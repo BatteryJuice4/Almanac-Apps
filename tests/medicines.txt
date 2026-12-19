@@ -1,0 +1,63 @@
+# themes: both
+# Medicines (apps/medicines.pda, Rust): a day's doses (tests/data/medicines), one ticked,
+# one skipped from its row menu, one taken as needed, yesterday with a missed dose, the list
+# with days left, a history, the editor, a new medicine, and (after the background question) 
+# its reminder ringing over another app while the device is off.
+settime 2026-12-18T07:30
+copydir @HERE@/tests/data/medicines /sd/PDA/appdata/medicines
+copydir @BUILT@/medicines.pda /sd/PDA/apps/medicines.pda
+usb connect
+usb eject
+app medicines
+wait 200
+check med_ask_$THEME            # run in the background while off? (asked once)
+tap 30 220                      # Allow
+wait 100
+check med_day_$THEME            # 8:00 Metformin, Vitamin D; 8:00 pm Metformin; 4 days left
+tap 8 40                        # tick Metformin at 8:00
+wait 100
+check med_ticked_$THEME
+down 60 64                      # hold Vitamin D
+wait 600
+check med_rowmenu_$THEME
+up 60 64
+tap 70 102                      # Skipped
+wait 100
+tap 30 231                      # Take Now
+wait 100
+check med_choose_$THEME
+tap 60 195                      # Ibuprofen
+tap 25 221                      # OK
+wait 100
+check med_asneeded_$THEME
+tap 8 21                        # the day before
+wait 100
+check med_yesterday_$THEME      # 8:00 pm missed, the vitamin skipped, one as needed
+tap 80 231                      # List
+wait 100
+check med_list_$THEME
+down 60 42                      # hold Metformin
+wait 600
+up 60 42
+tap 70 76                       # History
+wait 100
+check med_history_$THEME
+tap 60 231                      # Edit...
+wait 100
+check med_edit_$THEME
+tap 60 231                      # Cancel
+wait 100
+tap 60 231                      # New
+wait 100
+type Cetirizine
+check med_new_$THEME
+tap 15 231                      # OK: 8:00 every day
+wait 100
+check med_added_$THEME
+filehas /sd/PDA/appdata/medicines/taken.csv 2026-12-18,08:00,1,Metformin,taken,07:30
+filehas /sd/PDA/appdata/medicines/taken.csv 2026-12-18,08:00,2,Vitamin\sD,skipped,07:30
+filehas /sd/PDA/appdata/medicines/taken.csv 2026-12-18,,3,Ibuprofen,taken,07:30
+filehas /sd/PDA/appdata/medicines/medicines.txt \n5
+app memo
+wait 1800000                    # off after 2 minutes; 8:00's reminder wakes it
+check med_ring_$THEME           # Cetirizine (the others were marked)

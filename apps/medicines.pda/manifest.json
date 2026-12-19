@@ -1,0 +1,10 @@
+{
+  "name": "Medicines",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "screen": "any",
+  "background": true,
+  "native": "app.bin"
+}

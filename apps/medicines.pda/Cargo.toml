@@ -1,0 +1,16 @@
+[package]
+name = "medicines"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+medbook = { path = "../../crates/medbook" }
+
+# Its own workspace (cargo-pda sets the profiles).
+[workspace]

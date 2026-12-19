@@ -180,6 +180,12 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   against NOAA's predictions in `tests/data/tides/` (3 mm, 90 s): a change to the table or the
   formulas must keep them passing. Used by Tides (`apps/tides.pda`; times in the device's zone
   from `pda::time::utc()`; tests pretend NOAA's server with `web pretend`).
+- `crates/medbook` (medicines and doses, no device calls): `medicines.txt` (tab-separated) and
+  `taken.csv` (a doctor may read it: keep the name column), doses by day, marking (what is left
+  follows), `next_times` for the reminders, adherence. Used by Medicines (`apps/medicines.pda`):
+  the system's four reminders always hold the next four times with doses still to take, set again
+  on start, on every change, on a reminder and by an hourly background run (`launch_reason()`
+  `Background`: `arm()` then `pda::exit()`, nothing drawn).
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a
