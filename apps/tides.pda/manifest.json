@@ -1,0 +1,14 @@
+{
+  "name": "Tides",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Utilities"],
+  "screen": "any",
+  "net": true,
+  "uses": {"location": "optional"},
+  "settings": [
+    {"key": "units", "label": "Heights in", "type": "choice", "items": ["Metres", "Feet"], "default": 0}
+  ],
+  "native": "app.bin"
+}

@@ -617,6 +617,33 @@ def wiki():
     return g
 
 
+def tides():
+    g = new()
+    # A crescent moon pulling on the sea: two waves, the water filled below the lower one.
+    for y in range(32):
+        for x in range(32):
+            if math.hypot(x - 21.5, y - 6.0) <= 5.2 and math.hypot(x - 24.0, y - 4.5) > 4.4:
+                px(g, x, y)
+    for x in range(32):
+        a = 15 + round(2.2 * math.sin((x + 2) * math.pi / 8))
+        px(g, x, a)
+        px(g, x, a + 1)
+        b = 23 + round(2.2 * math.sin((x + 6) * math.pi / 8))
+        px(g, x, b)
+        px(g, x, b + 1)
+        for y in range(b + 2, 32):
+            if (x + y) % 2 == 0:
+                px(g, x, y)
+    # an arrow up and down at the left: the tide rising and falling
+    vline(g, 4, 2, 11)
+    for i in range(1, 4):
+        px(g, 4 - i, 2 + i)
+        px(g, 4 + i, 2 + i)
+        px(g, 4 - i, 11 - i)
+        px(g, 4 + i, 11 - i)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -654,4 +681,5 @@ write(os.path.join(apps, "tuner.pda", "icon.pbm"), tuner(), "Tuner")
 write(os.path.join(apps, "transit.pda", "icon.pbm"), transit(), "Transit")
 write(os.path.join(apps, "authenticator.pda", "icon.pbm"), authenticator(), "Authenticator")
 write(os.path.join(apps, "wiki.pda", "icon.pbm"), wiki(), "Wiki")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki")
+write(os.path.join(apps, "tides.pda", "icon.pbm"), tides(), "Tides")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides")

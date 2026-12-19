@@ -1,0 +1,12 @@
+# themes: both
+# Tides with no station kept: how to get one.
+settime 2026-12-18T09:00
+copydir @BUILT@/tides.pda /sd/PDA/apps/tides.pda
+usb connect
+usb eject
+app tides
+wait 200
+check tides_empty_$THEME
+tap 70 231                      # Stations
+wait 100
+check tides_nostations_$THEME

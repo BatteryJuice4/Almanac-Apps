@@ -1,0 +1,1374 @@
+9441187|Aberdeen|WA|46.9683|-123.8530
+9461380|Adak Island|AK|51.8606|-176.6376
+9455120|Agnes Cove|AK|59.7733|-149.5880
+9759412|Aguadilla, Crashboat Beach|PR|18.4566|-67.1646
+9456901|Aguchik Island, Kukak Bay|AK|58.2900|-154.2700
+9455145|Aialik Bay, North End|AK|59.9533|-149.7150
+9455146|Aialik Sill, Aialik Bay|AK|59.8850|-149.7180
+8667612|Air Station Beaufort, McCalleys Creek|SC|32.5019|-80.6849
+9468283|Akeftapak, St. Lawrence Island|AK|63.7185|-171.6447
+9462719|Akun Cove, Akun Island|AK|54.2333|-165.5330
+9462694|Akutan, Alaska|AK|54.1333|-165.7773
+8730667|Alabama Point|AL|30.2786|-87.5550
+9467645|Alakanuk, Yukon River|AK|62.6872|-164.6669
+9414750|Alameda|CA|37.7720|-122.3003
+9414767|Alameda NAS, Navy Fuel Pier|CA|37.7933|-122.3150
+8518995|Albany, Hudson River|NY|42.6500|-73.7467
+9457804|Alitak|AK|56.8974|-154.2480
+8443662|Amelia Earhart Dam, Mystic River|MA|42.3950|-71.0767
+9451317|Anchor Point|AK|56.6383|-132.9270
+9455606|Anchor Point, Cook Inlet|AK|59.7720|-151.8670
+9455920|Anchorage|AK|61.2375|-149.8904
+8726917|Anclote Lighthouse, Anclote Key|FL|28.1650|-82.8433
+9458716|Aniakchak Bay|AK|56.7561|-157.4930
+8722274|Ankona, Indian river|FL|27.3550|-80.2733
+8575512|Annapolis|MD|38.9839|-76.4800
+9415064|Antioch, San Joaquin River|CA|38.0200|-121.8150
+8728690|Apalachicola|FL|29.7244|-84.9805
+8728711|Apalachicola River|FL|29.7633|-85.0333
+1778000|Apia, W. Samoa|AS|-13.8083|-171.7670
+9454794|Applegate Island|AK|60.6233|-148.1650
+1630000|Apra Harbor, Guam|United States of America|13.4434|144.6564
+8775083|Aransas Pass, Redfish Bay|TX|27.9081|-97.1353
+8774230|Aransas Wildlife Refuge|TX|28.2283|-96.7950
+8775241|Aransas, Aransas Pass|TX|27.8366|-97.0391
+9757809|Arecibo|PR|18.4805|-66.7024
+9416841|Arena Cove|CA|38.9146|-123.7111
+9449932|Armitage Island|WA|48.5350|-122.7970
+8664662|Army Depot|SC|32.9100|-79.9517
+8730561|Arnica Bay, Mill Point|AL|30.3102|-87.5193
+9439040|Astoria|OR|46.2073|-123.7683
+9461710|Atka|AK|52.2319|-174.1725
+8516881|Atlantic Beach|NY|40.5950|-73.7433
+8656590|Atlantic Beach Triple S Pier|NC|34.6933|-76.7117
+8534720|Atlantic City|NJ|39.3567|-74.4180
+8423005|Atlantic Terminals T14a|NH|43.1167|-70.8117
+9460150|Attu, Massacre Bay|AK|52.8400|173.1950
+8417144|Augusta, MCRR Bridge, Kennebec River|ME|44.3200|-69.7703
+9410079|Avalon, Santa Catalina Island|CA|33.3450|-118.3250
+9759197|Bahia Salinas|PR|17.9514|-67.1966
+8678322|Bailey Cut, Satilla River|GA|30.9850|-81.5917
+9454755|Bainbridge Point|AK|60.1967|-148.0420
+9812501|Balboa, Canal Zone (pacific)|Panama|8.9667|-79.5667
+8658901|Bald Head Island, Cape Fear River|NC|33.8800|-78.0017
+8728237|Bald Point, Ochlockonee Bay|FL|29.9483|-84.3417
+9410155|Ballast Point|CA|32.6867|-117.2330
+8574680|Baltimore|MD|39.2667|-76.5783
+8414612|Bangor|ME|44.7850|-68.7667
+9445133|Bangor|WA|47.7483|-122.7270
+8413320|Bar Harbor|ME|44.3922|-68.2043
+9451625|Baranof,  Warm Spring Bay|AK|57.0883|-134.8250
+9761115|Barbuda|Antigua and Barbuda|17.5908|-61.8206
+9452318|Barlow Cove|AK|58.3217|-134.8780
+9440483|Barlow Point|WA|46.1522|-123.0392
+8533615|Barnegat Inlet (inside)|NJ|39.7617|-74.1117
+8571579|Barren Island|MD|38.3417|-76.2650
+8773808|Barroom Bay|TX|28.4030|-96.4808
+9494935|Barrow Offshore|AK|71.3601|-156.7299
+9499176|Barter Island|AK|70.1286|-143.6110
+9452534|Bartlett Cove, Glacier Bay|AK|58.4567|-135.8830
+8417227|Bath|ME|43.9250|-69.8150
+8770743|Battleship Texas State Park|TX|29.7567|-95.0900
+8516661|Bay Park, NY|NY|40.6300|-73.6700
+8761115|Bay Pomme D'or|LA|29.3506|-89.5399
+8453033|Bay Spring, Bullock Cove|RI|41.7517|-71.3517
+8747437|Bay Waveland Yacht Club|MS|30.3263|-89.3258
+8761432|Bayou Chene|LA|29.5127|-89.7645
+8762329|Bayou Faleau|LA|29.4704|-90.3422
+8765746|Bayou Fearman, Vermillion Bay|LA|29.6744|-92.1352
+8739803|Bayou La Batre Bridge|AL|30.4057|-88.2477
+8743639|Bayou Poito, Back Bay of Biloxi|MS|30.4383|-88.8450
+8743301|Bayou Talla, Back Bay of Biloxi|MS|30.4300|-88.8000
+8727151|Bayport|FL|28.5333|-82.6500
+8774652|Bayside, Copano Bay|TX|28.0683|-97.1956
+8516299|Bayville Bridge, Oyster Bay|NY|40.9033|-73.5500
+8517137|Beach Channel (bridge)|NY|40.5883|-73.8200
+9440079|Beacon Rock State Park|WA|45.6203|-122.0203
+8518934|Beacon, Hudson River|NY|41.5000|-73.9833
+9455128|Bear Cove, Aialik Peninsula, Kenai Penin|AK|59.8017|-149.6150
+9455595|Bear Cove, Kachemak Bay|AK|59.7250|-151.0230
+8667999|Beaufort|SC|32.4300|-80.6750
+8656483|Beaufort, Duke Marine Lab|NC|34.7173|-76.6707
+8656518|Beaufort, Taylor Creek|NC|34.7117|-76.6450
+8571702|Beaverdam Creek|MD|38.4283|-76.2367
+9451287|Beecher Pass|AK|56.5950|-132.9870
+9751567|Benner Bay|PR|18.3200|-64.8700
+8661989|Bennett's Dock|SC|33.4350|-79.1267
+8519483|Bergen Point West Reach|NY|40.6391|-74.1463
+9414816|Berkeley,s.f.bay|CA|37.8650|-122.3070
+2695535|Bermuda Biological Station|Bermuda|32.3702|-64.6957
+2695540|Bermuda, St. Georges Island|Bermuda|32.3734|-64.7033
+8764044|Berwick, Atchafalaya River|LA|29.6675|-91.2376
+9466477|Bethel, Kuskokwim River, AK|AK|60.8000|-161.7500
+8573704|Betterton|MD|39.3717|-76.0633
+8442417|Beverly, Beverly Harbor|MA|42.5400|-70.8867
+8418828|Biddeford, Saco River|ME|43.4917|-70.4467
+8536581|Bidwell Creek entrance, Delaware Bay|NJ|39.1283|-74.8917
+8729435|Big Hammock Pt, Choctawhatchee Bay|FL|30.4669|-86.3494
+8729909|Big Lagoon|FL|30.3267|-87.3567
+8744117|Biloxi|MS|30.4117|-88.9033
+8743735|Biloxi (Cadet Point)|MS|30.3900|-88.8567
+8744934|Biloxi River, Lower End|MS|30.4350|-89.0083
+8720757|Bings Landing, Matanzas River|FL|29.6150|-81.2050
+8722213|Binney Dock|FL|27.4683|-80.3000
+9462645|Biorka Village, Biverly Inlet|AK|53.8289|-166.2163
+9459251|Bird Island, Shumagin Bank|AK|54.8352|-159.7595
+8571421|Bishops Head|MD|38.2200|-76.0383
+8535055|Bivalve, Maurice River|NJ|39.2325|-75.0328
+8720434|Black Creek|FL|30.0800|-81.7617
+8467373|Black Rock Harbor|CT|41.1567|-73.2133
+9415021|Blackslough Landing, San Joaquin River|CA|37.9950|-121.4200
+9454907|Blackstone Bay, Pr. William Sound|AK|60.7650|-148.5230
+8729753|Blackwater River|FL|30.6367|-87.0283
+8579997|Bladensburg, Anacostia River|MD|38.9333|-76.9383
+9449679|Blaine, Drayton Harbor|WA|48.9917|-122.7650
+9451281|Blaquiere Point|AK|56.5847|-132.5422
+8459338|Block Island|RI|41.1733|-71.5567
+8459681|Block Island|RI|41.1633|-71.6100
+8729941|Blue Angels Park|FL|30.3869|-87.4288
+9454818|BLUE FjORD, PORT NELLIE JUAN|AK|60.4917|-148.2420
+8775870|Bob Hall Pier, Corpus Christi|TX|27.5800|-97.2167
+8724493|Boca Chica Marina|FL|24.5750|-81.7083
+9754986|Boca de Cangrejos|PR|18.4566|-65.9915
+9756567|Boca del Cibuco|PR|18.4852|-66.3844
+8722816|Boca Raton|FL|26.3433|-80.0767
+8725541|Bokeelia, Charlotte Harbor|FL|26.7067|-82.1633
+9414958|Bolinas, Bolinas Lagoon|CA|37.9080|-122.6785
+9759173|Boqueron|PR|18.0240|-67.1731
+8443970|Boston|MA|42.3539|-71.0503
+8444162|Boston Light|MA|42.3283|-70.8917
+9751774|Botany Bay, St. Thomas|VI|18.3633|-65.0350
+8447259|Bourne Bridge, Cape Cod Canal (Sta. 320)|MA|41.7450|-70.5933
+8447191|Bournedale, Cape Cod Canal (Sta. 200)|MA|41.7700|-70.5617
+8659665|Bowen Point, Shallotte Inlet|NC|33.9150|-78.3733
+9448614|Bowman Bay, Fidalgo Island|WA|48.4150|-122.6520
+8722706|Boynton Beach|FL|26.5483|-80.0533
+9451012|Bradfield Canal|AK|56.1833|-131.5720
+9414811|Bradmoor Island|CA|38.1833|-121.9230
+8555889|Brandywine Shoal Light|DE|38.9867|-75.1133
+8446009|Brant Rock, Green Harbor River|MA|42.0833|-70.6467
+9445958|Bremerton|WA|47.5617|-122.6230
+8546252|Bridesburg|PA|39.9797|-75.0793
+8467150|Bridgeport|CT|41.1758|-73.1840
+8669246|Brighton Beach|SC|32.2141|-80.8465
+8451552|Bristol Ferry|RI|41.6367|-71.2550
+8452154|Bristol Highlands|RI|41.6967|-71.2933
+9462676|Broad Bight|AK|54.0646|-165.9371
+8517847|Brooklyn Bridge|NY|40.7033|-73.9950
+8779977|Brownsville|TX|25.9517|-97.4017
+8663858|Buck Hall, Awendaw Creek|SC|33.0400|-79.5600
+9469677|Buckland|AK|65.9755|-161.1250
+8661139|Bucksport, Waccamaw River|SC|33.6467|-79.0950
+9446807|Budd Inlet, South of Gull Harbor|WA|47.0983|-122.8950
+8770542|Buffalo Bayou|TX|29.7619|-95.3443
+8720767|Buffalo Bluff, St Johns River|FL|29.5950|-81.6817
+8767961|Bulk Terminal|LA|30.1903|-93.3007
+8670681|Bull Street, Savannah River|GA|32.0817|-81.0917
+8726587|Bullfrog Creek|FL|27.8367|-82.3867
+8570691|Buntings Bridge|MD|38.1389|-75.1835
+8539094|Burlington, Delaware River|NJ|40.0817|-74.8697
+8725609|Burnt Store Marina|FL|26.7610|-82.0622
+9450914|Burrough Bay, Behm Canal|AK|56.0383|-131.0950
+8638421|Burwell Bay, James River|VA|37.0567|-76.6683
+9451074|Bushy Island, Snow Passage|AK|56.2767|-132.9850
+8447270|Buzzards Bay|MA|41.7417|-70.6167
+8664545|Cainhoy, Wando River|SC|32.9267|-79.8300
+8768094|Calcasieu Pass|LA|29.7682|-93.3429
+8571892|Cambridge|MD|38.5725|-76.0617
+9455151|Camp Cove, Harris Penninsula|AK|59.6933|-149.7480
+8418606|Camp Ellis, Saco River|ME|43.4617|-70.3817
+8721608|Canaveral Harbor entrance|FL|28.4083|-80.6017
+8632366|Cape Charles Hbr (u.s. G. Wharf)|VA|37.2633|-76.0200
+9462941|Cape Chunak, AK|AK|55.0643|-163.5342
+9464961|Cape Constantine, Nushagak Peninsula|AK|58.5217|-159.1520
+8725451|Cape Coral Br.,caloosahatchee R.|FL|26.5633|-81.9333
+9465988|Cape Corwin GPS Tide Buoy|AK|60.0046|-165.5910
+9440581|Cape Disappointment|WA|46.2810|-124.0463
+9490096|Cape Espenberg, Kotzebue Sound|AK|66.5857|-164.2508
+9496345|Cape Halkett|AK|70.7551|-152.3378
+8654400|Cape Hatteras Fishing Pier|NC|35.2233|-75.6350
+9454329|Cape Hichinbrook|AK|60.2383|-146.6480
+9440482|Cape Horn, Columbia River|WA|46.1517|-123.2900
+9455711|Cape Kasilof|AK|60.3367|-151.3800
+9490571|Cape Krusenstern|AK|67.0542|-163.3213
+8656841|Cape Lookout, Lookout Bight|NC|34.6133|-76.5383
+8536110|Cape May|NJ|38.9683|-74.9600
+9465137|Cape Peirce, West Side|AK|58.6267|-161.8370
+8728978|Cape San Blas, Western Cape|FL|29.7644|-85.4025
+9462787|Cape Sarichef, Unimak Island|AK|54.6000|-164.9280
+8725383|Captiva Island (so. End)|FL|26.4783|-82.1833
+8723534|Card Sound Bridge|FL|25.2883|-80.3700
+8725325|Carlos Point, Estero Bay|FL|26.4050|-81.8850
+8728464|Carrabelle River, St. George Sound|FL|29.8500|-84.6650
+9465601|Carter Bay, Kuskokwim Bay|AK|59.3780|-162.0293
+9436381|Cascade Head, Salmon River|OR|45.0479|-124.0073
+9458907|Castle Bay|AK|56.2317|-158.3470
+9451321|Castle Islands, Duncan Canal|AK|56.6433|-133.1520
+8728619|Cat Point, Apalachicola Bay|FL|29.7233|-84.8867
+8767095|Catfish Point|LA|29.8629|-92.8489
+9438772|Cathcart Landing|OR|46.1243|-123.8043
+8638901|CBBT, Chesapeake Channel|VA|37.0329|-76.0833
+8514422|Cedar Beach|NY|40.9650|-73.0433
+8720189|Cedar Heights|FL|30.4367|-81.6417
+8655151|Cedar Island|NC|35.0189|-76.3143
+8727520|Cedar Key|FL|29.1350|-83.0317
+9753182|Ceiba, Roosevelt Road|PR|18.2281|-65.6197
+9755971|Central Aguirre|PR|17.9500|-66.2264
+9458849|Chankliut Island|AK|56.1467|-158.1070
+8447685|Chappaquoit Point|MA|41.6050|-70.6517
+9432780|Charleston|OR|43.3450|-124.3220
+8665530|Charleston|SC|32.7808|-79.9236
+9751639|Charlotte Amalie|VI|18.3306|-64.9258
+8727246|Chassahowitzka River|FL|28.7150|-82.5767
+8447435|Chatham|MA|41.6885|-69.9511
+8447505|Chatham, Stage Harbor|MA|41.6667|-69.9667
+8531223|Cheesequake Creek|NJ|40.4533|-74.2733
+9466084|Chefornak|AK|60.1594|-164.2726
+8443725|Chelsea|MA|42.3867|-71.0233
+9454777|Chenega Island (s.w. End)|AK|60.2833|-148.1130
+8761826|Cheniere Caminada, Caminada Pass|LA|29.2100|-90.0400
+9449424|Cherry Point|WA|48.8627|-122.7586
+8638863|Chesapeake Bay Bridge Tunnel|VA|36.9667|-76.1133
+8573927|Chesapeake City|MD|39.5267|-75.8100
+8720023|Chester, Bells River|FL|30.6833|-81.5333
+8737138|Chickasaw Creek|AL|30.7819|-88.0736
+9458917|Chignik, Anchorage Bay|AK|56.2967|-158.4000
+9452421|Chilkat Inlet|AK|59.1700|-135.4000
+8630308|Chincoteague Channel, South End|VA|37.9067|-75.4050
+8630249|Chincoteague, USCG Station|VA|37.9317|-75.3833
+9435992|Chinook Bend|OR|44.8800|-123.9636
+9455735|Chinulna Point, Cook Inlet|AK|60.5033|-151.2830
+9458293|Chirikof Island|AK|55.8083|-155.7400
+9458519|Chowiet island|AK|56.0517|-156.6980
+9751364|Christiansted Harbor, St Croix|VI|17.7477|-64.6984
+1840000|Chuuk, Moen Island, E. Caroline Islands|FM|7.4467|151.8470
+8662299|Clambank Creek Dock, Goat Island|SC|33.3333|-79.1933
+8720198|Clapboard Creek|FL|30.4067|-81.5100
+8667633|Clarendon Plantation|SC|32.5025|-80.7841
+9465261|Clarks Point, Nushagak Bay|AK|58.8483|-158.5520
+8770933|Clear Lake|TX|29.5633|-95.0667
+8726724|Clearwater Beach|FL|27.9783|-82.8317
+8463701|Clinton Harbor|CT|41.2683|-72.5317
+9455558|Coal Point|AK|59.6014|-151.4106
+8736897|Coast Guard Sector Mobile|AL|30.6495|-88.0581
+9454851|Cochrane Bay, Pr. William Sound|AK|60.6633|-148.3570
+9418637|Cockrobin Island Bridge|CA|40.6372|-124.2822
+8721649|Cocoa Beach, Atlantic Ocean|FL|28.3683|-80.6000
+8762928|Cocodrie|LA|29.2450|-90.6617
+8725319|Coconut Point, Estero Bay|FL|26.4000|-81.8433
+8410714|Coffin Point, Coffin Neck|ME|44.8700|-67.1083
+9459949|Cold Bay|AK|55.2083|-162.6980
+8516061|Cold Spring Harbor|NY|40.8733|-73.4700
+9454672|College Fiord|AK|61.2058|-147.7614
+8517276|College Pt, Ft. of 110th St, Li|NY|40.7833|-73.8567
+8635150|Colonial Beach, Potomac River|VA|38.2517|-76.9600
+9454460|Columbia Glacier|AK|61.0233|-147.0850
+8452944|Conimicut Light|RI|41.7167|-71.3433
+8724964|Coon Key Pass, Gullivan Bay|FL|25.8967|-81.6367
+8774513|Copano Bay|TX|28.1183|-97.0217
+9432436|Coquille River|OR|43.1579|-124.1818
+9454050|Cordova|AK|60.5583|-145.7530
+8656084|Core Creek Bridge|NC|34.8250|-76.6900
+9414874|Corte Madera Creek|CA|37.9433|-122.5130
+8729132|Courtney Point, St Andrew Bay|FL|30.1517|-85.6667
+9452346|Cove Point|AK|58.7517|-135.0280
+8577188|Cove Point|MD|38.3917|-76.3983
+8770752|COX WC-53 Platform|TX|29.6240|-93.7500
+8518979|Coxsackie, Hudson River|NY|42.3526|-73.7949
+9414575|Coyote Creek|CA|37.4650|-122.0230
+9450551|Craig|AK|55.4883|-133.1420
+8720004|Crandall, St. Marys River|FL|30.7217|-81.6217
+9455159|Crater Bay, Harris Bay|AK|59.7133|-149.7870
+8720651|Crescent Beach, Matanzas River|FL|29.7683|-81.2583
+9419750|Crescent City|CA|41.7456|-124.1844
+8571091|Crisfield|MD|37.9767|-75.8633
+8676808|Crispen Island,turtle River|GA|31.2133|-81.5500
+9817583|Cristobal (Colon), Panama Canal|Panama|9.3500|-79.9167
+9415143|Crockett, Carquinez Strait|CA|38.0583|-122.2230
+9497778|Cross Island, (dinkum Sands)|AK|70.4917|-147.9500
+9751749|Crown Bay|PR|18.3329|-64.9517
+8573349|Crumpton|MD|39.2450|-75.9250
+9751472|Cruz Bay|PR|18.3329|-64.7941
+8727343|Crystal River, Kings Bay|FL|28.8983|-82.5983
+9752235|Culebra|PR|18.3009|-65.3025
+9752062|Culebrita|PR|18.3194|-65.2381
+9434068|Cushman|OR|43.9850|-124.0450
+9450296|Custom House Cove, Mary Island|AK|55.1000|-131.2170
+8720011|Cut 1n Front Range, St Marys River Entr|FL|30.7083|-81.4650
+8720012|Cut 2n Front Range, St Marys River Entr|FL|30.7167|-81.3017
+8411060|Cutler Farris Wharf|ME|44.6567|-67.2100
+8411250|Cutler Naval Base|ME|44.6417|-67.2967
+8723289|Cutler, Biscayne Bay|FL|25.6150|-80.3050
+8725685|Cutoff South|FL|26.8550|-82.3033
+8765251|Cypremort Point|LA|29.7134|-91.8800
+8770653|Cypress, San Jacinto River|TX|29.8467|-95.0883
+9464512|Dago Creek Mouth, Ugashik Bay|AK|57.6148|-157.6007
+8635027|Dahlgren|VA|38.3197|-77.0366
+9466931|Dall Point|AK|61.5317|-166.1480
+8720219|Dames Point|FL|30.3867|-81.5583
+8735180|Dauphin Island|AL|30.2500|-88.0750
+8735181|Dauphin Island Hydro|AL|30.2513|-88.0795
+8656201|Davis, Core Sound|NC|34.7968|-76.4555
+8674301|Daymark #135, South Newport River|GA|31.5750|-81.1900
+8674975|Daymark #156, Head of Mud River|GA|31.4867|-81.3200
+8675761|Daymark #185, Rockdedundy River Entrance|GA|31.3739|-81.3340
+8721020|Daytona Beach (ocean)|FL|29.2283|-81.0050
+8721120|Daytona Beach Shores|FL|29.1467|-80.9633
+8743812|Deer Island|MS|30.3833|-88.8667
+8729082|Deer Point Lake|FL|30.2696|-85.6079
+8722832|Deerfield Beach|FL|26.3133|-80.0817
+9469751|Deering|AK|66.0972|-162.7405
+8720214|Degaussing Structure|FL|30.3967|-81.3950
+8551762|Delaware City|DE|39.5822|-75.5890
+9435827|Depoe Bay|OR|44.8100|-124.0580
+8760417|Devon Energy Facility|LA|29.2007|-89.0445
+9437381|Dick Point|OR|45.4817|-123.9020
+2431000|Diego Garcia|United Kingdom|-7.2900|72.3933
+8724963|Dismal Key, Pumpkin Bay|FL|25.8950|-81.5583
+8727336|Dixie Bay|FL|28.8817|-82.6350
+6835001|Djkarta|Indonesia|-2.2017|106.8667
+8741041|Dock E, Port of Pascagoula|MS|30.3478|-88.5058
+8720406|Doctors Lake, Peoria Point|FL|30.1200|-81.7583
+8728408|Dog Island, East End|FL|29.8100|-84.5850
+9751494|Dog Island, St. Thomas|VI|18.2971|-64.8178
+8735391|Dog River Bridge|AL|30.5652|-88.0880
+9459758|Dolgoi Harbor, Dolgoi Island|AK|55.1217|-161.7920
+9751768|Dorothea Bay, Saint Thomas|VI|18.3712|-64.9635
+9451376|Dorothy Cove|AK|56.7217|-135.0750
+8420411|Dover, Cocheco River|NH|43.1983|-70.8683
+9457393|Dovolno Point, Kizhuyak Bay|AK|57.7394|-152.8747
+9495832|Drew Point, Smith Bay|AK|70.8663|-153.9400
+8729425|Driftwood Point, Choctawhatcheee Bay|FL|30.3894|-86.3288
+9450998|Dry Pass, EL Capitan Passage|AK|56.1633|-133.4130
+8651370|Duck|NC|36.1833|-75.7467
+9414509|Dumbarton Bridge|CA|37.5067|-122.1150
+9450286|Dunbar Inlet GPS Tide Buoy|AK|55.0879|-132.8158
+8679758|Dungeness, Seacamp Dock|GA|30.7633|-81.4717
+8446166|Duxbury, Duxbury Harbor|MA|42.0383|-70.6700
+8518902|Dyckman Street|NY|40.8683|-73.9333
+8762888|E. Isle Dernieres, Lake Pelto|LA|29.0717|-90.6400
+8771013|Eagle Point, Galveston Bay|TX|29.4813|-94.9172
+8723465|East Arsenicker, Card Sound|FL|25.3733|-80.2900
+8762372|East Bank 1, Norco, B. LaBranche|LA|30.0503|-90.3680
+8726674|East Bay|FL|27.9231|-82.4214
+8729026|East Bay, Goose Point|FL|30.0612|-85.4886
+8729702|East Bay, Holley|FL|30.4500|-86.9183
+8728593|East Bayou|FL|29.8189|-84.8503
+8767911|East Calcasieu Lake|LA|29.9939|-93.2705
+8735523|East Fowl River Bridge|AL|30.4437|-88.1139
+8454578|East Greenwich|RI|41.6650|-71.4450
+8769858|East Sabine Lake|LA|29.8127|-93.8621
+8762223|East Timbalier Island, Timbalier Bay|LA|29.0767|-90.2850
+9466012|Eastern Nunivak Island|AK|60.0429|-165.6806
+8410140|Eastport|ME|44.9046|-66.9829
+8515786|Eatons Neck|NY|40.9533|-73.4000
+8727956|Econfina River, Inside|FL|30.0533|-83.9100
+8448558|Edgartown|MA|41.3883|-70.5117
+8720145|Edwards Creek|FL|30.5017|-81.5417
+9464874|Egegik, Egegik R, Bristol Bay|AK|58.2167|-157.3750
+8726347|Egmont Key, Tampa Bay|FL|27.6017|-82.7600
+9450997|EL Capitan Passage|AK|56.1633|-133.3300
+8728786|Eleven Mile, St. Vincent Sound|FL|29.7067|-85.1533
+9452634|Elfin Cove|AK|58.1947|-136.3469
+9468863|Elim, Norton Bay|AK|64.6167|-162.2480
+9413631|Elkhorn Slough at Elkhorn|CA|36.8183|-121.7470
+9413663|Elkhorn Slough Railroad Bridge|CA|36.8567|-121.7550
+8726265|Ellenton, Manatee River|FL|27.5149|-82.5338
+8723409|Elliott Key Harbor, Elliott Key|FL|25.4533|-80.1967
+8413801|Ellsworth|ME|44.5350|-68.4217
+9467701|Emmonak|AK|62.7775|-164.5469
+8775283|Enbridge, Ingleside|TX|27.8186|-97.2090
+8653471|Engelhard|NC|35.5094|-75.9889
+9451438|Entrance Island|AK|56.8117|-133.7870
+9450251|Entrance to Windy Cove|AK|55.0354|-133.0238
+9752695|Esperanza, Vieques Island|PR|18.0939|-65.4714
+8441771|Essex, Essex River|MA|42.6317|-70.7767
+8725351|Estero Island, Estero Bay|FL|26.4383|-81.9183
+9465249|Estus Point, Hagemeister Strait|AK|58.8083|-161.1000
+8764311|Eugene Island|LA|29.3717|-91.3850
+8764314|Eugene Island, North of, Atchafalaya Bay|LA|29.3675|-91.3839
+9447659|Everett|WA|47.9800|-122.2230
+8571117|Ewell, Smith Island|MD|37.9950|-76.0317
+9452437|Excursion Inlet (south End)|AK|58.4167|-135.4470
+9753216|Fajardo|PR|18.3353|-65.6311
+8447386|Fall River|MA|41.7043|-71.1641
+9452328|False Bay, Chatham Strait|AK|57.9667|-134.9350
+9462955|False Pass, Unimak Island|AK|54.8583|-163.4070
+1732417|Fare Ute Point||-17.5350|-149.5720
+9751219|Fareham Bay|PR|17.7100|-64.6828
+8720030|Fernandina Beach|FL|30.6714|-81.4658
+9418723|Fields Landing, Humboldt Bay|CA|40.7233|-124.2220
+8539487|Fieldsboro, Delaware River|NJ|40.1367|-74.7367
+8771074|Fieldwood WC-289 Platform|TX|29.3470|-93.6350
+8515186|Fire Island|NY|40.6267|-73.2600
+9455912|Fire Island, Cook Inlet|AK|61.1733|-150.2130
+8729806|Fishing Bend, Santa Rosa Sound|FL|30.3367|-87.1400
+8724571|Fleming Key|FL|24.5917|-81.7950
+9434098|Florence USCG Pier, Siuslaw River|OR|44.0021|-124.1230
+8729824|Floridatown, Escambia Bay|FL|30.5817|-87.1800
+8733502|Fly Creek, Mobile Bay|AL|30.5428|-87.9010
+1612404|Ford Island, Ferry Dock, Pearl Harbor|HI|21.3683|-157.9400
+9452017|Ford's Terror, Stephen's Pass|AK|57.6876|-133.1425
+8638017|Fort Eustis (marad), James River|VA|37.1382|-76.6227
+1612366|Fort Kamehameha, Bishop Point, Pearl Hbr|HI|21.3300|-157.9670
+8574683|Fort McHenry Marsh|MD|39.2617|-76.5850
+8725520|Fort Myers|FL|26.6478|-81.8711
+8414721|Fort Point|ME|44.4717|-68.8133
+8423898|Fort Point|NH|43.0717|-70.7117
+8670870|Fort Pulaski|GA|32.0347|-80.9030
+8519024|Fort Wadsworth, Staten Island|NY|40.6067|-74.0550
+8536931|Fortescue Creek|NJ|39.2383|-75.1750
+9445016|Foulweather Bluff|WA|47.9267|-122.6170
+8763843|Fourleague Bay|LA|29.3418|-91.1355
+9751584|Fredericksted, St. Croix|VI|17.7133|-64.8833
+8772440|Freeport|TX|28.9483|-95.3083
+8772447|Freeport|TX|28.9433|-95.3025
+8772479|Freeport Entrance Jetty|TX|28.9303|-95.3059
+8772471|Freeport Harbor|TX|28.9357|-95.2942
+8765969|Freshwater Bayou|LA|29.6554|-92.2507
+8766072|Freshwater Canal Locks|LA|29.5517|-92.3052
+9449880|Friday Harbor|WA|48.5453|-123.0125
+8668498|Fripps Inlet|SC|32.3400|-80.4650
+8722937|Ft. Lauderdale, Andrews Avenue Bridge|FL|26.1183|-80.1450
+9415052|Gallinas, Gallinas Creek|CA|38.0150|-122.5030
+8771341|Galveston Bay Entrance, North Jetty|TX|29.3575|-94.7247
+8771416|Galveston Bay Entrance, South Jetty|TX|29.3267|-94.6933
+8771450|Galveston Pier 21|TX|29.3100|-94.7933
+8771510|Galveston Pleasure Pier|TX|29.2853|-94.7894
+8771486|Galveston Railroad Bridge|TX|29.3026|-94.8971
+8661419|Garden City Bridge, Murrells Inlet|SC|33.5783|-79.0033
+8661437|Garden City Pier, Murrells Inlet|SC|33.5750|-78.9967
+8417134|Gardiner|ME|44.2333|-69.7667
+9437540|Garibaldi|OR|45.5545|-123.9189
+8410715|Garnet Point, Hersey Neck|ME|44.9233|-67.1300
+8632869|Gaskins Pt., Occohannock Creek|VA|37.5567|-75.9167
+8741798|Gautier|MS|30.3833|-88.6100
+9411399|Gaviota State Park, Pacific Ocean|CA|34.4694|-120.2283
+9457726|Geese Island GPS Tide Buoy|AK|56.5947|-153.9960
+8664022|Gen. Dynamics Pier, Cooper R.|SC|33.0083|-79.9233
+8662926|Georgetown, Sampit River Ent.|SC|33.3617|-79.2800
+8516614|Glen Cove Yacht Club, Long Island|NY|40.8633|-73.6550
+8441841|Gloucester Harbor|MA|42.6100|-70.6600
+8637624|Gloucester Point|VA|37.2467|-76.5000
+8771165|Goat Island|TX|29.4311|-94.7104
+9431011|Gold Beach|OR|42.4216|-124.4187
+8762184|Golden Meadow, Plaisance Canal|LA|29.3733|-90.2650
+9451421|Golf Island|AK|56.7867|-135.3930
+9468793|Golovin, Golovnin Lagoon Entrance|AK|64.5463|-163.0317
+9469833|Goodhope Bay|AK|66.2303|-163.9041
+9465438|Goodnews Bay|AK|59.1144|-161.5844
+9455963|Goose Creek, Cook Inlet|AK|61.3933|-149.8470
+8740166|Grand Bay NERR, Mississippi Sound|MS|30.4132|-88.4029
+8761720|Grand Isle|LA|29.2550|-89.9683
+8761724|Grand Isle|LA|29.2633|-89.9567
+8760668|Grand Pass|LA|30.1267|-89.2217
+9751082|Grapetree Bay|PR|17.7407|-64.6058
+8742205|Graveline Bayou entrance|MS|30.3617|-88.6633
+8410864|Gravelly Point, Whiting Bay|ME|44.8233|-67.1517
+9454153|Gravina River|AK|60.7667|-146.0846
+8447295|Gray Gables|MA|41.7350|-70.6233
+8534319|Great Bay, Shooting Thorofare|NJ|39.5083|-74.3250
+8447368|Great Hill|MA|41.7117|-70.7150
+8519436|Great Kills Harbor|NY|40.5433|-74.1400
+9447883|Green Bank|WA|48.1050|-122.5700
+9462705|Green Bight|AK|54.1103|-165.6614
+9416409|Green Cove|CA|38.7043|-123.4494
+8516155|Green Island|NY|40.6233|-73.5017
+9440650|Greenhead Slough|WA|46.3722|-123.9503
+8511907|Greenport|NY|41.1010|-72.3612
+9758627|Guanica|PR|17.9580|-66.9068
+9991475|Guayaquil||-2.2033|-79.8700
+9507601|Guaymas|Mexico|27.9217|-110.9083
+9454751|Guguak|AK|60.1000|-148.0380
+8731439|Gulf Shores, ICWW|AL|30.2799|-87.6843
+8731269|Gulf State Park Pier|AL|30.2483|-87.6683
+8745557|Gulfport Harbor|MS|30.3600|-89.0817
+8768772|Gum Cove, ICWW|LA|30.0587|-93.5226
+8727792|Hagens Cove|FL|29.7967|-83.5838
+9433445|Half Moon Bay|OR|43.6750|-124.1920
+8671314|Halfmoon Reef, Halfmoon River|GA|31.9633|-80.9433
+8727293|Halls River Bridge, Halls River|FL|28.8000|-82.6033
+9439011|Hammond|OR|46.2017|-123.9450
+8657813|Hampstead|NC|34.3394|-77.7060
+9449828|Hanbury Point, San Juan Island|WA|48.5817|-123.1700
+8745101|Handsboro Bridge, Bernard Bayou|MS|30.4067|-89.0267
+8725791|Harbour Heights, Peace River|FL|26.9883|-81.9933
+8516607|Harry Tappen Marina|NY|40.8346|-73.6524
+9751419|Haulover Bay, St. Johns|PR|18.3497|-64.6796
+8723080|Haulover Pier, N. Miami Beach|FL|25.9033|-80.1200
+8518924|Haverstraw Bay|NY|41.2183|-73.9633
+8574070|Havre De Grace|MD|39.5367|-76.0900
+9452294|Hawk Inlet|AK|58.0850|-134.7770
+9751417|Hawksnest Beach|PR|18.3489|-64.7774
+9466153|Helmick Point|AK|60.2703|-162.4102
+8725377|Hendry Creek, Estero Bay|FL|26.4700|-81.8767
+9459163|Herendeen Island, Shumagin Islands|AK|55.0656|-159.4187
+8729791|Hernandez Point North|FL|30.4550|-87.1000
+9454691|Herring Point, Knight Island, Pr Wil Snd|AK|60.4750|-147.7920
+9450192|Hidden Inlet entrance, Pearse Inlet|AK|54.9437|-130.3358
+8770808|High Island|TX|29.5947|-94.3903
+9465173|High Island, Bristol Bay|AK|58.7217|-160.4270
+8722859|Hillsboro|FL|26.2600|-80.0850
+8572669|Hillsboro|MD|38.9167|-75.9450
+1617760|Hilo, Hilo Bay, Kuhio Bay|HI|19.7303|-155.0556
+9452067|Holkham Bay, Stephens Passage|AK|57.7600|-133.6030
+8743081|Hollingsworth Point, Davis Bayou|MS|30.3867|-88.7733
+9450544|Hollis Anchorage, Kasaan Bay|AK|55.4800|-132.6450
+8665763|Hollywood, Wadmalaw River|SC|32.7467|-80.1650
+1612340|Honolulu|HI|21.3033|-157.8645
+9452438|Hoonah, Port Fredrick|AK|58.1076|-135.4442
+8638481|Hopewell|VA|37.3133|-77.2700
+8742221|Horn Island|MS|30.2383|-88.6667
+8518668|Horns Hook|NY|40.7767|-73.9417
+8727648|Horseshoe Point|FL|29.4367|-83.2933
+8677406|Howe Street Pier, Brunswick|GA|31.1446|-81.4968
+8728757|Huckleberry Landing, Jackson River|FL|29.7700|-85.0850
+9458964|Hump Island, Kuiukta Bay|AK|56.1133|-158.5980
+8417177|Hunniwell Point|ME|43.7550|-69.7850
+9414358|Hunters Point, S.f. Bay|CA|37.7300|-122.3570
+9450695|Hut Point, Behm Canal|AK|55.7127|-130.9041
+8447605|Hyannisport|MA|41.6317|-70.3000
+9450364|Hydaburg, Sukkwan Strait|AK|55.2017|-132.8230
+8518951|Hyde Park|NY|41.7833|-73.9500
+9450831|Hyder|AK|55.9045|-130.0108
+8720357|I-295 Buckman Bridge|FL|30.1924|-81.6889
+8665099|I-526 Bridge, Ashley River|SC|32.8367|-80.0217
+9469146|Imuruk Basin|AK|65.1184|-165.4721
+8728852|Indian Pass|FL|29.6851|-85.2213
+8558690|Indian River Inlet|DE|38.6100|-75.0700
+8535419|Ingram Thorofare|NJ|39.1100|-74.7383
+8765785|Intracoastal City|LA|29.7830|-92.1556
+9752619|Isabel Segunda, Vieques Island|PR|18.1525|-65.4438
+9462961|Isanotski Strait entrance|AK|54.7784|-163.3643
+9752962|Isla Palominos|PR|18.3450|-65.5695
+9459181|Ivanof Bay|AK|55.9001|-159.4913
+8720291|Jacksonville Beach|FL|30.2833|-81.3867
+8771722|Jamaica Beach|TX|29.1986|-94.9883
+8637712|Jamestown|VA|37.2201|-76.7914
+9457634|Japanese Bay, Kodiak Island|AK|56.9600|-153.6870
+8722329|Jensen Beach Causeway Park|FL|27.2517|-80.2183
+9751574|Jersey Bay|PR|18.3181|-64.8595
+8630111|Jesters Island, Chincoteague Bay|VA|37.9817|-75.3017
+9440572|Jetty A, Columbia River|WA|46.2683|-124.0370
+9443551|Jim Creek|WA|48.1872|-124.0625
+9751274|Johns Folly Bay|PR|18.3170|-64.7021
+8727235|Johns Island, Chassahowitzka Bay|FL|28.6917|-82.6383
+1619000|Johnston Atoll|United States of America|16.7383|-169.5300
+8766941|Joseph Harbor|LA|29.6375|-92.7672
+9759183|Joyuda|PR|18.1158|-67.1832
+9452210|Juneau|AK|58.2988|-134.4106
+1615680|Kahului, Kahului Harbor|HI|20.8949|-156.4690
+9451528|Kake Harbor, Keku Strait|AK|56.9483|-133.8947
+9455732|Kaligan Island (north End), Cook Inlet|AK|60.5117|-151.9520
+9449856|Kanaka Bay, San Juan Island|WA|48.4850|-123.0830
+9450581|Kasaan Bay|AK|55.5350|-132.3970
+9455517|Kasitsna Bay, Kachemak Bay|AK|59.4683|-151.5650
+1613198|Kaunakakai Harbor|HI|21.0850|-157.0320
+9468261|Kavalghak Bay, AK|AK|63.6829|-171.7502
+1617433|Kawaihae|HI|20.0366|-155.8294
+8531262|Keasbey, Raritan River|NJ|40.5083|-74.3117
+8744284|Keesler AFB, Back Bay of Biloxi|MS|30.4183|-88.9250
+8725019|Keewaydin Island, Inside|FL|26.0250|-81.7683
+8418911|Kennebunkport, Kennebunk River|ME|43.3583|-70.4767
+8572467|Kent Point|MD|38.8367|-76.3733
+9450460|Ketchikan|AK|55.3319|-131.6261
+8723962|Key Colony Beach|FL|24.7183|-81.0167
+8724580|Key West|FL|24.5557|-81.8079
+8455137|Kickamuit River|RI|41.7078|-71.2417
+9465953|Kinak Bay|AK|59.9475|-164.2107
+9459881|King Cove|AK|55.0599|-162.3261
+9465149|King Salmon Air Base, Naknek River|AK|58.6717|-156.6570
+8679511|Kings Bay|GA|30.7967|-81.5150
+9454951|Kings Bay Inside, Prince William Sound|AK|60.4567|-148.6650
+8679598|Kings Bay MSF Pier|GA|30.7781|-81.4914
+8516945|Kings Point|NY|40.8103|-73.7649
+8517756|Kingsborough CC|NY|40.5812|-73.9338
+8638424|Kingsmill|VA|37.2200|-76.6633
+9465951|Kipnuk, Kugkaktlik River|AK|59.9432|-164.0434
+8632200|Kiptopeke|VA|37.1652|-75.9884
+9413651|Kirby Park, Elkhorn Slough|CA|36.8413|-121.7453
+9491253|Kivalina|AK|67.7267|-164.5920
+9440171|Knapp(thornes)lndg, Willow Bar|WA|45.7417|-122.7550
+9457292|Kodiak Island|AK|57.7317|-152.5120
+9415229|Korths Hbr, San Joaquin River|CA|38.0976|-121.5684
+9467861|Kotlik, AK|AK|63.0379|-163.5265
+9490424|Kotzebue|AK|66.9017|-162.5820
+9469031|Koyuk|AK|64.9312|-161.1508
+9458819|Kujulik Bay (north Shore)|AK|56.6133|-157.9830
+9465265|Kulukak Point|AK|58.8400|-159.6470
+9467124|Kun River|AK|61.8417|-165.5670
+1820000|Kwajalein, Marshall Islands|United States of America|8.7317|167.7361
+9465911|Kwigillingok|AK|59.8798|-163.1664
+9410230|La Jolla|CA|32.8669|-117.2571
+9991474|La Libertad|Ecuador|-2.2017|-80.9100
+9442396|La Push, Quillayute River|WA|47.9128|-124.6357
+8775132|La Quinta Channel North|TX|27.8804|-97.2735
+9640507|La Union|El Salvador|13.3333|-87.8217
+8638671|Lafayette River|VA|36.8842|-76.2759
+8761899|Lafitte, Barataria Waterway|LA|29.6667|-90.1117
+8729333|Lagrange Bayou|FL|30.4683|-86.1383
+8767816|Lake Charles|LA|30.2236|-93.2217
+8510448|Lake Montauk|NY|41.0733|-71.9350
+8728819|Lake Wimico|FL|29.8214|-85.1733
+8652905|Lake Worth|NC|35.6983|-75.7733
+8722669|Lake Worth ICW|FL|26.6133|-80.0467
+8722670|Lake Worth Pier, Atlantic Ocean|FL|26.6128|-80.0342
+8722802|Lake Wyman|FL|26.3700|-80.0700
+9415423|Lakeville, Petaluma River|CA|38.1983|-122.5470
+9751381|Lameshur Bay, St John|VI|18.3182|-64.7242
+8728412|Lanark, St. Georges Sound|FL|29.8783|-84.5950
+8720051|Lanceford Creek, Lofton|FL|30.6433|-81.5233
+8745555|Landon|MS|30.4317|-89.0817
+8638445|Lanexa, Chickahominy River|VA|37.4033|-76.9117
+8743838|Langley Point|MS|30.4250|-88.8700
+9457724|Larsen Bay, Kodiak Island, AK|AK|57.5333|-153.9900
+9755679|Las Mareas|PR|17.9283|-66.1583
+9454713|Latouche|AK|60.0533|-147.9070
+8722899|Lauderdale-By-The-Sea|FL|26.1883|-80.0933
+8764227|LAWMA, Amerada Pass|LA|29.4496|-91.3381
+9451422|Leconte Bay|AK|56.7883|-132.5020
+8762084|Leeville, Bayou Lafourche|LA|29.2483|-90.2117
+9751309|Leinster Point, Leinster Bay, St. John's|VI|18.3676|-64.7207
+8656539|Lenoxville Point, North River Channel|NC|34.7083|-76.6200
+8636653|Lester Manor|VA|37.5833|-76.9900
+9465419|Levelock, Kvichak River|AK|59.1133|-156.8320
+8557380|Lewes|DE|38.7828|-75.1193
+8635750|Lewisetta|VA|37.9961|-76.4644
+9751401|Limetree Bay|VI|17.6947|-64.7538
+9450625|Lindeman Cove|AK|55.6017|-132.5120
+8559957|Little Assawoman Bay|DE|38.4550|-75.0583
+8725283|Little Hickory Is., Estero B.|FL|26.3533|-81.8550
+8726436|Little Manatee River|FL|27.7050|-82.4483
+8728728|Little St George Island|FL|29.6036|-85.0428
+8671946|Little Wassaw Island, Green Island Sound|GA|31.8897|-81.0617
+8515921|Lloyd Harbor Lighthouse|NY|40.9100|-73.4317
+8441571|Lobster Cove, Annisquam River|MA|42.6550|-70.6767
+8725745|Locust Point, Hog Island|FL|26.9300|-82.1367
+8724698|Loggerhead Key|FL|24.6317|-82.9200
+9466328|Lomavik|AK|60.5543|-162.2971
+8577004|Long Beach|MD|38.4650|-76.4733
+9410678|Long Beach Fire Boat Pier|CA|33.7478|-118.2158
+8516663|Long Beach, New York|NY|40.5963|-73.6551
+9410680|Long Beach, Terminal Island|CA|33.7517|-118.2270
+8720242|Long Branch|FL|30.3600|-81.6200
+8531991|Long Branch,fishing Pier|NJ|40.3033|-73.9767
+8468799|Long Neck Point, Long Island Sound|CT|41.0383|-73.4800
+8534836|Longport, Risely Channel|NJ|39.3083|-74.5333
+9440422|Longview|WA|46.1061|-122.9542
+8729816|Lora Point, Escambia Bay|FL|30.5150|-87.1617
+9410660|Los Angeles|CA|33.7200|-118.2720
+9469338|Lost River, Seward Peninsula|AK|65.3900|-167.1450
+9454642|Louis Bay|AK|60.4617|-147.6720
+9751467|Lovango Cay, St. John|VI|18.3607|-64.8035
+8572955|Love Point Pier|MD|39.0317|-76.3017
+8737373|Lower Bryant Landing|AL|30.9783|-87.8733
+8579542|Lower Marlboro|MD|38.6550|-76.6833
+9753766|Luquillo, PR|PR|18.3817|-65.7365
+8770733|Lynchburg Landing (TCOON)|TX|29.7650|-95.0783
+8443187|Lynn, Lynn Harbor|MA|42.4583|-70.9433
+8413825|Mackerel Cove, Swans Island|ME|44.1700|-68.4350
+9451152|Madan Bay|AK|56.3922|-132.1690
+9500966|Madero, Tampico Harbor, Mexico|Mexico|22.2617|-97.7950
+9751693|Magens Bay|PR|18.3663|-64.9221
+9450753|Magnetic Point, Union Bay, Earnest Sound|AK|55.7883|-132.1909
+9759110|Magueyes Island|PR|17.9701|-67.0464
+8554399|Mahon River Entrance|DE|39.1850|-75.4000
+1841367|Malakal Harbor, Palau Island|FM|7.3333|134.4667
+9415112|Mallard Island, Suisun Bay|CA|38.0433|-121.9180
+8725809|Manasota|FL|27.0117|-82.4100
+8532591|Manasquan Inlet|NJ|40.1017|-74.0350
+8770777|Manchester|TX|29.7263|-95.2658
+8727333|Mangrove Point|FL|28.8700|-82.7233
+8652247|Manns Harbor|NC|35.9033|-75.7700
+9412802|Mansfield Cone|CA|35.9495|-121.4819
+8724967|Marco Island, Caxambas Pass|FL|25.9083|-81.7283
+8724991|Marco, Big Marco River|FL|25.9717|-81.7283
+8540433|Marcus Hook|PA|39.8118|-75.4095
+9415218|Mare Island|CA|38.0700|-122.2500
+8761529|Martello Castle, Lake Borgne|LA|29.9450|-89.8350
+8448875|Martha's Vineyard GPS Buoy|MA|41.3262|-70.5903
+9415102|Martinez-Amorco Pier|CA|38.0346|-122.1252
+8729572|Mary Esther|FL|30.4065|-86.6505
+8727274|Mason Creek, Homosassa Bay|FL|28.7617|-82.6383
+8773767|Matagorda Bay Entrance Channel|TX|28.4269|-96.3301
+8773146|Matagorda City|TX|28.7100|-95.9139
+8572770|Matapeake|MD|38.9567|-76.3550
+8725506|Matlacha Pass (swing Br.)|FL|26.6317|-82.0683
+8512668|Mattituck Inlet, Long Island|NY|41.0150|-72.5617
+9759394|Mayaguez|PR|18.2188|-67.1624
+8720218|Mayport (Bar Pilots Dock)|FL|30.3982|-81.4279
+8720220|Mayport (Ferry Depot)|FL|30.3933|-81.4317
+8720211|Mayport Naval Sta., St Johns River|FL|30.4000|-81.4133
+8720224|Mayport, St Johns River|FL|30.3950|-81.4317
+8534468|Mays Landing, Great Egg Harbor River|NJ|39.4483|-74.7283
+9455258|McCarty Fiord|AK|59.5116|-150.3552
+8571559|McCready's Creek|MD|38.3000|-76.0050
+8724996|McIlvaine Bay|FL|25.9850|-81.7017
+8726667|Mckay Bay Entrance|FL|27.9133|-82.4250
+8733839|Meaher State Park, Mobile Bay|AL|30.6672|-87.9364
+9466217|Mekoryuk, Mekoryuk River Entrance|AK|60.4167|-166.1670
+8721843|Melbourne Causeway|FL|28.0833|-80.5917
+8761742|Mendicant Island, Barataria Bay|LA|29.3183|-89.9800
+8448725|Menemsha Harbor, MA|MA|41.3544|-70.7678
+8767403|Mermentau River, Grand Chenier|LA|29.7750|-93.0083
+8440369|Merrimacport, Merrimack River|MA|42.8250|-70.9883
+9464075|Meshik, Port Heiden|AK|56.9083|-158.6849
+8770539|Mesquite Point|TX|29.7667|-93.8950
+9450314|Metlakatla, Port Chester, AK|AK|55.1283|-131.5670
+8723170|Miami Beach|FL|25.7683|-80.1317
+8723178|Miami Beach, Government Cut|FL|25.7633|-80.1300
+8723165|Miami, Biscayne Bay|FL|25.7783|-80.1850
+8469057|Mianus|CT|41.0392|-73.5920
+8412581|Milbridge|ME|44.5400|-67.8750
+8729905|Millview, Perdido Bay|FL|30.4183|-87.3567
+9410196|Mission Bay|CA|32.7937|-117.2238
+9459016|Mitrofania Island|AK|55.8900|-158.8200
+8737048|Mobile State Docks|AL|30.7046|-88.0396
+1612480|Mokuoloe|HI|21.4331|-157.7900
+9759938|Mona Island|PR|18.0893|-67.9382
+8639348|Money Point|VA|36.7782|-76.3019
+9454616|Montague Island|AK|60.0250|-147.5920
+8510560|Montauk|NY|41.0483|-71.9594
+8510321|Montauk Point Light|NY|41.0717|-71.8567
+9451247|Monte Carlo Island|AK|56.5350|-133.7670
+9413450|Monterey|CA|36.6089|-121.8914
+9455824|Moose Point|AK|60.9633|-150.6730
+9453443|Moraine Bay|AK|59.9300|-141.3630
+8656502|Morehead City Harbor, Harbor Channel|NC|34.7200|-76.7108
+8656306|Morehead-Beaufort Y.c., Newport River|NC|34.7683|-76.6717
+8770613|Morgans Point, Barbours Cut|TX|29.6817|-94.9850
+8513388|Moriches CGS, Moriches Bay|NY|40.7867|-72.7500
+8513398|Moriches Inlet|NY|40.7644|-72.7560
+9752813|Mosquito Pier|PR|18.1489|-65.5149
+9452584|Muir Inlet, Glacier Bay|AK|58.9133|-136.1080
+8726364|Mullet Key, Tampa Bay|FL|27.6150|-82.7267
+9438125|Multnomah Channel|OR|45.8117|-122.8270
+8725837|Myakka River, US 41|FL|27.0450|-82.2933
+9457407|Nachalni Island|AK|57.9783|-152.9250
+9753641|Naguabo|PR|18.1871|-65.7114
+9440747|Nahcotta, Willapa Bay|WA|46.5017|-124.0230
+9458779|Nakchamik Island, Chignik Bay|AK|56.3517|-157.8120
+9465203|Naknek|AK|58.7321|-156.9833
+8449130|Nantucket Island|MA|41.2850|-70.0967
+8725110|Naples|FL|26.1317|-81.8075
+8725114|Naples Bay, North|FL|26.1367|-81.7883
+8454658|Narragansett Pier|RI|41.4217|-71.4550
+9447973|NAS Whidbey Island|WA|48.3428|-122.6858
+8720098|Nassauville, Nassau River East|FL|30.5683|-81.5150
+8775421|Naval Air Station|TX|27.7050|-97.2800
+8729678|Navarre Beach|FL|30.3767|-86.8650
+8729717|Navarre, North Side|FL|30.4431|-86.9514
+1611400|Nawiliwili|HI|21.9544|-159.3561
+8728486|NE End, St. George Island|FL|29.7667|-84.7000
+9465283|NE Side Summit Island, Togiak Bay A|AK|58.8467|-160.2100
+9443090|Neah Bay|WA|48.3707|-124.6016
+9466298|Nelson Island, Tooksook Bay|AK|60.5167|-165.1330
+9462948|Neumans Cove|AK|54.9667|-163.4400
+8447636|New Bedford Harbor|MA|41.6212|-70.9137
+8447712|New Bedford, Clarks Point|MA|41.5933|-70.9000
+8531463|New Brunswick Raritan River|NJ|40.4883|-74.4350
+8761927|New Canal Station|LA|30.0272|-90.1133
+8465705|New Haven|CT|41.2833|-72.9083
+8461490|New London|CT|41.3717|-72.0956
+8637289|New Point|VA|37.3467|-76.2733
+8637590|New Point, Comfort Shoal|VA|37.2567|-76.2217
+8721164|New Smyrna Beach|FL|29.0233|-80.9183
+8548989|Newbold|PA|40.1373|-74.7518
+8440466|Newburyport, Merrimack River|MA|42.8150|-70.8733
+8726539|Newman Branch|FL|27.7833|-82.4067
+8452660|Newport|RI|41.5043|-71.3261
+9410580|Newport Beach, Newport Bay entrance|CA|33.6033|-117.8830
+9466563|Newtok|AK|60.9345|-164.6387
+9455760|Nikiski|AK|60.6833|-151.3980
+9462450|Nikolski|AK|52.9406|-168.8713
+9455653|Ninilchik, Cook Inlet|AK|60.0550|-151.6820
+8725899|Nokomis, Venice Inlet|FL|27.1233|-82.4700
+9468756|Nome, Norton Sound|AK|64.4946|-165.4396
+8722208|North Beach Causeway|FL|27.4717|-80.3250
+8725488|North Captiva Island|FL|26.6050|-82.2183
+8517201|North Channel|NY|40.6450|-73.8367
+8664699|North Charleston, Ashley River|SC|32.9003|-80.1175
+9465234|North End, Hagemeister Island|AK|58.7767|-160.7770
+9455869|North Foreland|AK|61.0433|-151.1630
+9437954|North Fork|OR|45.7338|-123.8764
+9437585|North Jetty, Tillamook Bay|OR|45.5700|-123.9650
+8531369|North Old Bridge, South River|NJ|40.4167|-74.3633
+9414305|North Point, Pier 41, S.f.bay|CA|37.8100|-122.4130
+8742523|North Shore|MS|30.3733|-88.7050
+9452005|North Shore Upper Endicott Arm|AK|57.5217|-133.0550
+9418767|North Spit|CA|40.7669|-124.2173
+9468039|Northeast Cape, St. Lawrence Island|AK|63.3167|-168.9670
+9450642|Northern Carroll Inlet GPS Tide Buoy|AK|55.6289|-131.3627
+8515586|Northport, Northport Bay|NY|40.9000|-73.3533
+8512987|Northville|NY|40.9817|-72.6450
+8516891|Norton Point, Hook Creek, New York|NY|40.6350|-73.7467
+9450711|Nossuk Bay|AK|55.7217|-133.3500
+9417426|Noyo Harbor|CA|39.4258|-123.8051
+8775244|Nueces Bay|TX|27.8328|-97.4859
+9456717|Nukshak Island, Shelikof Strait|AK|58.3917|-153.9580
+9467551|Nunam Iqua (Sheldon Point)|AK|62.5329|-164.8453
+8444525|Nut Island|MA|42.2800|-70.9533
+8659182|Oak Island, Atlantic Ocean|NC|33.9017|-78.0817
+9414764|Oakland Inner Harbor|CA|37.7950|-122.2820
+8661684|Oaks Creek, Upper End, Murrells Inlet|SC|33.5117|-79.0683
+8570283|Ocean City Inlet|MD|38.3283|-75.0917
+8570280|Ocean City, Fishing Pier|MD|38.3267|-75.0833
+8722718|Ocean Ridge|FL|26.5267|-80.0533
+8743281|Ocean Springs|MS|30.3917|-88.7983
+8743495|Ocean Springs, Old Fort Bayou|MS|30.4200|-88.8283
+8414249|Oceanville, Deer Isle|ME|44.1923|-68.6209
+8728262|Ochlockonee Bay|FL|29.9802|-84.3959
+8654792|Ocracoke Island|NC|35.1150|-75.9883
+8654769|Ocracoke, Pamlico Sound|NC|35.1155|-75.9869
+9466229|Offshore St Matthew Island GNSS Buoy|AK|60.3942|-172.4862
+9411406|Oil Platform Harvest|CA|34.4692|-120.6819
+8729547|Okaloosa Island|FL|30.3914|-86.5932
+8772391|Old Brazos River Freeport|TX|28.9611|-95.3674
+8743181|Old Fort Bayou, Ocean Springs Marina|MS|30.4217|-88.7883
+9457527|Old Harbor, Kodiak Island|AK|57.2028|-153.3039
+8652648|Old House Channel|NC|35.7767|-75.5850
+8726607|Old Port Tampa|FL|27.8578|-82.5528
+8760889|Olga Compressor Station, Grand Bay|LA|29.3866|-89.3801
+8770597|Orange|TX|30.0983|-93.7217
+8652587|Oregon Inlet Marina|NC|35.7957|-75.5482
+8511671|Orient Harbor|NY|41.1367|-72.3067
+8655133|Oriental, Neuse River|NC|35.0246|-76.6918
+9469515|Outside Lopp Lagoon|AK|65.7288|-168.0321
+9457287|Ouzinkie, Spruce Island|AK|57.9217|-152.4980
+8728957|Overstreet|FL|29.9967|-85.3700
+8652437|Oyster Creek|NC|35.8450|-75.6550
+8662245|Oyster Landing (N Inlet Estuary)|SC|33.3517|-79.1867
+9414392|Oyster Point Marina, San Francisco Bay|CA|37.6650|-122.3770
+8727306|Ozello|FL|28.8250|-82.6583
+8727328|Ozello North|FL|28.8633|-82.6667
+8775792|Packery Channel|TX|27.6333|-97.2367
+8721222|Packwood Place|FL|28.9400|-80.8700
+8778485|Padre Island, Port Mansfield Channel Ent|TX|26.5642|-97.2765
+1631428|Pago Bay, Guam|United States of America|13.4283|144.7989
+1770000|Pago Pago, American Samoa|American Samoa|-14.2800|-170.6900
+8720774|Palatka, St Johns River|FL|29.6433|-81.6317
+8721874|Palm Bay, Indian River|FL|28.0417|-80.5800
+9754057|Palmas del Mar|PR|18.0781|-65.7956
+8670893|Palmer Johnson Shipyard, Wilmington R.|GA|32.0233|-81.0467
+8728269|Panacea, Dickerson Bay|FL|30.0283|-84.3867
+8729108|Panama City|FL|30.1497|-85.6644
+8729210|Panama City Beach|FL|30.2138|-85.8786
+9451346|Papke's Landing|AK|56.6767|-132.9330
+9414746|Park Street Bridge|CA|37.7717|-122.2350
+8516501|Parsonnage Cove|NY|40.6333|-73.6167
+8741533|Pascagoula NOAA Lab|MS|30.3678|-88.5631
+8741196|Pascagoula Point|MS|30.3400|-88.5333
+8740993|Pascagoula, South Side|MS|30.3222|-88.5080
+8746819|Pass Christian Yacht Club, Miss. Sound|MS|30.3100|-89.2450
+8514322|Patchogue, Patchogue River|NY|40.7503|-73.0178
+8538512|Paulsboro, Mantua Creek|NJ|39.8350|-75.2383
+9751561|Pavillion Point|PR|18.3399|-64.8524
+8662071|Pawleys Inlet, Wards Dock|SC|33.4117|-79.1350
+8662006|Pawleys Island Pier, Atlantic Ocean|SC|33.4317|-79.1167
+8453767|Pawtuxet Cove, Providence River|RI|41.7617|-71.3883
+1612401|Pearl Harbor|HI|21.3675|-157.9639
+9452611|Pelican Harbor, Lisianski Inlet, AK|AK|57.9578|-136.2268
+8448248|Penikese Island|MA|41.4500|-70.9217
+8729840|Pensacola|FL|30.4044|-87.2112
+8729807|Pensacola Beach Pier|FL|30.3275|-87.1419
+9758053|Penuelas (Punta Guayanilla)|PR|17.9725|-66.7618
+9454561|Perch Point|AK|60.1267|-147.3950
+9454721|Perry Island (south Bay)|AK|60.6717|-147.9320
+9415252|Petaluma River entrance|CA|38.1153|-122.5057
+9415584|Petaluma River, Upper Drawbridge|CA|38.2283|-122.6130
+8653951|Peter's Ditch|NC|35.3501|-75.5120
+8740405|Petit Bois Island, Miss. Sound|MS|30.2033|-88.4417
+8410834|Pettegrove Point, Dochet Island|ME|45.1284|-67.1447
+8722548|PGA Boulevard Bridge, Palm Beach|FL|26.8433|-80.0667
+8545240|Philadelphia|PA|39.9331|-75.1420
+8545530|Philadelphia (pier 11 North), del. River|PA|39.9533|-75.1383
+8720225|Phoenix Park|FL|30.3833|-81.6367
+9414317|Pier 22 1/2, San Francisco|CA|37.7900|-122.3870
+9414131|Pillar Point Harbor|CA|37.5025|-122.4822
+8760922|Pilots Station East, S.W. Pass|LA|28.9322|-89.4075
+8760721|Pilottown|LA|29.1793|-89.2588
+8418445|Pine Point|ME|43.5450|-70.3333
+8720793|Piney Bluff Landing|FL|29.5583|-81.5733
+8447416|Piney Point|MA|41.6950|-70.7200
+9415056|Pinole Point, San Pablo Bay|CA|38.0150|-122.3630
+9465396|Platinum|AK|59.0467|-161.8180
+9752426|Playa la Plata|PR|18.1166|-65.3729
+8511236|Plum Island Plum Gut Harbor|NY|41.1717|-72.2050
+8441241|Plum Island South|MA|42.7101|-70.7886
+8440452|Plum Island, Merrimack River entrance|MA|42.8167|-70.8200
+8446493|Plymouth, Plymouth Harbor|MA|41.9600|-70.6617
+8733821|Point Clear, Mobile Bay|AL|30.4866|-87.9345
+9454814|Point Erlington, Erlington Island|AK|59.9383|-148.2270
+9451005|Point Harrington, Clarence Strait|AK|56.1783|-132.6970
+9454671|Point Helen, Knight Island|AK|60.1533|-147.7670
+9491873|Point Hope|AK|68.3417|-166.8080
+8455083|Point Judith, Harbor of Refuge|RI|41.3633|-71.4900
+9451263|Point Lockwood|AK|56.5583|-132.9630
+8516402|Point Lookout|NY|40.5939|-73.5840
+9455866|Point Possession|AK|61.0367|-150.4130
+9415020|Point Reyes|CA|37.9942|-122.9736
+9449639|Point Roberts|WA|48.9750|-123.0830
+9469237|Point Spencer, Port Clarence|AK|65.2567|-166.8470
+9498306|Point Thomson, Beaufort Sea|AK|70.1691|-146.2494
+8762525|Pointe Au Chien, Cut Off Canal|LA|29.4167|-90.4467
+9757487|Ponce|PR|17.9696|-66.6199
+8721147|Ponce De Leon Inlet South|FL|29.0633|-80.9158
+8574459|Pond Point (aberdeen P.g.), Bush River|MD|39.3883|-76.2550
+8512451|Ponquogue Point|NY|40.8500|-72.5033
+8572271|Poplar Island|MD|38.7583|-76.3750
+9466057|Popokamute (Kokokamute), Kuskokwim River|AK|60.1233|-162.5004
+8744671|Popps Ferry, Back Bay of Biloxi|MS|30.4133|-88.9750
+9451054|Port Alexander|AK|56.2467|-134.6470
+1611347|Port Allen, Hanapepe Bay, Kauai Island|HI|21.9033|-159.5920
+9444090|Port Angeles|WA|48.1250|-123.4400
+8775237|Port Aransas|TX|27.8397|-97.0725
+8775270|Port Aransas, H. Caldwell Pier|TX|27.8267|-97.0500
+8770475|Port Arthur|TX|29.8667|-93.9300
+9454673|Port Audrey|AK|60.3433|-147.7680
+8725577|Port Boca Grande, Charlotte Hbr.|FL|26.7200|-82.2583
+8771328|Port Bolivar|TX|29.3650|-94.7800
+9454511|Port Chalmers|AK|60.2418|-147.2490
+9415144|Port Chicago|CA|38.0560|-122.0395
+8530882|Port Elizabeth, Newark Bay|NJ|40.6733|-74.1400
+8762075|Port Fourchon, Belle Pass|LA|29.1142|-90.1993
+9451798|Port Houghton (inside), Stephens Passage|AK|57.3250|-133.1830
+8779770|Port Isabel|TX|26.0612|-97.2155
+8514560|Port Jefferson|NY|40.9500|-73.0767
+8773259|Port Lavaca|TX|28.6406|-96.6098
+8728104|Port Leon|FL|30.1244|-84.1490
+9457391|Port Lions, AK|AK|57.8735|-152.8671
+9455934|Port Mackenzie|AK|61.2683|-149.9170
+8726384|Port Manatee|FL|27.6387|-82.5621
+9463502|Port Moller|AK|55.9858|-160.5736
+8518639|Port Morris|NY|40.8017|-73.9067
+8773701|Port O'Connor|TX|28.4517|-96.3883
+8722588|Port of West Palm Beach|FL|26.7700|-80.0517
+9416131|Port of West Sacramento, Washington Lake|CA|38.5622|-121.5463
+9431647|Port Orford|OR|42.7390|-124.4983
+8531142|Port Reading|NJ|40.5550|-74.2450
+9412110|Port San Luis|CA|35.1689|-120.7542
+9452081|Port Snettisham, Speel River Arm|AK|58.1167|-133.6900
+8728912|Port St. Joe|FL|29.8150|-85.3133
+9444900|Port Townsend|WA|48.1112|-122.7597
+8516761|Port Washington, Manhassset Bay|NY|40.8317|-73.7033
+8670424|Port Wentworth|GA|32.1433|-81.1417
+9457313|Port William, Shuyak Island|AK|58.4902|-152.5838
+8418150|Portland|ME|43.6581|-70.2442
+8775131|Portland|TX|27.8828|-97.3431
+9439221|Portland Morrison Street Bridge|OR|45.5100|-122.6730
+8638660|Portsmouth, Norfolk Naval Shipyard|VA|36.8217|-76.2933
+8671315|Priest Landing, Wilmington River|GA|31.9633|-81.0117
+9447717|Priest Point|WA|48.0349|-122.2272
+9465056|Protection Point, Nushagak Bay|AK|58.5000|-158.7120
+8454000|Providence|RI|41.8072|-71.4007
+8446121|Provincetown|MA|42.0496|-70.1822
+9451936|Provorotni Island|AK|57.5150|-135.5550
+9497645|Prudhoe Bay|AK|70.4114|-148.5317
+9497649|Prudhoe Bay #2|AK|70.3883|-148.5100
+9454729|Pt. Perry, Perry Island|AK|60.7533|-147.9580
+9458209|Puale Bay|AK|57.7067|-155.3930
+8570649|Public Landing, Chincoteague Bay|MD|38.1483|-75.2850
+8638489|Puddledock|VA|37.2667|-77.3717
+9662957|Puerto Corinto|Nicaragua|12.4783|-87.1683
+9650593|Puerto Cortes|Honduras|15.8350|-87.8700
+9754487|Puerto Maunabo|PR|17.9914|-65.8888
+9635000|Puerto Quetzal (San Jose)|Guatemala|13.9167|-90.8300
+9759189|Puerto Real|PR|18.0748|-67.1888
+8414888|Pulpit Harbor, Penobscot Bay|ME|44.1567|-68.8867
+8723506|Pumpkin Key, Card Sound|FL|25.3250|-80.2933
+8653244|Pungo River NC 45|NC|35.5852|-76.4856
+9752998|Punta Arenas, Vieques Island|PR|18.1124|-65.5759
+9759421|Punta Guanajibo, Mayagues|PR|18.1650|-67.1817
+8725391|Punta Rassa, San Carlos Bay|FL|26.4883|-82.0133
+9684403|Puntarenas, Costa Rica|Costa Rica|9.9733|-84.8317
+9419945|Pyramid Point|CA|41.9453|-124.2009
+9465123|Pyrite Point, Bristol Bay|AK|58.6200|-161.5420
+8518687|Queensboro Bridge|NY|40.7583|-73.9583
+9445272|Quilcene, Dabob Bay, Hood Canal|WA|47.8000|-122.8580
+9465831|Quinhagak (Kwinak), Kushkokwin River|AK|59.7506|-161.9154
+8454049|Quonset Point|RI|41.5868|-71.4110
+8678124|Raccoon Key Spit|GA|31.0148|-81.4560
+8720625|Racy Point, St Johns River|FL|29.8017|-81.5483
+8723355|Ragged Key No. 5, Biscayne Bay|FL|25.5233|-80.1750
+8770520|Rainbow Bridge|TX|29.9800|-93.8817
+8518643|Randalls Island|NY|40.8000|-73.9283
+8672667|Range A Light, Bear River|GA|31.7933|-81.1817
+8635257|Rappahannock Bend|VA|38.2133|-77.2433
+8632837|Rappahannock Light|VA|37.5383|-76.0150
+8761431|Rat Bayou|LA|29.5667|-89.7634
+8779280|Realitos Peninsula|TX|26.2624|-97.2853
+8531833|Red Bank, Navesink River|NJ|40.3550|-74.0650
+8720503|Red Bay Point, St Johns River|FL|29.9817|-81.6342
+9451467|Red Bluff Bay, Baranof Island|AK|56.8567|-134.7230
+9491094|Red Dog Dock|AK|67.5758|-164.0644
+8725441|Redfish Pass,captiva Is.(no. End)|FL|26.5500|-82.1967
+9414523|Redwood City|CA|37.5068|-122.2119
+9414501|Redwood Creek,c.m. No. 8,s.f.bay|CA|37.5333|-122.1930
+9433501|Reedsport|OR|43.7083|-124.0980
+8551910|Reedy Point|DE|39.5583|-75.5719
+9462662|Reef Bight|AK|54.1307|-166.0993
+9451124|Reef Point, Stikine Strait|AK|56.3533|-132.5530
+8771050|Renaissance SA-13 Platform|TX|29.4790|-93.6400
+9419551|Requa Dock|CA|41.5450|-124.0700
+8668918|Ribaut Island, Skull Creek|SC|32.2667|-80.7367
+9449982|Richardson|WA|48.4467|-122.9000
+8728949|Richardson Hammock, St. Joseph Bay|FL|29.6900|-85.3633
+9414863|Richmond|CA|37.9283|-122.4000
+8417208|Richmond|ME|44.0883|-69.7983
+8636941|Richmond Deepwater Terminal, James River|VA|37.4596|-77.4208
+8671489|Richmond Hill, Ogeechee River|GA|31.9430|-81.2898
+8638495|Richmond River Locks, James River|VA|37.5250|-77.4200
+9411270|Rincon Island, Pacific Ocean|CA|34.3483|-119.4430
+9415316|Rio Vista|CA|38.1450|-121.6920
+8518905|Riverdale, Hudson River|NY|40.9033|-73.9167
+8440889|Riverside, Merrimack River|MA|42.7639|-71.0340
+8652547|Roanoke Marshes Light|NC|35.8117|-75.7000
+8415490|Rockland|ME|44.1050|-69.1017
+8774770|Rockport|TX|28.0217|-97.0467
+8441551|Rockport Harbor|MA|42.6583|-70.6150
+8729479|Rocky Bayou|FL|30.5067|-86.4467
+9439189|Rocky Point|OR|45.6967|-122.8680
+8653215|Rodanthe, Pamlico Sound|NC|35.5950|-75.4717
+8770971|Rollover Pass|TX|29.5150|-94.5133
+9462723|Rootok Island|AK|54.0522|-165.5142
+9449771|Rosario, Orcas Island|WA|48.6467|-122.8700
+8558814|Rosedale Beach, Indian River|DE|38.5915|-75.2116
+8447842|Round Hill Point|MA|41.5383|-70.9283
+8770559|Round Point|TX|29.7133|-94.6900
+8639207|Rudee Inlet|VA|36.8317|-75.9733
+8453433|Rumford, Seekonk River|RI|41.8400|-71.3733
+9453178|Russell Fiord|AK|59.9369|-139.4001
+8518091|Rye Beach, Amusement Park|NY|40.9617|-73.6717
+8663219|S. Santee R.,iww(4 Mi. Canal Cr)|SC|33.1542|-79.3544
+8771081|Sabine Offshore|TX|29.4983|-93.6400
+8771367|Sabine Offshore Light|TX|29.4690|-93.7200
+8770570|Sabine Pass North|TX|29.7284|-93.8701
+8726738|Safety Harbor, Old Tampa Bay|FL|27.9883|-82.6850
+8511629|Sag Harbor|NY|41.0033|-72.2967
+8447173|Sagamore, Cape Cod Canal (Sta. 115)|MA|41.7750|-70.5350
+9451497|Saginaw Bay, Kuiu Island|AK|56.9033|-134.3031
+1633227|Saipan|GU|15.2267|145.7370
+8450768|Sakonnet|RI|41.4650|-71.1933
+8442645|Salem, Salem Harbor|MA|42.5233|-70.8767
+9504651|Salina Cruz|Mexico|16.1600|-95.2033
+8440273|Salisbury Point, Merrimack River|MA|42.8383|-70.9083
+8571616|Salisbury, Wicomico River|MD|38.3650|-75.6067
+9751389|Salt River Bay|PR|17.7753|-64.7623
+9450495|Saltery Cove|AK|55.4017|-132.3280
+9418817|Samoa, Humboldt Bay|CA|40.8267|-124.1800
+9992401|San Cristobal, Galapagos Islands|Ecuador|-0.9000|-89.6167
+9410170|San Diego|CA|32.7156|-117.1767
+9414290|San Francisco|CA|37.8063|-122.4659
+9755371|San Juan, La Puntilla, San Juan Bay|PR|18.4589|-66.1164
+9414688|San Leandro Marina|CA|37.6950|-122.1920
+8771972|San Luis Pass|TX|29.0950|-95.1133
+8779911|San Martin Lake Channel|TX|26.0018|-97.2986
+9414458|San Mateo Bridge|CA|37.5800|-122.2530
+1619910|Sand Island, Midway Islands|United States of America|28.2117|-177.3600
+8724635|Sand Key Lighthouse|FL|24.4533|-81.8783
+9459450|Sand Point|AK|55.3317|-160.5043
+8447180|Sandwich|MA|41.7717|-70.5067
+8531680|Sandy Hook|NJ|40.4669|-74.0094
+8661703|Sandy Island, Thoroughfare Creek|SC|33.5067|-79.1450
+9446804|Sandy Point Anderson Island, Puget Sound|WA|47.1530|-122.6751
+8459479|Sandy Point, Block Is, Sound|RI|41.2283|-71.5800
+9411340|Santa Barbara|CA|34.4046|-119.6925
+9756639|Santa Isabel|PR|17.9550|-66.4067
+9410840|Santa Monica|CA|34.0083|-118.5000
+8729376|Santa Rosa Hogtown Bayou|FL|30.4000|-86.2283
+8447495|Saquatucket Harbor|MA|41.6683|-70.0567
+8772985|Sargent|TX|28.7716|-95.6168
+8468191|Saugatuck River|CT|41.1200|-73.3683
+9414819|Sausalito, Coe Dock, S.f. Bay|CA|37.8650|-122.4930
+9414806|Sausalito, San Francisco Bay|CA|37.8467|-122.4770
+9468258|Savoonga|AK|63.6791|-170.5371
+8633777|Saxis, Starling Creek|VA|37.9217|-75.7283
+8531390|Sayreville, Raritan River|NJ|40.4783|-74.3567
+8765994|Schooner Bayou|LA|29.7581|-92.2638
+8445138|Scituate, Scituate Harbor|MA|42.2017|-70.7267
+9462808|Scotch Cap, Unimak Island, AK|AK|54.3936|-164.7457
+8638433|Scotland|VA|37.1850|-76.7833
+9451805|Scraggy Island|AK|57.3400|-135.7070
+9462786|SE Tigalda Island, Pacific Ocean|AK|54.1018|-164.9416
+8531804|Sea Bright|NJ|40.3650|-73.9750
+8655875|Sea Level|NC|34.8750|-76.3433
+8773037|Seadrift|TX|28.4069|-96.7124
+9454564|Seal Island|AK|60.4250|-147.4100
+9447130|Seattle|WA|47.6026|-122.3393
+8419870|Seavey Island|ME|43.0797|-70.7411
+8514779|Seaview Ferry Dock|NY|40.6493|-73.1506
+9443361|Sekiu, Clallam Bay|WA|48.2633|-124.2970
+9455500|Seldovia|AK|59.4405|-151.7199
+9451853|Sergius Narrows|AK|57.4100|-135.6270
+8447241|Sesuit Harbor, East Dennis|MA|41.7517|-70.1550
+9710441|Settlement Point|Bahamas|26.7100|-78.9967
+8722371|Sewall Point. St. Lucie River|FL|27.1750|-80.1883
+9455090|Seward|AK|60.1193|-149.4281
+8638610|Sewells Point|VA|36.9428|-76.3286
+9468691|Shaktoolik|AK|64.3802|-161.2351
+9452089|Sharp Point, Speel Arm|AK|58.0223|-133.8073
+8571858|Sharpstown, Nanticoke River|MD|38.5450|-75.7233
+9454124|Sheep Bay|AK|60.6719|-145.9922
+8761305|Shell Beach|LA|29.8681|-89.6732
+8727359|Shell Island, Crystal River|FL|28.9233|-82.6917
+8727535|Shell Mound|FL|29.2064|-83.0697
+8728229|Shell Point, Walker Creek|FL|30.0583|-84.2906
+9418024|Shelter Cove|CA|40.0250|-124.0580
+8729747|Shield Point, Blackwater River|FL|30.5817|-87.0150
+9450618|Shinaku Inlet|AK|55.5929|-133.1520
+8658145|Shinn Point|NC|34.2179|-77.8123
+8512354|Shinnecock Inlet Open Coast|NY|40.8367|-72.4800
+8512769|Shinnecock Yacht Club, Penniman Creek|NY|40.8186|-72.5866
+8744756|Ship Island, Mississippi Sound|MS|30.2133|-88.9717
+8537121|Ship John Shoal|NJ|39.3054|-75.3767
+9469854|Shishmaref Inlet 2|AK|66.2633|-166.0200
+8773896|Shoalwater Flats|TX|28.3645|-96.5803
+8726034|Siesta Key, Big Sarasota Pass|FL|27.2839|-82.5650
+8728669|Sikes Cut, St. George Island|FL|29.6133|-84.9583
+8510719|Silver Eel Pond|NY|41.2567|-72.0300
+8720196|Sisters Creek|FL|30.4167|-81.4533
+9451600|Sitka|AK|57.0511|-135.3441
+9457512|Sitkalidak Island GPS Tide Buoy|AK|56.9657|-153.2522
+9452400|Skagway, Taiya Inlet|AK|59.4508|-135.3280
+9440569|Skamokawa|WA|46.2703|-123.4565
+8671086|Skidaway Institute, Skidaway River|GA|31.9900|-81.0233
+8513825|Smith Point Bridge, Narrow Bay|NY|40.7383|-72.8683
+8770931|Smith Point, Galveston Bay|TX|29.5350|-94.7817
+8724671|Smith Shoal Light|FL|24.7183|-81.9215
+9465374|Snag Point, Dillingham|AK|59.0400|-158.4470
+8657002|Sneads Ferry, New River|NC|34.5763|-77.3954
+9448576|Sneeoosh Point|WA|48.4000|-122.5480
+8727976|Snipe Island|FL|30.0619|-83.9527
+8725586|Snook Haven|FL|27.1006|-82.3331
+8571359|Snow Hill|MD|38.1783|-75.3967
+9454662|Snug Harbor|AK|60.2500|-147.7170
+9456173|Snug Harbor|AK|60.1075|-152.5817
+8577330|Solomons Island|MD|38.3167|-76.4517
+9415338|Sonoma Creek Entrance|CA|38.1567|-122.4070
+8531232|South Amboy Raritan River|NJ|40.4917|-74.2817
+9454652|South Arm, Knight Island, Bay of Isles|AK|60.3667|-147.7000
+9435380|South Beach|OR|44.6254|-124.0449
+8722219|South Beach Causeway|FL|27.4567|-80.3233
+9440875|South Bend|WA|46.6633|-123.7980
+8664941|South Capers Island|SC|32.8567|-79.7067
+8728488|South Carrabelle Beach|FL|29.8017|-84.7367
+8722761|South Delray Beach|FL|26.4467|-80.0650
+8512735|South Jamesport|NY|40.9350|-72.5817
+8468448|South Norwalk|CT|41.0967|-73.4150
+8673171|South Ossabaw Island, Bear River|GA|31.7230|-81.1417
+8779748|South Padre Island CG Station|TX|26.0731|-97.1675
+8779750|South Padre Island, Brazos Santiago Pass|TX|26.0683|-97.1567
+8760551|South Pass|LA|28.9900|-89.1400
+8570536|South Point, Sinepuxent Neck, Chinc. Bay|MD|38.2150|-75.1917
+8722375|South point, St Lucie Inlet|FL|27.1583|-80.1567
+8722956|South Port Everglades|FL|26.0817|-80.1167
+9410135|South San Diego Bay|CA|32.6291|-117.1078
+8720226|Southbank Riverwalk, St Johns River|FL|30.3200|-81.6583
+9759866|Southeast Mona Island|PR|18.0653|-67.8661
+9454952|Southern Blackston Bay (inside)|AK|60.6833|-148.6730
+8630315|Southern Chincoteague Island|VA|37.9024|-75.4079
+8659084|Southport|NC|33.9150|-78.0183
+8467726|Southport, Southport Harbor|CT|41.1333|-73.2833
+9448009|Spee-Bi-Dah|WA|48.0883|-122.3223
+8779749|SPI Brazos Santiago|TX|26.0675|-97.1548
+8656467|Spooners Creek|NC|34.7250|-76.8033
+8727843|Spring Warrior Creek|FL|29.9200|-83.6717
+8661070|Springmaid Pier|SC|33.6550|-78.9183
+8518903|Spuyten Duyvil Ck, Ent., Hudson R,|NY|40.8783|-73.9250
+9439201|St Helens|OR|45.8650|-122.7970
+9751373|St John's Island, Coral Harbor|VI|18.3483|-64.7167
+8728152|St Marks, Wakulla River|FL|30.1589|-84.2186
+8720587|St. Augustine Beach|FL|29.8567|-81.2633
+8728626|St. George Island, Bayside|FL|29.6533|-84.8967
+9463888|St. George, St. George Island|AK|56.6033|-169.5496
+8725393|St. James City,pine Island|FL|26.4917|-82.0817
+8728958|St. Joseph Point, St. Joseph Bay|FL|29.8733|-85.3900
+8728130|St. Marks Lhtse., Apalachee Bay|FL|30.0783|-84.1783
+8679964|St. Marys, St. Marys River|GA|30.7200|-81.5483
+9468132|St. Michael, Norton Sound|AK|63.4750|-162.0270
+8572342|St. Michaels, Miles River|MD|38.7867|-76.2217
+8726520|St. Petersburg|FL|27.7606|-82.6269
+8677344|St.Simons Island|GA|31.1317|-81.3967
+8469198|Stamford Harbor|CT|41.0383|-73.5467
+8720582|State Road 312, Matanzas River|FL|29.8667|-81.3067
+8720692|State Road A1A Bridge|FL|29.7045|-81.2279
+9468151|Stebbins, Norton Sound, East|AK|63.5250|-162.2930
+8534778|Steelmanville, Patcong River|NJ|39.3350|-74.5967
+8535581|Stone Harbor, Great Channel|NJ|39.0567|-74.7650
+9454571|Storey Island North Side|AK|60.7317|-147.4370
+8533365|Stouts Creek|NJ|39.8450|-74.1517
+8764025|Stouts Pass at Six Mile Lake|LA|29.7433|-91.2300
+9415265|Suisun Slough entrance|CA|38.1283|-122.0730
+8729142|Sulphur Point, Port of Panama City|FL|30.1830|-85.7328
+8672875|Sunbury, Sunbury Channel|GA|31.7667|-81.2783
+8658579|Sunny Point, Motsu North Wharf|NC|34.0233|-77.9467
+8659897|Sunset Beach|NC|33.8650|-78.5067
+9462711|Surf Bay, Akutan Bay|AK|54.1508|-165.6150
+1910000|Suva, Suva Harbor|Fiji|-18.1333|178.4250
+9456525|SW Iniskin Bay|AK|59.6517|-153.4681
+8760943|SW Pass|LA|28.9250|-89.4183
+9457493|SW Terror Bay|AK|57.7440|-153.1955
+8656613|Swansboro, East Corbett Ave Bridge|NC|34.6866|-77.1181
+9448682|Swinomish|WA|48.4583|-122.5130
+9446484|Tacoma|WA|47.2667|-122.4133
+8538886|Tacony-Palmyra Bridge|NJ|40.0119|-75.0430
+9441644|Taholah|WA|47.3482|-124.2848
+9452434|Taiyasanka Harbor|AK|59.3017|-135.4280
+8726639|Tampa, Ballast Point|FL|27.8900|-82.4800
+8633532|Tangier Island|VA|37.8283|-75.9933
+9451953|Target Island, Mitchell Bay|AK|57.5333|-134.4170
+8725362|Tarpon Bay|FL|26.4433|-82.0817
+9452749|Tarr Inlet, Glacier Bay|AK|58.9648|-136.8776
+8744663|Tchoutacabouffa River Entrance|MS|30.4417|-88.9733
+9751084|Teague Bay|PR|17.7550|-64.6024
+9449988|Telegraph Bay|WA|48.4433|-122.8050
+9469239|Teller, Port Clarence|AK|65.2667|-166.3530
+9440357|TEMCO Kalama Terminal|WA|45.9867|-122.8367
+9452386|Tenakee|AK|57.7793|-135.2195
+8638450|Tettington, James River|VA|37.2400|-76.9433
+8761819|Texaco Dock, Hackberry Bay|LA|29.4017|-90.0383
+8771262|Texas City|TX|29.3906|-94.8849
+8763535|Texas Gas Platform, Caillou Bay|LA|29.1748|-90.9764
+8770822|Texas Point, Sabine Pass|TX|29.6893|-93.8418
+8518750|The Battery|NY|40.7006|-74.0142
+9451785|The Brothers, Stephens Passage|AK|57.2950|-133.7970
+8761402|The Rigolets|LA|30.1667|-89.7367
+9451349|The Summit|AK|56.6824|-133.7369
+9451561|Thomas Bay|AK|56.9967|-132.7850
+8415709|Thomaston|ME|44.0717|-69.1817
+9450970|Thoms Point|AK|56.1183|-132.0780
+9415193|Three Mile Slough,san Joaquin R.|CA|38.0867|-121.6850
+8511171|Threemile Harbor entrance|NY|41.0350|-72.1900
+8518526|Throgs Neck|NY|40.8050|-73.7950
+9413643|Tidal Creek, Elkhorn Slough|CA|36.8333|-121.7450
+8726428|Tierra Verde|FL|27.6883|-82.7183
+9462782|Tigalda Bay, Tigalda Island|AK|54.1200|-164.9770
+9469439|Tin City, Bering Sea|AK|65.5583|-167.9750
+9440910|Toke Point|WA|46.7075|-123.9669
+8573364|Tolchester Beach|MD|39.2134|-76.2446
+8720494|Tolomato River, Icww|FL|29.9944|-81.3295
+8533051|Toms River|NJ|39.9500|-74.1983
+8573903|Town Point Wharf|MD|39.5033|-75.9167
+8535375|Townsend Inlet|NJ|39.1217|-74.7167
+8539993|Trenton Marine Terminal|NJ|40.1883|-74.7550
+9462721|Trident Bay, Akun Island|AK|54.1400|-165.5270
+8721604|Trident Pier, Port Canaveral|FL|28.4158|-80.5931
+9450463|Trocadero Bay|AK|55.3517|-132.9381
+8720213|Trout R., Sherwood Forest|FL|30.4200|-81.7283
+9442705|Tskawahyah Island, Cape Alava|WA|48.1711|-124.7369
+8534883|Tuckahoe,tuckahoe River|NJ|39.2950|-74.7483
+8727277|Tuckers Island, Homosassa River|FL|28.7717|-82.6950
+9447773|Tulalip, Tulalip Bay|WA|48.0650|-122.2880
+9448043|Tulare Beach, Port Susan|WA|48.1068|-122.3473
+9466197|Tuntutuliak|AK|60.3415|-162.6860
+8728360|Turkey Point|FL|29.9150|-84.5117
+8518962|Turkey Point Hudson River NERRS|NY|42.0139|-73.9392
+8723423|Turkey Point, Biscayne Bay|FL|25.4367|-80.3300
+9451434|Turn Point|AK|56.8000|-132.9800
+9448657|Turner Bay|WA|48.4450|-122.5550
+8725649|Turtle Bay|FL|26.7967|-82.1833
+8721223|Turtle Mound|FL|28.9267|-80.8250
+8727348|Twin Rivers Marina|FL|28.9050|-82.6383
+9453431|Tyndall Glacier, Icy Bay|AK|60.0783|-141.2750
+8770625|Umbrella Point, Trinity Bay|TX|29.6800|-94.8683
+9468333|Unalakleet|AK|63.8750|-160.7880
+9462620|Unalaska|AK|53.8792|-166.5403
+9445478|Union, Hood Canal|WA|47.3583|-123.0980
+8729738|Upper Blackwater River|FL|30.6583|-86.9883
+9468841|Upper Golovnin Lagoon|AK|64.6208|-163.1490
+9455204|Upper Northwestern Fiord|AK|59.7900|-150.0320
+9449911|Upright Head|WA|48.5717|-122.8850
+8652678|USCG Lifeboat Station, Oregon Inlet|NC|35.7683|-75.5267
+8654467|USCG Station Hatteras|NC|35.2086|-75.7042
+8519050|USCG Station NY|NY|40.6120|-74.0599
+8775296|USS Lexington, Corpus Christi Bay|TX|27.8149|-97.3892
+9457728|Uyak|AK|57.6350|-154.0070
+9457376|Uzkosti Point|AK|57.9283|-152.8120
+8723970|Vaca Key, Florida Bay|FL|24.7110|-81.1065
+8459449|Vails Beach, Block Is. Sound|RI|41.1483|-71.5750
+9454240|Valdez|AK|61.1250|-146.3620
+8729501|Valparaiso|FL|30.5033|-86.4933
+9440083|Vancouver|WA|45.6312|-122.6958
+8659414|Varnamtown, Lockwoods Folly River|NC|33.9331|-78.2189
+8720059|Vaughns Landing|FL|30.6300|-81.5767
+8725858|Venice|FL|27.0717|-82.4533
+8760849|Venice, Grand Pass|LA|29.2733|-89.3517
+8534770|Ventnor City, Fishing Pier|NJ|39.3350|-74.4767
+8722125|Vero Beach|FL|27.6317|-80.3717
+8761385|Vicinity of Uno Chef Menteur|LA|30.0688|-89.8021
+8571773|Vienna|MD|38.4833|-75.8183
+8720554|Vilano Beach ICWW|FL|29.9167|-81.3000
+9464212|Village Cove, St Paul Island|AK|57.1253|-170.2852
+9449161|Village Point, Lummi Island|WA|48.7167|-122.7080
+9451037|Village Rock|AK|56.2200|-132.2970
+8448157|Vineyard Haven, Vineyard Hvn Hbr|MA|41.4583|-70.6000
+8775222|Viola Turning Basin|TX|27.8461|-97.5207
+8723214|Virginia Key|FL|25.7314|-80.1618
+8662931|Waccamaw River entrance|SC|33.3667|-79.2550
+8631044|Wachapreague|VA|37.6078|-75.6858
+8661493|Wachesaw Landing, Waccamaw R.|SC|33.5600|-79.0850
+9494212|Wainwright|AK|70.6438|-160.0651
+1890000|Wake Island, Pacific Ocean|United States of America|19.2906|166.6175
+9434939|Waldport|OR|44.4344|-124.0581
+9449746|Waldron Island|WA|48.6868|-123.0376
+8416731|Walpole, Damariscotta River|ME|43.9333|-69.5800
+9415105|Wards Island, San Joaquin River|CA|38.0500|-121.4970
+8635985|Wares Wharf|VA|37.8733|-76.7833
+8594900|Washington|DC|38.8733|-77.0217
+9440047|Washougal, Columbia River|WA|45.5783|-122.3820
+9751583|Water Bay|VI|18.3489|-64.8642
+9439099|Wauna|OR|46.1600|-123.4050
+9446291|Wauna|WA|47.3783|-122.6340
+8747766|Waveland|MS|30.2817|-89.3667
+8458022|Weekapaug Point, Block Island Sound|RI|41.3283|-71.7617
+8765148|Weeks Bay|LA|29.8372|-91.8375
+8732828|Weeks Bay, Mobile Bay|AL|30.4169|-87.8254
+9435308|Weiser Point, Yaquina River|OR|44.5933|-124.0080
+8720832|Welaka|FL|29.4767|-81.6750
+8419317|Wells|ME|43.3200|-70.5633
+8729197|West Bay Creek West Bay|FL|30.2933|-85.8583
+9458665|West End, Sutwik Island|AK|56.5400|-157.3270
+8738043|West Fowl River Bridge|AL|30.3766|-88.1586
+8453742|West Jamestown|RI|41.4967|-71.3867
+8460751|West Mystic River|CT|41.3433|-71.9750
+9457535|West Raspberry Island|AK|58.1072|-153.3401
+8455189|Westerly Pawcatuck|RI|41.3817|-71.8317
+8638339|Western Branch|VA|36.8232|-76.3991
+9441102|Westport|WA|46.9043|-124.1051
+8444788|Weymouth Fore River|MA|42.2483|-70.9667
+8728694|White Beach, East Bay|FL|29.7850|-84.8983
+8728886|White City, Gulf County Canal|FL|29.8668|-85.2706
+8728853|White City, ICWW|FL|29.8807|-85.2214
+8667295|White House Woods, Mosquito Creek|SC|32.5587|-80.4544
+9468877|White Mountain, AK|AK|64.6811|-163.4119
+8775188|White Point|TX|27.8583|-97.4750
+9451741|WHITESTONE NARROWS, Neva Strait|AK|57.2500|-135.5670
+9454949|Whittier|AK|60.7783|-148.6650
+8454538|Wickford, Narragansett Bay|RI|41.5717|-71.4450
+8638464|Wilcox Wharf|VA|37.3150|-77.0983
+8535835|Wildwood Crest|NJ|38.9750|-74.8233
+8516990|Willets Point|NY|40.7933|-73.7817
+8518699|Williamsburg Bridge|NY|40.7117|-73.9683
+8658120|Wilmington|NC|34.2267|-77.9533
+9410032|Wilson Cove, San Clemente Is.|CA|33.0050|-118.5570
+8636580|Windmill Point|VA|37.6155|-76.2898
+8662953|Windsor Plantation, Black River|SC|33.4150|-79.2500
+8414781|Winterport, Penobscot River|ME|44.6367|-68.8417
+8662746|Winyah Bay, South Island Plantation|SC|33.2350|-79.2033
+8416921|Wiscasset|ME|44.0000|-69.6667
+8730849|Wolf Bay|AL|30.3550|-87.6000
+9454562|Wooded Island|AK|59.8750|-147.4030
+8729736|Woodlawn Beach|FL|30.3867|-86.9917
+8447930|Woods Hole|MA|41.5236|-70.6711
+8517251|Worlds Fair Marina|NY|40.7610|-73.8504
+9451204|Wrangell|AK|56.4700|-132.3870
+8658163|Wrightsville Beach|NC|34.2133|-77.7867
+9754228|Yabucoa Harbor|PR|18.0551|-65.8330
+9453220|Yakutat, Yakutat Bay|AK|59.5485|-139.7334
+9448601|Yokeko Point|WA|48.4133|-122.6150
+9446705|Yoman Point, Anderson Island|WA|47.1800|-122.6750
+8637689|Yorktown USCG Training Center|VA|37.2265|-76.4788
+9452249|Young Bay|AK|58.1833|-134.5870
+9459465|Zachary Bay, Unga Is (n. Side)|AK|55.3350|-160.6170
+9463885|Zapadni Bay, St. George Island|AK|56.5667|-169.6667
+8658741|Zekes Island, Cape Fear River|NC|33.9500|-77.9517

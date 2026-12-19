@@ -1,0 +1,68 @@
+# themes: both
+# Tides (apps/tides.pda, Rust): a station written by hand (tests/data/tides/device), Seattle
+# found by name and downloaded from NOAA (pretended: its real answers, tests/data/tides),
+# shown in Los Angeles time, the next day, a height where the pen touches the curve, the kept
+# stations, one deleted, Nearby from the home city, Station Details, and the station kept.
+tz America/Los_Angeles
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/tides/device /sd/PDA/appdata/tides
+copydir @BUILT@/tides.pda /sd/PDA/apps/tides.pda
+usb connect
+usb eject
+web pretend https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447130/harcon.json @HERE@/tests/data/tides/harcon_9447130.json
+web pretend https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447130/datums.json @HERE@/tests/data/tides/datums_9447130.json
+wifi join HomeNet secret123
+wait 100
+app tides
+wait 200
+check tides_hand_$THEME         # Hedgely Quay: about mean sea level, the zero line
+tap 70 231                      # Stations
+wait 100
+check tides_stations_$THEME
+tap 75 231                      # Find
+wait 200
+type seattle
+wait 300
+check tides_find_$THEME
+type \n
+wait 300
+tap 30 220                      # Allow the network
+wait 600
+check tides_day_$THEME          # NOAA's table: 5:42 pm low, 11:28 pm high (UTC-8) ...
+tap 226 21                      # the next day
+wait 200
+check tides_next_$THEME
+tap 150 70                      # the pen on the curve
+wait 100
+check tides_touch_$THEME
+tap 70 231                      # Stations
+wait 100
+check tides_kept_$THEME
+down 60 26                      # hold Hedgely Quay's row
+wait 600
+check tides_rowmenu_$THEME
+up 60 26
+tap 60 54                       # Delete...
+wait 100
+check tides_delete_$THEME
+tap 30 220                      # Delete
+wait 100
+tap 120 231                     # Nearby: from the home city, Los Angeles
+wait 200
+check tides_nearby_$THEME
+tap 90 213                      # Cancel
+wait 100
+tap 20 231                      # Done
+wait 100
+key menu                        # Tides
+wait 50
+tap 50 42                       # Station Details
+wait 100
+check tides_details_$THEME
+tap 30 220                      # OK
+wait 600
+app launcher
+wait 100
+app tides
+wait 200
+check tides_kept_open_$THEME    # Seattle again

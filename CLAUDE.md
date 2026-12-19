@@ -171,6 +171,15 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Wiki (`apps/wiki.pda`; wikis are its own files, read with `fs::read_at`, 32-bit offsets, so
   2 GB at most). Test files: `tests/data/wiki/mkhedgely.py`; `ZIM_FILE=... cargo test real_file`
   checks a real one (Kiwix's `wikipedia_en_chemistry_mini` was, 2026-12-18).
+- `crates/tidecalc` (tides from harmonic constants, no device calls): `lib.rs` (NOAA's 37
+  constituents with Schureman's arguments and nodal factors; V0 at the year's start and f, u
+  at its middle, as NOAA works them out, the two years blended over the 12 hours each side of
+  New Year (UTC); `Tide::height`, `rate`, `extremes`), `station.rs` (the `.tide` text format,
+  NOAA's harcon.json + datums.json turned into one), `index.rs` (the built-in station list,
+  `apps/tides.pda/stations.txt` from `tools/mktides.py stations`: search, nearest). Checked
+  against NOAA's predictions in `tests/data/tides/` (3 mm, 90 s): a change to the table or the
+  formulas must keep them passing. Used by Tides (`apps/tides.pda`; times in the device's zone
+  from `pda::time::utc()`; tests pretend NOAA's server with `web pretend`).
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

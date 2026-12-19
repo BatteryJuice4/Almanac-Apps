@@ -1,0 +1,14 @@
+[package]
+name = "tidecalc"
+description = "Tides predicted from harmonic constants for the Almanac's Tides app: Schureman's method, station files, NOAA's stations"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+libm = "0.2"
+days = { path = "../days" }
+
+# Its own workspace: the apps use it by path.
+[workspace]
