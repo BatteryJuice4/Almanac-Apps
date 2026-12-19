@@ -1,0 +1,46 @@
+# themes: both
+# Sky 1.1's star chart (apps/sky.pda) over New York: 2026-12-19 at 21:00, an hour later, a
+# tap naming what is under the pen, the figures swapped for names (Preferences), and the
+# chart opened by day (it starts at the first dark hour of the evening).
+tz America/New_York
+settime 2026-12-19T21:00
+copydir @APPS@/sky.pda /sd/PDA/apps/sky.pda
+usb connect
+usb eject
+wait 100
+app sky
+wait 100
+key menu
+check skychart_menu_$THEME
+tap 60 42                   # View > Star Chart
+wait 100
+check skychart_night_$THEME
+tap 100 130                 # Capella, high in the east
+wait 50
+check skychart_capella_$THEME
+tap 229 28                  # an hour later
+wait 100
+check skychart_later_$THEME
+key menu
+tap 60 8                    # Options
+tap 60 42                   # Preferences...
+wait 50
+check skychart_prefs_$THEME
+tap 175 68                  # Figures
+wait 50
+tap 175 86                  # Hidden (names instead)
+tap 22 230                  # OK
+wait 100
+check skychart_names_$THEME
+tap 60 170                  # a faint star low in the south-east
+wait 50
+check skychart_faint_$THEME
+key home
+settime 2026-12-20T12:00    # by day: the chart opens on the evening
+app sky
+wait 100
+key menu
+tap 20 8                    # View
+tap 60 42                   # Star Chart
+wait 100
+check skychart_evening_$THEME

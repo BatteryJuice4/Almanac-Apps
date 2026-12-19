@@ -1,11 +1,14 @@
 {
   "name": "Sky",
-  "version": "1.0",
+  "version": "1.1",
   "api": 1,
   "author": "Almanac Apps",
   "categories": ["Utilities"],
   "settings": [
     {"key": "place", "label": "Place", "type": "choice",
-     "items": ["Home city", "GPS module"], "default": 0}
+     "items": ["Home city", "GPS module"], "default": 0},
+    {"type": "heading", "label": "Star chart"},
+    {"key": "figures", "label": "Figures", "type": "choice",
+     "items": ["Shown", "Hidden (names instead)"], "default": 0}
   ]
 }

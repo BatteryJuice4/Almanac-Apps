@@ -116,4 +116,79 @@ function M.next_phase(t, target)
   return nil
 end
 
+-- ---- The whole sky (the star chart) ---------------------------------------------------------
+
+-- right ascension and declination (degrees) of ecliptic (lon, lat) at t
+function M.equatorial(t, lon, lat)
+  local e = obliquity(jd(t) - 2451545.0) * rad
+  local l, b = lon * rad, lat * rad
+  local ra = atan(sin(l) * cos(e) - math.tan(b) * sin(e), cos(l))
+  local dec = asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l))
+  return rev(ra * deg), dec * deg
+end
+
+-- altitude and azimuth (from north through east) of (ra, dec) seen from (phi, lam) at t
+function M.horizontal(t, ra, dec, phi, lam)
+  local n = jd(t) - 2451545.0
+  local ha = (280.46061837 + 360.98564736629 * n + lam - ra) * rad
+  local p, d = phi * rad, dec * rad
+  local alt = asin(sin(p) * sin(d) + cos(p) * cos(d) * cos(ha))
+  local az = atan(-cos(d) * sin(ha), sin(d) * cos(p) - cos(d) * sin(p) * cos(ha))
+  return alt * deg, rev(az * deg)
+end
+
+-- Orbital elements of the planets the eye sees, from Paul Schlyter's "How to compute
+-- planetary positions" (a degree or so; Jupiter's and Saturn's pull on each other left
+-- out): N, i, w, a, e, M at d = 0 (1999 Dec 31.0 UT) and their change a day.
+local PLANETS = {
+  {"Mercury", 48.3313, 3.24587e-5, 7.0047, 5.00e-8, 29.1241, 1.01444e-5, 0.387098, 0.205635, 5.59e-10,
+   168.6562, 4.0923344368},
+  {"Venus", 76.6799, 2.46590e-5, 3.3946, 2.75e-8, 54.8910, 1.38374e-5, 0.723330, 0.006773, -1.302e-9,
+   48.0052, 1.6021302244},
+  {"Mars", 49.5574, 2.11081e-5, 1.8497, -1.78e-8, 286.5016, 2.92961e-5, 1.523688, 0.093405, 2.516e-9,
+   18.6021, 0.5240207766},
+  {"Jupiter", 100.4542, 2.76854e-5, 1.3030, -1.557e-7, 273.8777, 1.64505e-5, 5.20256, 0.048498, 4.469e-9,
+   19.8950, 0.0830853001},
+  {"Saturn", 113.6634, 2.38980e-5, 2.4886, -1.081e-7, 339.3939, 2.97661e-5, 9.55475, 0.055546, -9.499e-9,
+   316.9670, 0.0334442282},
+}
+M.PLANET_NAMES = {}
+for i, p in ipairs(PLANETS) do M.PLANET_NAMES[i] = p[1] end
+
+-- position in its orbit: distance and true anomaly (degrees)
+local function orbit(a, e, Mdeg)
+  local m = rev(Mdeg) * rad
+  local E = m + e * sin(m) * (1 + e * cos(m))
+  for _ = 1, 8 do E = E - (E - e * sin(E) - m) / (1 - e * cos(E)) end
+  local xv, yv = a * (cos(E) - e), a * math.sqrt(1 - e * e) * sin(E)
+  return math.sqrt(xv * xv + yv * yv), atan(yv, xv) * deg
+end
+
+-- right ascension and declination (degrees, equinox of the date) of planet i at t
+function M.planet(t, i)
+  local d = jd(t) - 2451543.5
+  local p = PLANETS[i]
+  local N, inc, w = (p[2] + p[3] * d) * rad, (p[4] + p[5] * d) * rad, p[6] + p[7] * d
+  local a, e, Mp = p[8], p[9] + p[10] * d, p[11] + p[12] * d
+  local r, v = orbit(a, e, Mp)
+  local u = (v + w) * rad
+  local xh = r * (cos(N) * cos(u) - sin(N) * sin(u) * cos(inc))
+  local yh = r * (sin(N) * cos(u) + cos(N) * sin(u) * cos(inc))
+  local zh = r * sin(u) * sin(inc)
+  -- the sun from the earth (so the earth from the sun, turned round)
+  local rs, vs = orbit(1, 0.016709 - 1.151e-9 * d, 356.0470 + 0.9856002585 * d)
+  local ls = (vs + 282.9404 + 4.70935e-5 * d) * rad
+  local xg, yg, zg = xh + rs * cos(ls), yh + rs * sin(ls), zh
+  local lon = atan(yg, xg) * deg
+  local lat = atan(zg, math.sqrt(xg * xg + yg * yg)) * deg
+  return M.equatorial(t, rev(lon), lat)
+end
+
+function M.sun_equatorial(t) return M.equatorial(t, M.sun_longitude(t), 0) end
+
+function M.moon_equatorial(t)
+  local lon, lat = M.moon_ecliptic(t)
+  return M.equatorial(t, lon, lat)
+end
+
 return M

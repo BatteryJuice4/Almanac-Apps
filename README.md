@@ -7,7 +7,7 @@ API, `pda.h` and its Lua bindings.
 | App | Language | What it does |
 |---|---|---|
 | [Today](apps/today.pda) | Lua | The day at a glance: the weather from Weather's last forecast (with any alert), the day's events, to-dos that are due, your apps' glance cards (system revision 51, when they are turned on in Settings ▸ Glance Cards), unread messages and the battery. Preferences: the weather on or off, 1 to 3 days of agenda, undated to-dos, the footer. |
-| [Sky](apps/sky.pda) | Lua | The sun and the moon for a day at the home city or the GPS module's position: sunrise, sunset, dawn, dusk, daylight and its change, a bar of the day's light, the moon's phase (drawn), rise and set, and the next full and new moons. Low-precision Astronomical Almanac formulas (`astro.lua`): the sun within a minute or two, the moon a few minutes. |
+| [Sky](apps/sky.pda) | Lua | The sun and the moon for a day at the home city or the GPS module's position: sunrise, sunset, dawn, dusk, daylight and its change, a bar of the day's light, the moon's phase (drawn), rise and set, and the next full and new moons. Low-precision Astronomical Almanac formulas (`astro.lua`): the sun within a minute or two, the moon a few minutes. **Star Chart** (View menu): the sky overhead at an hour (the evening's first dark hour when opened by day), the horizon as a circle with north at the top: stars to magnitude 4.5, the five bright planets, the moon, our own constellation figures or the bright stars' names; the arrows move an hour, a tap names a star or planet and says where to look. |
 | [Chess](apps/chess.pda) | Rust | Chess against the Almanac (Easy to Hardest) or two players on one device: tap a piece to see where it can go, then the square; castling, en passant, promotion, check, mate and the draws (stalemate, repetition, fifty moves, too little material). Undo, a numbered move list, the board turned round, the game kept between runs. Our own engine (`crates/chessrules`, alpha-beta with a budget of positions per level) and our own pieces. |
 | [Mancala](apps/mancala.pda) | Rust | The traditional six-pit sowing game, against the Almanac (Easy, Medium, Hard) or two players on one device: extra turns from the store, captures from empty pits, 3 to 6 seeds a pit, the game kept between runs. |
 | [Mines](apps/mines.pda) | Rust | Find the mines in a field of hidden cells: a tap opens a cell (the first always opens an area), a hold or a tap with Flag ticked marks a mine, a tap on a number with its flags placed opens round it. Small, Medium and Large, a clock, best times, numbered deals (play one again), the game kept between runs. Our own drawings. |
@@ -110,6 +110,12 @@ It needs only Python 3; the file's format is described at the top of `tools/mkdi
 Open English WordNet is under CC BY 4.0: the app's About shows the credit stored in the
 file.
 
+**Sky's stars** (`apps/sky.pda/stars.lua`) are made by `tools/mkstars.py` from the Yale Bright
+Star Catalogue (5th edition, Hoffleit and Warren 1991, freely distributed by the Harvard-Smithsonian
+Center for Astrophysics): positions and magnitudes only. The star names and constellation figures in
+the tool are our own. The planets follow Paul Schlyter's published method ("How to compute
+planetary positions"), written afresh in `astro.lua`; checked against PyEphem to a fraction of a degree.
+
 **Making a timetable for Transit:** download the GTFS file (a zip) of your buses, trains or
 ferries, from the agency's own site or through a list such as the Mobility Database
 (https://mobilitydatabase.org), turn it into a timetable file and copy that to
@@ -174,5 +180,5 @@ adds two permissions: it may be linked with the Pico's Bluetooth and Wi-Fi libra
 **apps and plugins you make with it may have any licence**, also closed or paid ones.
 Contributions come under the same terms.
 The apps here are not covered by the second permission: a changed version of one stays under the
-GPL. Data made by others (Bible texts, map and dictionary data) keeps its own terms.
+GPL. Data made by others (Bible texts, map and dictionary data, Sky's star catalogue) keeps its own terms.
 The Browser contains Duktape (MIT licence, `crates/js/duktape/LICENSE.txt`).

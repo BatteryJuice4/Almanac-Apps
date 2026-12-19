@@ -33,6 +33,7 @@ wait 3000
 app sky
 wait 100
 key menu
+tap 60 8                    # Options
 tap 60 42                   # Preferences...
 wait 50
 check sky_prefs_$THEME

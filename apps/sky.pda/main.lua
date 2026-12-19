@@ -6,18 +6,30 @@
 -- (Preferences). The arrows (or left and right) change the day; a tap on the date goes
 -- back to today. Times are local; on a day the clocks change, they follow the offset at
 -- the moment shown. astro.lua has the formulas.
+--
+-- View > Star Chart shows the sky overhead at an hour (tonight's first dark hour when it
+-- opens by day): the horizon is the circle, north at the top and east at the left, as when
+-- you lie on your back with your head to the north. Stars to magnitude 4.5 (stars.lua, made
+-- by tools/mkstars.py), the five bright planets, the moon, our own figures for the
+-- constellations (Preferences); the arrows move an hour, up and down a day; a tap names
+-- what is under the pen and says where to look.
 
 local astro = require("astro")
+local stars = require("stars")
 local app = {}
 
 local C_PREV, C_DATE, C_NEXT = 1, 2, 3
-local M_TODAY, M_PREFS, M_ABOUT = 1, 2, 3
+local M_TODAY, M_PREFS, M_ABOUT, M_SUN, M_CHART = 1, 2, 3, 4, 5
 local SUN_H, CIVIL_H = -0.833, -6
 
 local W, H = 240, 240
 local day = 0          -- local day shown (days since 1970)
 local place = nil      -- {lat, lon, name}
 local info = {}        -- worked out for the day
+local view = "sun"     -- or "chart"
+local chart_t = 0      -- the chart's moment, UTC seconds
+local marks = {}       -- what the chart drew: {x, y, what}, for taps
+local draw_chart       -- below, with the chart's other functions
 
 local DAYS = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"}
 local MONTHS = {"January", "February", "March", "April", "May", "June", "July", "August",
@@ -198,6 +210,10 @@ end
 
 function app.draw()
   pda.fill_rect(0, 36, W, H - 36, pda.BG)
+  if place and view == "chart" then
+    draw_chart()
+    return
+  end
   if not place then
     pda.text(12, 70, "Where are you?", "bold")
     pda.text(12, 90, "Choose a home city in Settings,")
@@ -253,6 +269,189 @@ function app.draw()
   pda.text(tx, y + 36, table.concat(nx, "   "), "small")
 end
 
+-- ---- The star chart ---------------------------------------------------------------------------
+
+local WINDS = {"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W",
+               "WNW", "NW", "NNW"}
+
+local function wind(az) return WINDS[math.floor((az + 11.25) % 360 / 22.5) + 1] end
+
+local function chart_geometry()
+  local top = 38
+  local R = math.min(W // 2 - 6, (H - top) // 2 - 3)
+  return W // 2, top + (H - top) // 2, R
+end
+
+-- where (alt, az) lands on the chart: a stereographic map of the sky above the horizon
+local function project(alt, az, cx, cy, R)
+  local r = R * math.tan((90 - alt) * math.pi / 360)
+  local a = az * math.pi / 180
+  return math.floor(cx - r * math.sin(a) + 0.5), math.floor(cy - r * math.cos(a) + 0.5)
+end
+
+local function dotted(x0, y0, x1, y1, color)
+  local n = math.max(math.abs(x1 - x0), math.abs(y1 - y0))
+  for k = 0, n, 2 do
+    pda.pixel(x0 + (x1 - x0) * k // math.max(n, 1), y0 + (y1 - y0) * k // math.max(n, 1), color)
+  end
+end
+
+local function star_dot(x, y, mag, color)
+  if mag <= 0.5 then
+    pda.circle(x, y, 2, color)
+  elseif mag <= 1.5 then
+    pda.fill_rect(x - 1, y, 3, 1, color)
+    pda.fill_rect(x, y - 1, 1, 3, color)
+  elseif mag <= 2.5 then
+    pda.fill_rect(x, y, 2, 2, color)
+  else
+    pda.pixel(x, y, color)
+  end
+end
+
+-- Labels: each tries beside its object, then the other side, above and below, inside the
+-- circle and clear of those placed already; one that fits nowhere is left out.
+local placed = {}
+
+local function label(x, y, text, cx, cy, R, color, gap)
+  local tw, th = pda.text_width(text, "small"), 9
+  gap = gap or 4
+  local tries = {{x + gap, y - 4}, {x - gap - tw, y - 4}, {x - tw // 2, y - gap - th},
+                 {x - tw // 2, y + gap}}
+  for _, p in ipairs(tries) do
+    local lx, ly = p[1], p[2]
+    local inside = true
+    for _, c in ipairs({{lx, ly}, {lx + tw, ly}, {lx, ly + th}, {lx + tw, ly + th}}) do
+      if (c[1] - cx) ^ 2 + (c[2] - cy) ^ 2 > (R - 2) ^ 2 then inside = false break end
+    end
+    local clear = inside
+    for _, q in ipairs(placed) do
+      if not clear then break end
+      if lx < q[1] + q[3] and q[1] < lx + tw and ly < q[2] + q[4] and q[2] < ly + th then clear = false end
+    end
+    if clear then
+      placed[#placed + 1] = {lx - 1, ly, tw + 2, th}
+      pda.text(lx, ly, text, "small", color)
+      return
+    end
+  end
+end
+
+local function chart_title()
+  return short_date(chart_t) .. "  " .. clock(chart_t)
+end
+
+function draw_chart()
+  local cx, cy, R = chart_geometry()
+  local lat, lon, t = place.lat, place.lon, chart_t
+  local sky, ink = pda.TEXT, pda.BG -- a dark sky, light stars, in every theme
+  marks = {}
+  placed = {{cx - 4, cy - R + 2, 9, 9}, {cx - 4, cy + R - 12, 9, 9}, -- the compass points
+            {cx - R + 2, cy - 5, 9, 9}, {cx + R - 10, cy - 5, 9, 9}}
+  pda.circle(cx, cy, R, sky)
+  local S = stars.STARS
+  local pos = {}
+  for i = 1, #S // 3 do
+    local alt, az = astro.horizontal(t, S[i * 3 - 2] / 10, S[i * 3 - 1] / 10, lat, lon)
+    if alt > 0 then
+      local x, y = project(alt, az, cx, cy, R)
+      pos[i] = {x, y, alt, az}
+    end
+  end
+  if pda.setting("figures") ~= 2 then
+    for _, f in ipairs(stars.FIGURES) do
+      for k = 1, #f, 2 do
+        local a, b = pos[f[k]], pos[f[k + 1]]
+        if a and b then dotted(a[1], a[2], b[1], b[2], ink) end
+      end
+    end
+  end
+  for i = #S // 3, 1, -1 do -- faint first, so the bright ones are on top
+    local p = pos[i]
+    if p then
+      local mag = S[i * 3] / 10
+      star_dot(p[1], p[2], mag, ink)
+      marks[#marks + 1] = {p[1], p[2], i = i, mag = mag, alt = p[3], az = p[4]}
+    end
+  end
+  -- the moon, the planets and the sun on top
+  local bodies = {}
+  for i, name in ipairs(astro.PLANET_NAMES) do
+    local ra, dec = astro.planet(t, i)
+    bodies[#bodies + 1] = {name, ra, dec, 2}
+  end
+  local mra, mdec = astro.moon_equatorial(t)
+  bodies[#bodies + 1] = {"Moon", mra, mdec, 4}
+  local sra, sdec = astro.sun_equatorial(t)
+  bodies[#bodies + 1] = {"Sun", sra, sdec, 5}
+  for _, b in ipairs(bodies) do
+    local alt, az = astro.horizontal(t, b[2], b[3], lat, lon)
+    if alt > 0 then
+      local x, y = project(alt, az, cx, cy, R)
+      pda.circle(x, y, b[4] + 1, ink)
+      pda.circle(x, y, b[4] - 1, sky)
+      if b[1] == "Moon" then pda.circle(x, y, b[4] - 1, ink) end
+      marks[#marks + 1] = {x, y, body = b[1], alt = alt, az = az, size = b[4]}
+    end
+  end
+  for _, m in ipairs(marks) do
+    if m.body then label(m[1], m[2], m.body, cx, cy, R, ink, m.size + 3) end
+  end
+  if pda.setting("figures") == 2 then -- without figures, the bright stars' names
+    for i = 1, #S // 3 do
+      local p, name = pos[i], stars.NAMES[i]
+      if p and name and S[i * 3] <= 15 and p[3] > 5 then label(p[1], p[2], name, cx, cy, R, ink) end
+    end
+  else
+    for _, f in ipairs(stars.FIGURES) do
+      local p = f.label and pos[f.label]
+      if p and f.name ~= "" and p[3] > 5 then label(p[1], p[2], f.name, cx, cy, R, ink) end
+    end
+  end
+  -- the points of the compass, just inside the horizon
+  local function point(text, x, y) pda.text(x - pda.text_width(text, "small") // 2, y - 4, text, "small", ink) end
+  point("N", cx, cy - R + 7)
+  point("S", cx, cy + R - 7)
+  point("E", cx - R + 6, cy)
+  point("W", cx + R - 6, cy)
+  if astro.sun_altitude(t, lat, lon) > -0.833 then
+    pda.text(2, H - 12, "Daytime", "small")
+  end
+end
+
+-- the first dark hour of the evening when the sun is up now, else now
+local function chart_start()
+  local now = pda.now() - offset()
+  if astro.sun_altitude(now, place.lat, place.lon) < -6 then return now end
+  local z = today()
+  local t0 = z * 86400 - offset()
+  local c = astro.crossings(function(t) return astro.sun_altitude(t, place.lat, place.lon) end,
+                            -12, t0, t0 + 86400)
+  if c.set and c.set > now then
+    local loc = c.set + offset()
+    return (loc // 3600 + 1) * 3600 - offset()
+  end
+  return now
+end
+
+local function tap_chart(x, y)
+  local best, bd = nil, 100
+  for _, m in ipairs(marks) do
+    local d = (m[1] - x) ^ 2 + (m[2] - y) ^ 2
+    if m.body then d = d - 30 end -- the planets win a near tie
+    if d < bd then best, bd = m, d end
+  end
+  if not best then return end
+  local where = string.format("%d° up in the %s", math.floor(best.alt + 0.5), wind(best.az))
+  if best.body then
+    pda.status(best.body .. ": " .. where)
+  else
+    local name = stars.NAMES[best.i]
+    pda.status(name and (name .. ": " .. where) or
+               string.format("Magnitude %.1f star: %s", best.mag, where))
+  end
+end
+
 -- ---- Screens and events -----------------------------------------------------------------------
 
 local function show(z)
@@ -263,11 +462,22 @@ local function show(z)
   app.draw()
 end
 
+local function show_chart(t)
+  if not place then place = find_place() end
+  if not place then view = "sun" show(day) return end
+  view = "chart"
+  chart_t = t or chart_start()
+  pda.set(C_DATE, chart_title())
+  pda.draw_controls()
+  app.draw()
+end
+
 function app.start()
   local s = pda.API_REVISION >= 1 and pda.screen() or nil
   if s then W, H = s.width, s.height end
   pda.title("Sky")
   pda.menu{
+    {"View", {M_SUN, "Sun and Moon", "S"}, {M_CHART, "Star Chart", "C"}},
     {"Options", {M_TODAY, "Go to Today", "T"}, {M_PREFS, "Preferences...", "P"},
      {M_ABOUT, "About Sky"}},
   }
@@ -283,25 +493,47 @@ function app.start()
 end
 
 function app.control(id)
+  if view == "chart" then
+    if id == C_PREV then show_chart(chart_t - 3600)
+    elseif id == C_NEXT then show_chart(chart_t + 3600)
+    elseif id == C_DATE then show_chart(pda.now() - offset()) end -- back to now
+    return
+  end
   if id == C_PREV then show(day - 1)
   elseif id == C_NEXT then show(day + 1)
   elseif id == C_DATE then show(today()) end -- a tap on the date: back to today
 end
 
 function app.key(name)
+  if view == "chart" then
+    local step = (name == "left" and -3600) or (name == "right" and 3600) or
+                 (name == "up" and -86400) or (name == "down" and 86400)
+    if step then show_chart(chart_t + step) end
+    return
+  end
   if name == "left" or name == "up" then show(day - 1)
   elseif name == "right" or name == "down" then show(day + 1) end
 end
 
+function app.pen_down(x, y)
+  if view == "chart" and y > 36 then tap_chart(x, y) end
+end
+
 function app.menu(id)
-  if id == M_TODAY then
-    show(today())
+  if id == M_SUN then
+    view = "sun"
+    show(day)
+  elseif id == M_CHART then
+    show_chart()
+  elseif id == M_TODAY then
+    if view == "chart" then show_chart() else show(today()) end
   elseif id == M_PREFS then
     pda.settings_page()
-    show(day)
+    if view == "chart" then show_chart(chart_t) else show(day) end
   elseif id == M_ABOUT then
     pda.alert("About Sky", "Sun and moon times from the Astronomical Almanac's formulas: " ..
-              "within a minute or two for the sun, a few minutes for the moon. Version 1.0.")
+              "within a minute or two for the sun, a few minutes for the moon. Stars from the Yale " ..
+              "Bright Star Catalogue; planets from Paul Schlyter's formulas. Version 1.1.")
   end
 end
 
