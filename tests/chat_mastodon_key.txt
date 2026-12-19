@@ -179,7 +179,8 @@ tap 125 220                      # Forget...
 wait 100
 tap 50 220                       # Sign In Again
 wait 200
-nofile /sd/PDA/appdata/chat/key.txt
-filelacks /sd/PDA/appdata/chat/mastodon.txt sealed1:
 wait 300
+# (signing in starts at once, with a new key and no password; the old token is gone)
+filelacks /sd/PDA/appdata/chat/key.txt password
+filelacks /sd/PDA/appdata/chat/mastodon.txt token sealed1:
 check masto3_code2_$THEME
