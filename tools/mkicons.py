@@ -714,6 +714,32 @@ def inventory():
     return g
 
 
+def chat():
+    g = new()
+    # Two speech bubbles: a big one behind at the top left, a small one in front.
+    def bubble(x0, y0, x1, y1, tail_left):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                edge = y in (y0, y1) or x in (x0, x1)
+                corner = (x in (x0, x1)) and (y in (y0, y1))
+                if edge and not corner:
+                    px(g, x, y)
+        # the tail under it
+        for k in range(4):
+            tx = x0 + 4 + k if tail_left else x1 - 4 - k
+            px(g, tx, y1 + 1 + k if k < 3 else y1 + 3)
+    bubble(2, 4, 20, 16, True)
+    # the front bubble: its inside cleared first, then drawn
+    for y in range(13, 26):
+        for x in range(12, 30):
+            g[y][x] = 0
+    bubble(13, 14, 29, 24, False)
+    for x in (18, 21, 24):
+        px(g, x, 19)
+        px(g, x + 1, 19)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -756,4 +782,5 @@ write(os.path.join(apps, "medicines.pda", "icon.pbm"), medicines(), "Medicines")
 write(os.path.join(apps, "budget.pda", "icon.pbm"), budget(), "Budget")
 write(os.path.join(apps, "workouts.pda", "icon.pbm"), workouts(), "Workouts")
 write(os.path.join(apps, "inventory.pda", "icon.pbm"), inventory(), "Inventory")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory")
+write(os.path.join(apps, "chat.pda", "icon.pbm"), chat(), "Chat")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat")

@@ -204,6 +204,15 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   below `low`, views (all, low, warranties, a place), worth, the shopping list. Used by Inventory
   (`apps/inventory.pda`), which asks for records only when Shopping List adds to To Do.
 - A list's row menu opens on a hold inside a row: hold a row's middle in tests, not its top edge.
+- `crates/ircchat` (no device calls): IRC messages (`Message::parse`, `line`, which always puts text after
+  ':'), what the user types (`parse_input`: `/join`, `/me`...), and a `Session` (windows with lines, topic,
+  people, unread counts and mentions; `handle` a server line, `input` the user's, `restart` to reconnect
+  keeping the windows), `networks.txt`, and `render` (a window as the text view's markup, user text
+  escaped). Used by Chat (`apps/chat.pda`), tested against the simulator's `irc.test` (`os/sim/irc_fake.c`,
+  script `irc ...`). A script's `#` starts a comment anywhere on a line: type channels without it
+  (`/join help`, `irc say bob almanac ...`). Return in a field presses the form's default button (the
+  `BUTTON_DEFAULT` style), unless a word suggestion is showing; apps never see Return while a field has focus.
+  App files' names are at most 31 characters.
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

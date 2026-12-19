@@ -1,0 +1,16 @@
+# Chat networks (Almanac)
+
+== TestNet
+host irc.test
+port 6697
+tls yes
+nick ray
+name Ray Example
+join #almanac
+
+== Plain
+host irc.test
+port 6667
+tls no
+nick taken
+identify yes

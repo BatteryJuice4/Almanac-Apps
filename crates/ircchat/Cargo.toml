@@ -1,0 +1,13 @@
+[package]
+name = "ircchat"
+description = "IRC messages, commands and a session's windows for the Chat card app"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+days = { path = "../days" }
+
+# Its own workspace: the apps use it by path.
+[workspace]

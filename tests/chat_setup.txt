@@ -1,0 +1,39 @@
+# themes: both
+# Chat with no networks: making one (a plain connection, a nickname someone has, NickServ),
+# the network question refused then allowed, the taken nick changed, NickServ's answer.
+settime 2026-12-19T20:15
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+wait 100
+app chat
+wait 200
+check chat_none_$THEME
+tap 15 235                       # New
+wait 200
+type Plain
+tap 150 58
+type irc.test
+tap 100 82                       # the port
+type \b\b\b\b6667
+tap 140 82                       # not secure
+tap 150 106
+type taken
+tap 150 154
+type almanac help
+tap 110 178                      # identify with NickServ
+wait 100
+check chat_edit_$THEME
+tap 10 235                       # OK
+wait 200
+check chat_list_$THEME
+tap 60 25                        # connect: the password asked
+wait 200
+check chat_password_$THEME
+type secret\n
+wait 200
+tap 90 220                       # Don't Allow the network
+wait 300
+check chat_refused_$THEME
+filehas /sd/PDA/appdata/chat/networks.txt == Plain\nhost irc.test\nport 6667\ntls no\nnick taken\nidentify yes\njoin #almanac #help\n

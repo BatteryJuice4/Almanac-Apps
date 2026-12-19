@@ -1,0 +1,98 @@
+# themes: both
+# Chat (apps/chat.pda, Rust): the simulator's irc.test (sim/irc_fake.c). The networks, a
+# secure connection (Allow asked once) that joins #almanac, talking, a mention that sounds,
+# another channel, a private talk opened from People, /commands, and leaving.
+settime 2026-12-19T09:00
+copydir @HERE@/tests/data/chat /sd/PDA/appdata/chat
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+wait 100
+app chat
+wait 200
+check chat_networks_$THEME
+tap 60 25                        # TestNet: connect
+wait 100
+tap 30 220                       # Allow
+wait 300
+check chat_joined_$THEME         # #almanac: its topic, three people
+irc asked NICK ray
+irc asked USER ray 0 * :Ray Example
+irc asked JOIN
+type hello everyone\n
+wait 200
+check chat_said_$THEME           # alice answers: a mention, in bold
+irc asked PRIVMSG
+irc say bob almanac Has anyone tried the *new* Maps [routes]?
+irc act bob almanac waves
+wait 100
+check chat_bob_$THEME            # marks shown as typed; an action in italics
+type /join help\n
+wait 200
+check chat_help_$THEME           # the other channel shown
+irc say alice almanac ray: are you there?
+wait 100
+tap 60 25                        # the windows: the first channel marked
+wait 200
+check chat_windows_$THEME
+tap 60 47                        # back to the first channel: read now
+wait 200
+tap 215 30                       # People
+wait 200
+check chat_people_$THEME
+type ali
+wait 100
+tap 60 60                        # alice: a private talk
+wait 200
+type psst, a question\n
+wait 200
+check chat_private_$THEME        # she says it back; sounded as a private message
+irc asked PRIVMSG alice :psst, a question
+type /nick raymond\n
+wait 100
+type /whois bob\n
+wait 100
+type /frobnicate\n
+wait 100
+check chat_commands_$THEME       # a new nick, who bob is, a command it does not know
+irc ping
+wait 100
+irc asked PONG irc.test
+tap 60 25
+wait 200
+tap 60 31                        # the server's window
+wait 200
+check chat_server_$THEME         # the welcome, the message of the day
+irc drop
+wait 200
+check chat_dropped_$THEME        # offline
+key menu
+wait 200
+check chat_menu_$THEME
+tap 40 93                        # Reconnect: the windows stay, the channels are joined again
+wait 300
+irc asked JOIN
+tap 60 25
+wait 200
+check chat_rejoined_$THEME       # still the server window, the channels back
+tap 60 47                        # the first channel
+wait 200
+type /quit Bye for now\n
+wait 200
+check chat_quit_$THEME           # offline, its lines kept
+irc asked QUIT :Bye for now
+key menu
+wait 200
+tap 40 29                        # Networks
+wait 200
+check chat_back_$THEME
+tap 60 41                        # Plain: another network (the windows start afresh)
+wait 200
+type secret\n                    # NickServ's password
+wait 300
+check chat_taken_$THEME          # "taken" is in use: taken_; NickServ says yes
+irc asked NICK taken_
+irc asked PRIVMSG NickServ :IDENTIFY secret
+filehas /sd/PDA/appdata/chat/testnet-almanac-2612.txt 2026-12-19\s09:00\s<alice>\shi\sray!\n2026-12-19\s09:00\s<bob>\sHas\sanyone
+filehas /sd/PDA/appdata/chat/testnet-alice-2612.txt <ray>\spsst,\sa\squestion\n

@@ -1,0 +1,15 @@
+{
+  "name": "Chat",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Communication"],
+  "screen": "any",
+  "net": true,
+  "settings": [
+    {"key": "times", "label": "Times beside messages", "type": "choice", "items": ["Shown", "Hidden"], "default": 0},
+    {"key": "sound", "label": "Sound for mentions", "type": "choice", "items": ["On", "Off"], "default": 0},
+    {"key": "logs", "label": "Keep logs", "type": "choice", "items": ["No", "Yes"], "default": 0}
+  ],
+  "native": "app.bin"
+}
