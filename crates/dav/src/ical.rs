@@ -116,6 +116,8 @@ pub struct Todo {
     pub due: Option<String>,
     /// An iCalendar rule as it is, "FREQ=WEEKLY;INTERVAL=2".
     pub repeat: Option<String>,
+    /// The item it is a sub-item of (its id), sent as RELATED-TO (Desktop's dav.cpp too).
+    pub parent: Option<String>,
     pub private: bool,
     /// "2026-12-09T09:00:00Z".
     pub changed: Option<String>,
@@ -218,6 +220,7 @@ pub fn todo_from_json(s: &str) -> Option<Todo> {
                     "text" => t.text = v,
                     "due" => t.due = Some(v),
                     "repeat" if !v.is_empty() => t.repeat = Some(v),
+                    "parent" if !v.is_empty() => t.parent = Some(v),
                     "changed" => t.changed = Some(v),
                     _ => {}
                 }
@@ -300,6 +303,9 @@ pub fn todo_to_json(t: &Todo) -> String {
     if let Some(r) = &t.repeat {
         s.push_str(&format!(", \"repeat\": \"{}\"", json_escape(r)));
     }
+    if let Some(p) = &t.parent {
+        s.push_str(&format!(", \"parent\": \"{}\"", json_escape(p)));
+    }
     if t.private {
         s.push_str(", \"private\": true");
     }
@@ -359,6 +365,10 @@ pub fn todo_to_vtodo(t: &Todo, now: &str) -> String {
         let r: String = r.chars().filter(|c| !c.is_control()).collect();
         s.push_str(&format!("RRULE:{}\r\n", r));
     }
+    if let Some(p) = &t.parent {
+        let p: String = p.chars().filter(|c| !c.is_control()).collect();
+        s.push_str(&format!("RELATED-TO;RELTYPE=PARENT:{}\r\n", p));
+    }
     if t.private {
         s.push_str("CLASS:PRIVATE\r\n");
     }
@@ -411,6 +421,14 @@ pub fn vtodo_to_todo(ics: &str) -> Option<Todo> {
             }
             "RRULE" if !v.trim().is_empty() => t.repeat = Some(v.trim().to_string()),
             "CLASS" => t.private = !v.eq_ignore_ascii_case("PUBLIC"),
+            // a sub-item: RELATED-TO's RELTYPE is PARENT when not given (RFC 5545 3.2.15)
+            "RELATED-TO" if t.parent.is_none() && !v.trim().is_empty() => {
+                let up = l.to_ascii_uppercase();
+                let head = up.split(':').next().unwrap_or("");
+                if !head.contains("RELTYPE=CHILD") && !head.contains("RELTYPE=SIBLING") {
+                    t.parent = Some(v.trim().to_string());
+                }
+            }
             "CONTACT" if t.contact.is_none() && !v.trim().is_empty() => {
                 let uid = l.split_once("X-ALMANAC-UID=\"").and_then(|(_, r)| r.split_once('"'));
                 t.contact = Some((uid.map_or(String::new(), |(u, _)| u.to_string()), unescape_text(v)));
@@ -459,6 +477,15 @@ mod tests {
         let v = todo_to_vtodo(&todo_from_json(j).unwrap(), "20261209T100000Z");
         assert!(v.contains("CONTACT;X-ALMANAC-UID=\"ada:1\":Ada\\, \"O\"\r\n"), "{v}");
         assert_eq!(todo_to_json(&vtodo_to_todo(&v).unwrap()), j);
+        // a sub-item's parent, both ways; a child or sibling link is not one
+        let j = r#"{"id": "t4", "text": "Stamps", "done": false, "priority": 3, "parent": "t1"}"#;
+        let v = todo_to_vtodo(&todo_from_json(j).unwrap(), "20261209T100000Z");
+        assert!(v.contains("RELATED-TO;RELTYPE=PARENT:t1\r\n"), "{v}");
+        assert_eq!(todo_to_json(&vtodo_to_todo(&v).unwrap()), j);
+        let plain = v.replace("RELATED-TO;RELTYPE=PARENT:", "RELATED-TO:");
+        assert_eq!(vtodo_to_todo(&plain).unwrap().parent.as_deref(), Some("t1"));
+        let child = v.replace("RELTYPE=PARENT", "RELTYPE=CHILD");
+        assert_eq!(vtodo_to_todo(&child).unwrap().parent, None);
         let odd = r#"{"contact": {"x": [1, {"a": "}"}], "name": "Bo"}, "text": "Ring", "private": true}"#;
         let t = todo_from_json(odd).unwrap();
         assert_eq!((t.contact, t.private, t.text.as_str()), (Some((String::new(), "Bo".to_string())), true, "Ring"));
