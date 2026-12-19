@@ -6,7 +6,9 @@ use alloc::vec::Vec;
 
 use crate::geo::TILE_SHIFT;
 
-pub const HEADER_LEN: usize = 96;
+/// The header's length in version 3 (versions 1 and 2: 96 bytes; read 128, files are bigger).
+pub const HEADER_LEN: usize = 128;
+const HEADER_LEN_V2: usize = 96;
 pub const INDEX_ENTRY: usize = 20;
 pub const SEARCH_ENTRY: usize = 16;
 
@@ -33,18 +35,27 @@ pub struct Header {
     pub tile_min: (u32, u32),
     pub tile_max: (u32, u32),
     pub title: String,
+    /// The road graph for routes (version 3; zero before): the directory's offset and
+    /// entries, the nodes in all, and the road shapes' offset and length.
+    pub road_dir_off: u32,
+    pub road_tiles: u32,
+    pub road_nodes: u32,
+    pub shapes_off: u32,
+    pub shapes_len: u32,
 }
 
 impl Header {
     /// None if it is not a map file (or a newer one).
     pub fn parse(b: &[u8]) -> Option<Header> {
-        if b.len() < HEADER_LEN || &b[..6] != b"ALMAP\0" {
+        if b.len() < HEADER_LEN_V2 || &b[..6] != b"ALMAP\0" {
             return None;
         }
         let version = u16::from_le_bytes([b[6], b[7]]);
-        if version != 1 && version != 2 {
-            return None; /* 2: names and title in UTF-8, else the same */
+        // 2: names and title in UTF-8; 3: the road graph too
+        if !(1..=3).contains(&version) || (version == 3 && b.len() < HEADER_LEN) {
+            return None;
         }
+        let road = |i| if version >= 3 { u32_at(b, i) } else { 0 };
         let deg = |i| i32_at(b, i) as f64 / 1e7;
         let t = &b[68..96];
         let end = t.iter().position(|c| *c == 0).unwrap_or(t.len());
@@ -60,6 +71,11 @@ impl Header {
             tile_min: (u32_at(b, 52), u32_at(b, 56)),
             tile_max: (u32_at(b, 60), u32_at(b, 64)),
             title: String::from_utf8_lossy(&t[..end]).into_owned(),
+            road_dir_off: road(96),
+            road_tiles: road(100),
+            road_nodes: road(104),
+            shapes_off: road(108),
+            shapes_len: road(112),
         })
     }
 
@@ -283,11 +299,16 @@ mod tests {
         assert!(kept == f, "tests/data/maps/device/maps/hedgely.map is stale: run tools/mkmap.py again");
         let h = Header::parse(&f).unwrap();
         assert_eq!(h.title, "Hedgely");
-        assert_eq!(h.version, 2);
+        assert_eq!(h.version, 3);
+        assert!(h.road_tiles > 0 && h.road_nodes > 0 && h.shapes_len > 0);
         let mut old = f.clone();
-        old[6] = 1; // version 1 files (ASCII names) still open
+        old[6] = 2; // version 2 files (no roads) still open, with only 96 bytes of header
+        assert_eq!(Header::parse(&old[..96]).map(|h| (h.version, h.road_tiles)), Some((2, 0)));
+        old[6] = 1; // and version 1 files (ASCII names)
         assert_eq!(Header::parse(&old).map(|h| h.version), Some(1));
-        old[6] = 3; // a newer one does not
+        old[6] = 3;
+        assert!(Header::parse(&old[..96]).is_none()); // version 3 needs its whole header
+        old[6] = 4; // a newer one does not
         assert!(Header::parse(&old).is_none());
         assert!((h.bbox[0] - 51.75).abs() < 1e-6 && (h.bbox[1] + 1.25).abs() < 1e-6);
         let idx = parse_index(&f[h.index_off as usize..h.index_off as usize + h.tiles as usize * INDEX_ENTRY]);

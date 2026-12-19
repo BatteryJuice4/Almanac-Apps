@@ -8,10 +8,11 @@ Use a city- or county-sized extract (BBBike's city extracts, or a Geofabrik regi
 down with --bbox): every node is held in memory. Map data is (c) OpenStreetMap
 contributors, under the ODbL: the file records that, and the app shows it.
 
-The file (all numbers little-endian; "ALMAP" version 2; read by crates/omap):
+The file (all numbers little-endian; "ALMAP" version 3; read by crates/omap):
 
-  Header, 96 bytes:
-    0   "ALMAP\\0" and u16 version (2; version 1 is the same with ASCII names and title)
+  Header, 128 bytes (96 in versions 1 and 2, which have no roads for routes):
+    0   "ALMAP\\0" and u16 version (3; version 2 is the same without the road graph and
+        its header fields, version 1 also with ASCII names and title)
     8   u32 flags (0)
     12  i32 south, west, north, east (degrees x 1e7)
     28  u32 tile count, u32 offset of the tile index
@@ -19,6 +20,10 @@ The file (all numbers little-endian; "ALMAP" version 2; read by crates/omap):
     44  u32 offset of the search table, u32 its entries
     52  u32 first tile x, first tile y, last tile x, last tile y
     68  28 bytes: the title (UTF-8, NUL-padded, cut between characters)
+    96  u32 offset of the road directory, u32 its entries (road tiles)
+    104 u32 road nodes in all
+    108 u32 offset of the road shapes, u32 their length
+    116 12 bytes 0
   Tile index: per tile, sorted by (y, x): u32 x, u32 y, u32 offset, u32 length, u32
     the length of its first part (the features shown below zoom 14).
   Tiles: the map is cut into zoom-14 Web Mercator tiles. A tile is a run of features,
@@ -36,6 +41,18 @@ The file (all numbers little-endian; "ALMAP" version 2; read by crates/omap):
     compares them: search_key below): u32 name offset, u32 x,
     u32 y, u8 kind, 3 bytes 0. A street is listed once per stretch (pieces of the same
     name within 300 m count as one).
+
+  Road directory: per road tile, sorted by (y, x): u32 x, u32 y, u32 offset, u32 length,
+    u32 the number of its first node. Nodes are numbered in this order, so a node's tile
+    is found from its number.
+  Road tiles: the junctions and road ends in a zoom-14 tile: varint node count; per node
+    u16 x, u16 y from the tile's corner, varint edge count, and per edge (a road from it
+    to the next junction): varint the other node's number, varint its shape's offset in
+    the road shapes, varint metres, u8 kind (as above), u8 flags (1 cars may go this way,
+    2 people on foot may, 4 the shape runs the other way), varint name offset + 1 (0
+    none). A road is an edge at each end (one-way streets allow cars one way only).
+  Road shapes: per road between junctions: varint point count, varint x, varint y of the
+    first point, then zigzag varint dx, dy, in world units, from end to end.
 
 Kinds: 1 motorway, 2 trunk, 3 primary, 4 secondary, 5 tertiary, 6 street, 7 service road,
 8 path, 9 railway, 10 river, 11 stream, 20 water, 21 park, 22 wood, 23 building,
@@ -62,6 +79,9 @@ ROADS = {
     "path": (8, 15), "cycleway": (8, 15), "bridleway": (8, 15), "steps": (8, 16),
     "track": (8, 15),
 }
+# Who may use a road: (cars, people on foot); access tags below change it.
+FOOT_ONLY = {"pedestrian", "footway", "path", "cycleway", "bridleway", "steps", "track"}
+
 PLACES = {"city": (40, 10), "town": (40, 11), "village": (41, 13), "suburb": (41, 13),
           "hamlet": (42, 14), "neighbourhood": (42, 15), "quarter": (42, 14)}
 
@@ -304,6 +324,108 @@ def way_kind(tags, closed):
     return None
 
 
+def road_access(tags):
+    """(kind, cars forwards, cars backwards, on foot) for a road, or None."""
+    hw = tags.get("highway")
+    if hw not in ROADS or tags.get("area") == "yes":
+        return None
+    car = hw not in FOOT_ONLY
+    foot = hw not in ("motorway", "motorway_link")
+    if tags.get("access") in ("no", "private"):
+        car = foot = False
+    mv = tags.get("motor_vehicle", tags.get("motorcar"))
+    if mv in ("no", "private"):
+        car = False
+    elif mv in ("yes", "designated", "permissive", "destination"):
+        car = True
+    ft = tags.get("foot")
+    if ft in ("no", "private"):
+        foot = False
+    elif ft in ("yes", "designated", "permissive"):
+        foot = True
+    fwd = bwd = car
+    ow = tags.get("oneway")
+    implied = hw == "motorway" or tags.get("junction") in ("roundabout", "circular")
+    if ow in ("yes", "true", "1") or (implied and ow != "no"):
+        bwd = False
+    elif ow == "-1":
+        fwd = False
+    if not (car or foot):
+        return None
+    return ROADS[hw][0], fwd, bwd, foot
+
+
+def road_graph(nodes, ways, inside, name_off):
+    """The road directory, road tiles and road shapes (see the top), and the node count."""
+    roads = []
+    use = {}
+    for wid, refs, tags in ways:
+        acc = road_access(tags)
+        refs = [r for r in refs if r in nodes]
+        if not acc or len(refs) < 2 or not any(inside(*nodes[r]) for r in refs):
+            continue
+        nm = clean_name(tags.get("name") or tags.get("ref") or "")
+        roads.append((refs, acc, nm))
+        for r in refs:
+            use[r] = use.get(r, 0) + 1
+        use[refs[0]] += 1
+        use[refs[-1]] += 1
+    # a junction: where roads meet, or a road ends
+    joints = {r for r, n in use.items() if n >= 2}
+    xy = {r: project(*nodes[r]) for r in joints}
+    order = sorted(joints, key=lambda r: (xy[r][1] >> TILE_SHIFT, xy[r][0] >> TILE_SHIFT, xy[r][1], xy[r][0]))
+    number = {r: i for i, r in enumerate(order)}
+    edges = {r: [] for r in joints}
+    shapes = bytearray()
+    for refs, (kind, fwd, bwd, foot), nm in roads:
+        start = 0
+        for i in range(1, len(refs)):
+            if refs[i] not in joints:
+                continue
+            a, b = refs[start], refs[i]
+            pts = [project(*nodes[r]) for r in refs[start:i + 1]]
+            start = i
+            if a == b and len(pts) <= 2:
+                continue
+            metres = 0.0
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                metres += math.hypot(x1 - x0, y1 - y0) * meters_per_unit((y0 + y1) / 2)
+            pts = simplify(pts, 16)
+            off = len(shapes)
+            put_varint(shapes, len(pts))
+            put_varint(shapes, pts[0][0])
+            put_varint(shapes, pts[0][1])
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                put_zz(shapes, x1 - x0)
+                put_zz(shapes, y1 - y0)
+            name = name_off(nm) + 1 if nm else 0
+            m = max(1, int(round(metres)))
+            for frm, to, cars, rev in ((a, b, fwd, 0), (b, a, bwd, 4)):
+                flags = (1 if cars else 0) | (2 if foot else 0)
+                if flags:
+                    edges[frm].append((number[to], off, m, kind, flags | rev, name))
+    directory = []  # (tile, its bytes, its first node's number); main() lays them out
+    tiles = {}
+    for r in order:
+        tiles.setdefault((xy[r][0] >> TILE_SHIFT, xy[r][1] >> TILE_SHIFT), []).append(r)
+    tile_order = sorted(tiles, key=lambda t: (t[1], t[0]))
+    for t in tile_order:
+        block = bytearray()
+        put_varint(block, len(tiles[t]))
+        for r in tiles[t]:
+            x, y = xy[r]
+            block += struct.pack("<2H", x - (t[0] << TILE_SHIFT), y - (t[1] << TILE_SHIFT))
+            put_varint(block, len(edges[r]))
+            for to, off, m, kind, flags, name in edges[r]:
+                put_varint(block, to)
+                put_varint(block, off)
+                put_varint(block, m)
+                block += bytes((kind, flags))
+                put_varint(block, name)
+        directory.append((t, block, number[tiles[t][0]]))
+    return directory, shapes, len(order)
+
+
 def area_zoom(pts, base):
     """Min zoom of an area by its size: big areas show sooner."""
     a = 0
@@ -481,6 +603,8 @@ def main():
             continue
         kept.append((nm, kind, (x, y)))
 
+    road_tiles, shapes, road_nodes = road_graph(nodes, ways, inside, name_off)
+
     order = sorted(tiles, key=lambda t: (t[1], t[0]))
     title = a.title or a.out.rsplit("/", 1)[-1].rsplit(".", 1)[0]
     lats = [n[0] for n in nodes.values() if inside(*n)]
@@ -488,7 +612,7 @@ def main():
     bbox = box or [min(lats), min(lons), max(lats), max(lons)]
 
     body, index = bytearray(), bytearray()
-    head_len = 96
+    head_len = 128
     index_off = head_len
     data_off = index_off + 20 * len(order)
     for t in order:
@@ -500,17 +624,26 @@ def main():
     stab = bytearray()
     for nm, kind, (x, y) in kept:
         stab += struct.pack("<3IB3x", name_at[nm], x, y, kind)
+    road_dir_off = search_off + len(stab)
+    blocks_off = road_dir_off + 20 * len(road_tiles)
+    road_dir, blocks = bytearray(), bytearray()
+    for (tx, ty), block, first in road_tiles:
+        road_dir += struct.pack("<5I", tx, ty, blocks_off + len(blocks), len(block), first)
+        blocks += block
+    shapes_off = blocks_off + len(blocks)
     txs, tys = [t[0] for t in order], [t[1] for t in order]
-    head = struct.pack("<6sHI4i2I2I2I4I", b"ALMAP\0", 2, 0,
+    head = struct.pack("<6sHI4i2I2I2I4I", b"ALMAP\0", 3, 0,
                        *(int(round(v * 1e7)) for v in bbox),
                        len(order), index_off, names_off, len(names), search_off, len(kept),
                        min(txs), min(tys), max(txs), max(tys))
     head += utf8_cut(clean_name(title), 27).ljust(28, b"\0")
+    head += struct.pack("<5I12x", road_dir_off, len(road_tiles), road_nodes, shapes_off, len(shapes))
     assert len(head) == head_len
+    data = head + index + body + names + stab + road_dir + blocks + shapes
     with open(a.out, "wb") as f:
-        f.write(head + index + body + names + stab)
-    print("mkmap: %s: %d features, %d tiles, %d names in the search, %d KB" % (
-        a.out, len(feats), len(order), len(kept), (len(head) + len(index) + len(body) + len(names) + len(stab)) // 1024))
+        f.write(data)
+    print("mkmap: %s: %d features, %d tiles, %d names in the search, %d road junctions, %d KB" % (
+        a.out, len(feats), len(order), len(kept), road_nodes, len(data) // 1024))
 
 
 if __name__ == "__main__":

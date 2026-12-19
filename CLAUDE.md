@@ -54,11 +54,15 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `tools/mkmap.py`, which is the only writer), `canvas.rs` (1-bit drawing: bands, filled
   polygons with patterns; every line is clipped to one box so a road's edge and middle
   stay parallel), `render.rs` (a view drawn into a canvas, labels kept apart; names come
-  through a lookup so the app reads them from the card as needed), `gpx.rs`. Used by
+  through a lookup so the app reads them from the card as needed), `gpx.rs`, `route.rs`
+  (2026-12-18: the road graph a tile at a time, the nearest usable road to a point, A* by
+  time on foot / by bicycle / by car with a cap on junctions settled, steps with turns). Used by
   Maps (`apps/maps.pda`, revision 32's `fs::documents`/`read_document`; its files at the
   top of `lib.rs`). The map file is the app's own format: change it with a new version
   number and keep reading the older ones. Version 2 (2026-12-10) stores names and title
-  in UTF-8 (version 1: ASCII); search ignores case and accents. Test town: `tests/data/maps/` (`mkhedgely.py`).
+  in UTF-8 (version 1: ASCII); search ignores case and accents. Version 3 (2026-12-18)
+  adds the road graph (junctions per tile, edges with metres, kind, access and name, and
+  their shapes) and a 128-byte header. Test town: `tests/data/maps/` (`mkhedgely.py`).
 - `crates/sowing` (Mancala's rules, no device calls: sowing past the other store, extra
   turns, captures, the end, and a small alpha-beta engine). Used by Mancala
   (`apps/mancala.pda`).

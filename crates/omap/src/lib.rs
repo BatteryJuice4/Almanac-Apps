@@ -7,6 +7,7 @@
 //! - `canvas`: a 1-bit picture with thick lines, patterned areas and dots
 //! - `render`: a map view drawn into a canvas, with labels placed so they don't overlap
 //! - `gpx`: the points of a GPX track
+//! - `route`: the quickest way along the roads on foot, by bicycle or by car, with steps
 #![no_std]
 
 extern crate alloc;
@@ -18,3 +19,4 @@ pub mod file;
 pub mod geo;
 pub mod gpx;
 pub mod render;
+pub mod route;

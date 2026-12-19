@@ -5,10 +5,13 @@
 //! it). Drag to move, + and - (or the up and down buttons) to zoom, tap a spot for its
 //! position. Find searches the map's names; GPS shows where the device is with the GPS
 //! module; Show Track draws one of the GPS app's tracks; Places keeps marked spots;
-//! Measure adds up a line of taps.
+//! Measure adds up a line of taps. Directions finds the quickest way along the roads from
+//! the GPS position (or a spot chosen with Start From Here) to the spot tapped, on foot,
+//! by bicycle or by car, with its steps (maps made by mkmap.py 1.1 and later: version 3).
 //!
 //! The app's files:
-//! - `state.txt`: the map open, a tab, the middle (world units x and y), a tab, the zoom
+//! - `state.txt`: the map open, a tab, the middle (world units x and y), a tab, the zoom,
+//!   a tab, the travel mode for directions (0 on foot, 1 by bicycle, 2 by car)
 //! - `places.txt`: a place a line: latitude and longitude (degrees x 10^7), tabs, its name
 #![no_std]
 
@@ -28,6 +31,7 @@ use omap::canvas::{Canvas, Fill};
 use omap::file::{self, kind, Header, TileRef, HEADER_LEN, INDEX_ENTRY, SEARCH_ENTRY};
 use omap::geo;
 use omap::render::{self, View, ZOOM_MAX, ZOOM_MIN};
+use omap::route::{self, Mode, Roads, Route, RouteError};
 
 const B_IN: u16 = 1;
 const B_OUT: u16 = 2;
@@ -44,6 +48,10 @@ const M_HIDE_TRACK: u16 = 5;
 const M_MARK: u16 = 6;
 const M_PLACES: u16 = 7;
 const M_ABOUT: u16 = 8;
+const M_DIRECTIONS: u16 = 9;
+const M_START: u16 = 10;
+const M_STEPS: u16 = 11;
+const M_CLEAR_ROUTE: u16 = 12;
 
 /// Tiles kept in memory.
 const CACHE: usize = 32;
@@ -62,6 +70,15 @@ fn read_doc(kind: DocKind, name: &str, off: u32, len: usize) -> Option<Vec<u8>> 
     }
     buf.truncate(got);
     Some(buf)
+}
+
+/// The open map file, read a piece at a time (for its roads).
+struct DocSource<'a>(&'a str);
+
+impl route::Source for DocSource<'_> {
+    fn read(&mut self, off: u32, len: u32) -> Option<Vec<u8>> {
+        read_doc(DocKind::Map, self.0, off, len as usize)
+    }
 }
 
 /// The open map's tiles, read from the card and kept for a while.
@@ -121,6 +138,8 @@ struct MapFile {
     head: Header,
     tiles: Tiles,
     names: Names,
+    /// Its roads, read when directions are first asked for.
+    roads: Option<Roads>,
 }
 
 struct Place {
@@ -149,6 +168,10 @@ struct Maps {
     measure: Vec<(i64, i64)>,
     places: Vec<Place>,
     query: String,
+    /// Directions: the start chosen (else the GPS position), the way found, the mode.
+    route_from: Option<(i64, i64)>,
+    route: Option<Route>,
+    mode: usize,
 }
 
 fn measure_text(f: render::Font, s: &str) -> (i32, i32) {
@@ -226,6 +249,25 @@ impl Maps {
         };
         let o = &mut self.over;
         o.clear();
+        if let Some(r) = &self.route {
+            // along the roads solid, to and from them dotted
+            let scr: Vec<(i32, i32)> = r.points.iter().map(|p| self.view.to_screen(*p)).collect();
+            let (a, b) = (r.lead_in as usize, scr.len() - r.lead_out as usize);
+            if b > a {
+                o.polyline(&scr[a..b], 4, Fill::Solid, 0);
+            }
+            if r.lead_in {
+                o.line(scr[0], scr[1], 2, Fill::Solid, 3);
+            }
+            if r.lead_out && scr.len() >= 2 {
+                o.line(scr[scr.len() - 2], scr[scr.len() - 1], 2, Fill::Solid, 3);
+            }
+        }
+        if let Some(p) = self.route_from {
+            let (x, y) = self.view.to_screen(p);
+            o.disc(x, y, 5, Fill::Solid);
+            o.disc(x, y, 3, Fill::Clear);
+        }
         let scr: Vec<(i32, i32)> = self.track.iter().map(|p| self.view.to_screen(*p)).collect();
         o.polyline(&scr, 3, Fill::Solid, 0);
         if !self.measure.is_empty() {
@@ -301,15 +343,17 @@ impl Maps {
         self.view.cx = cx;
         self.view.cy = cy;
         self.view.zoom = 15;
-        self.map = Some(MapFile { file: file.to_string(), head, tiles, names });
+        self.map = Some(MapFile { file: file.to_string(), head, tiles, names, roads: None });
         self.mark = None;
         self.measure.clear();
+        self.route = None;
+        self.route_from = None;
         true
     }
 
     fn save_state(&self) {
         if let Some(m) = &self.map {
-            let _ = fs::write("state.txt", format!("{}\t{}\t{}\t{}\n", m.file, self.view.cx, self.view.cy, self.view.zoom));
+            let _ = fs::write("state.txt", format!("{}\t{}\t{}\t{}\t{}\n", m.file, self.view.cx, self.view.cy, self.view.zoom, self.mode));
         }
     }
 
@@ -470,9 +514,19 @@ impl Maps {
             return dialog::status(Some("That track has no points yet."), 0);
         }
         self.track = pts.iter().map(|p| geo::project(p.0, p.1)).collect();
-        // fit it in the view
-        let (x0, x1) = (self.track.iter().map(|p| p.0).min().unwrap_or(0), self.track.iter().map(|p| p.0).max().unwrap_or(0));
-        let (y0, y1) = (self.track.iter().map(|p| p.1).min().unwrap_or(0), self.track.iter().map(|p| p.1).max().unwrap_or(0));
+        let track = core::mem::take(&mut self.track);
+        self.fit(&track);
+        self.track = track;
+        self.draw_map();
+        self.save_state();
+        let len = geo::distance_text(path_length(&self.track));
+        self.status(&format!("{}: {}", name.as_deref().unwrap_or("Track"), len));
+    }
+
+    /// Moves the view to show a line of points whole.
+    fn fit(&mut self, pts: &[(i64, i64)]) {
+        let (x0, x1) = (pts.iter().map(|p| p.0).min().unwrap_or(0), pts.iter().map(|p| p.0).max().unwrap_or(0));
+        let (y0, y1) = (pts.iter().map(|p| p.1).min().unwrap_or(0), pts.iter().map(|p| p.1).max().unwrap_or(0));
         self.view.cx = (x0 + x1) / 2;
         self.view.cy = (y0 + y1) / 2;
         self.view.zoom = ZOOM_MIN;
@@ -484,10 +538,106 @@ impl Maps {
             }
         }
         self.follow = false;
+    }
+
+    /// Route ▸ Start From Here: the spot tapped (or the middle) starts the next directions.
+    fn start_here(&mut self) {
+        if self.map.is_none() {
+            return;
+        }
+        let p = self.mark.unwrap_or((self.view.cx, self.view.cy));
+        self.route_from = Some(p);
+        self.route = None;
+        self.mark = None;
+        self.draw_map();
+        self.status("Start set");
+    }
+
+    /// Route ▸ Directions to Here: the quickest way to the spot tapped.
+    fn directions(&mut self) {
+        let Some(to) = self.mark else {
+            return dialog::status(Some("Tap where to go first."), 0);
+        };
+        let Some(from) = self.route_from.or(self.pos) else {
+            pda::alert(
+                AlertKind::Info,
+                "Directions",
+                "Where from? Turn on the GPS, or tap where to start and choose Route, Start From Here.",
+                "OK",
+            );
+            return;
+        };
+        let rows: Vec<String> = Mode::ALL.iter().map(|m| {
+            let w = m.words();
+            let mut c = w.chars();
+            c.next().map_or(String::new(), |f| f.to_uppercase().collect::<String>() + c.as_str())
+        }).collect();
+        let Some(mode) = dialog::choose("Directions", &rows, Some(self.mode)) else { return };
+        self.mode = mode;
+        let Some(m) = self.map.as_mut() else { return };
+        let mut src = DocSource(&m.file);
+        if m.roads.is_none() {
+            match Roads::open(&m.head, &mut src) {
+                Ok(r) => m.roads = Some(r),
+                Err(RouteError::NoRoads) => {
+                    pda::alert(AlertKind::Error, "Directions", "This map has no roads for directions. Make it again with the newest mkmap tool.", "OK");
+                    return;
+                }
+                Err(_) => return dialog::status(Some("The map could not be read."), 0),
+            }
+        }
+        dialog::status(Some("Finding the way..."), 0);
+        let found = m.roads.as_mut().map(|r| r.route(&mut src, from, to, Mode::ALL[mode]));
+        dialog::status(None, 0);
+        let r = match found {
+            Some(Ok(r)) => r,
+            Some(Err(e)) => {
+                let why = match e {
+                    RouteError::NoRoadNear(true) => format!("No road {} near the start.", Mode::ALL[mode].words()),
+                    RouteError::NoRoadNear(false) => format!("No road {} near where you want to go.", Mode::ALL[mode].words()),
+                    RouteError::NotConnected => format!("No way there {} on this map.", Mode::ALL[mode].words()),
+                    RouteError::TooFar => "Too far to work out on the device: try a nearer spot.".to_string(),
+                    _ => "The map could not be read.".to_string(),
+                };
+                return dialog::status(Some(&why), 0);
+            }
+            None => return,
+        };
+        let text = format!("{}, {} {}", geo::distance_text(r.metres), route::time_text(r.seconds), Mode::ALL[mode].words());
+        self.fit(&r.points);
+        self.route = Some(r);
         self.draw_map();
         self.save_state();
-        let len = geo::distance_text(path_length(&self.track));
-        self.status(&format!("{}: {}", name.as_deref().unwrap_or("Track"), len));
+        self.status(&text);
+    }
+
+    /// Route ▸ Steps: the way in words; choosing one shows where it starts.
+    fn steps(&mut self) {
+        let Some(r) = self.route.as_ref() else {
+            return dialog::status(Some("No directions yet."), 0);
+        };
+        let steps = r.steps.clone();
+        let total = format!("Arrive: {} in all", geo::distance_text(r.metres));
+        let Some(m) = self.map.as_mut() else { return };
+        let mut rows: Vec<String> = steps
+            .iter()
+            .map(|s| {
+                let name = s.name.and_then(|n| m.names.get(n));
+                format!("{}, {}", route::step_text(s, name.as_deref()), geo::distance_text(s.metres))
+            })
+            .collect();
+        rows.push(total);
+        let Some(i) = dialog::choose("Steps", &rows, Some(0)) else { return };
+        if let Some(s) = steps.get(i) {
+            self.view.cx = s.at.0;
+            self.view.cy = s.at.1;
+            self.view.zoom = self.view.zoom.max(16);
+            self.follow = false;
+            self.draw_map();
+            self.save_state();
+            let row = rows[i].clone();
+            self.status(&row);
+        }
     }
 
     fn save_places(&self) {
@@ -525,13 +675,17 @@ impl Maps {
         let Some(r) = dialog::choose("Places", &rows, Some(0)) else { return };
         let i = order[r];
         let p = &self.places[i];
-        match pda::alert(AlertKind::Confirm, &p.name, &geo::degrees_text(p.lat, p.lon), "Go There|Delete|Cancel") {
+        match pda::alert(AlertKind::Confirm, &p.name, &geo::degrees_text(p.lat, p.lon), "Go There|Directions|Delete|Cancel") {
             Some(0) => {
                 let (name, at) = (p.name.clone(), geo::project(p.lat, p.lon));
                 self.go(at, 16);
                 self.status(&name);
             }
             Some(1) => {
+                self.mark = Some(geo::project(p.lat, p.lon));
+                self.directions();
+            }
+            Some(2) => {
                 self.places.remove(i);
                 self.save_places();
             }
@@ -619,13 +773,22 @@ impl Maps {
                 self.draw_map();
             }
             M_MARK => self.mark_place(),
+            M_DIRECTIONS => self.directions(),
+            M_START => self.start_here(),
+            M_STEPS => self.steps(),
+            M_CLEAR_ROUTE => {
+                self.route = None;
+                self.route_from = None;
+                self.draw_map();
+                self.status("");
+            }
             M_PLACES => self.places(),
             M_ABOUT => {
                 let src = self.map.as_ref().map_or(String::new(), |m| format!("\n\nThis map: {}.", m.file));
                 pda::alert(
                     AlertKind::Info,
                     "About Maps",
-                    &format!("Maps 1.0, offline maps for the Almanac.\n\nMap data (c) OpenStreetMap contributors, under the Open Database License.{}", src),
+                    &format!("Maps 1.1, offline maps for the Almanac.\n\nMap data (c) OpenStreetMap contributors, under the Open Database License.{}", src),
                     "OK",
                 );
             }
@@ -644,6 +807,10 @@ impl App for Maps {
             ("Map", M_HIDE_TRACK, "Hide Track", None),
             ("Places", M_MARK, "Mark Place...", Some('P')),
             ("Places", M_PLACES, "Places...", Some('L')),
+            ("Route", M_DIRECTIONS, "Directions to Here...", Some('D')),
+            ("Route", M_START, "Start From Here", Some('S')),
+            ("Route", M_STEPS, "Steps...", Some('R')),
+            ("Route", M_CLEAR_ROUTE, "Clear Route", None),
             ("Options", M_ABOUT, "About Maps", None),
         ] {
             let _ = pda::menu::add(m, id, label, key);
@@ -674,6 +841,9 @@ impl App for Maps {
             measure: Vec::new(),
             places,
             query: String::new(),
+            route_from: None,
+            route: None,
+            mode: 0,
         };
         m.layout();
         // the map open last time, where it was; else the only map, else ask
@@ -697,6 +867,7 @@ impl App for Maps {
                         m.view.cy = y;
                         m.view.zoom = z.clamp(ZOOM_MIN, ZOOM_MAX);
                     }
+                    m.mode = f.next().and_then(|v| v.parse::<usize>().ok()).unwrap_or(0).min(Mode::ALL.len() - 1);
                 } else if list.len() == 1 {
                     if m.open(&list[0]) {
                         m.save_state();

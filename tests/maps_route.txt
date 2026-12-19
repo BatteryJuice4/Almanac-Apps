@@ -1,0 +1,95 @@
+# themes: both
+# Maps 1.1's directions on the test town Hedgely (tests/data/maps: a version 3 map with its
+# roads): a start chosen with Start From Here, by car and on foot, the steps, a place.
+settime 2026-12-09T09:00
+copydir @HERE@/tests/data/maps/device /sd/PDA
+copydir @BUILT@/maps.pda /sd/PDA/apps/maps.pda
+usb connect
+usb eject
+app maps
+wait 300
+tap 32 231                      # -: the whole town
+wait 100
+key menu
+tap 120 8                       # Route
+tap 150 28                      # Directions to Here...: nowhere tapped yet
+wait 100
+check mapsroute_nowhere_$THEME
+wait 2500
+tap 180 197                     # Mill Lane
+wait 100
+key menu                        # opens on Route, the menu used last
+tap 150 28                      # Directions to Here...: no start, no GPS
+wait 100
+check mapsroute_wherefrom_$THEME
+tap 32 221                      # OK
+wait 100
+tap 46 24                       # the end of Orchard Close
+wait 100
+key menu
+tap 150 44                      # Start From Here
+wait 100
+check mapsroute_start_$THEME
+tap 180 197                     # Mill Lane
+wait 100
+key menu
+tap 150 28                      # Directions to Here...
+wait 100
+check mapsroute_mode_$THEME
+tap 100 198                     # By car
+tap 32 221                      # OK
+wait 200
+check mapsroute_car_$THEME
+key menu
+tap 150 60                      # Steps...
+wait 100
+check mapsroute_steps_$THEME
+tap 100 166                     # Turn right onto Church Road
+tap 32 221                      # OK
+wait 100
+check mapsroute_step_$THEME
+tap 32 231                      # -
+wait 100
+tap 32 231                      # -
+wait 100
+key menu
+tap 150 28                      # Directions to Here...: the same spot
+wait 100
+tap 100 166                     # On foot: the footpath to Church Road
+tap 32 221                      # OK
+wait 200
+check mapsroute_walk_$THEME
+key menu
+tap 150 60                      # Steps...
+wait 100
+check mapsroute_walksteps_$THEME
+tap 90 221                      # Cancel
+wait 100
+key menu
+tap 150 76                      # Clear Route
+wait 100
+check mapsroute_clear_$THEME
+tap 40 200                      # a spot on High Street
+wait 100
+key menu
+tap 150 44                      # Start From Here
+wait 100
+tap 120 60                      # a spot on Church Road
+wait 100
+key menu
+tap 70 8                        # Places
+tap 70 26                       # Mark Place...
+wait 100
+type Bench\n
+wait 100
+key menu
+tap 70 42                       # Places...
+wait 100
+tap 32 221                      # OK: the bench
+wait 100
+check mapsroute_place_$THEME
+tap 80 221                      # Directions
+wait 100
+tap 32 221                      # OK: on foot, as last time
+wait 200
+check mapsroute_toplace_$THEME

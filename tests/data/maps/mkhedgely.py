@@ -15,6 +15,7 @@ def at(x, y):
 
 nodes, ways = [], []  # (id, lat, lon, tags) / (id, [refs], tags)
 nid = [0]
+road_nodes = {}  # (x, y) -> id: roads share a node where they meet, so routes can turn there
 
 
 def node(x, y, tags=None):
@@ -25,13 +26,16 @@ def node(x, y, tags=None):
 
 
 def way(pts, tags, closed=False):
-    refs = [node(x, y) for x, y in pts]
+    if "highway" in tags:
+        refs = [road_nodes[p] if p in road_nodes else road_nodes.setdefault(p, node(*p)) for p in pts]
+    else:
+        refs = [node(x, y) for x, y in pts]
     if closed:
         refs.append(refs[0])
     ways.append((len(ways) + 1, refs, tags))
 
 
-way([(0, 10), (6, 10), (10, 11), (14, 11), (20, 10)], {"highway": "primary", "name": "High Street"})
+way([(0, 10), (4, 10), (6, 10), (10, 11), (14, 11), (20, 10)], {"highway": "primary", "name": "High Street"})
 way([(10, 0), (10, 6), (10, 11), (9, 16), (9, 20)], {"highway": "tertiary", "name": "Church Road"})
 way([(10, 6), (14, 6), (16, 4)], {"highway": "residential", "name": "Mill Lane"})
 way([(4, 10), (4, 14), (6, 15)], {"highway": "residential", "name": "Orchard Close"})
