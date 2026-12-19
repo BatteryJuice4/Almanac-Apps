@@ -1,0 +1,90 @@
+# themes: both
+# Chat's Mastodon (apps/chat.pda/src/mastodon.rs) against a pretended server (answers made by
+# tests/data/mastodon/make.py): home, a post with replies, favorite, boost, reply, a warning,
+# a profile and following, notices, private talks, older pages.
+settime 2026-12-19T12:00
+copydir @HERE@/tests/data/mastodon /sd/PDA/appdata/chat
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://social.example/api/v1/timelines/home @HERE@/tests/data/mastodon/home.json
+web pretend https://social.example/api/v1/notifications?types* @HERE@/tests/data/mastodon/mentions.json
+web pretend https://social.example/api/v1/notifications?limit* @HERE@/tests/data/mastodon/notices.json
+web pretend https://social.example/api/v1/statuses/1101/context @HERE@/tests/data/mastodon/context.json
+web pretend https://social.example/api/v1/statuses/1105/context @HERE@/tests/data/mastodon/thread1105.json
+web pretend https://social.example/api/v1/statuses/1100/context @HERE@/tests/data/mastodon/thread1105.json
+web pretend https://social.example/api/v1/statuses/1101/favourite @HERE@/tests/data/mastodon/favorited.json
+web pretend https://social.example/api/v1/statuses/1101/reblog @HERE@/tests/data/mastodon/boosted.json
+web pretend https://social.example/api/v1/statuses/1101 @HERE@/tests/data/mastodon/post1101.json
+web pretend https://social.example/api/v1/statuses @HERE@/tests/data/mastodon/sent.json
+web pretend https://social.example/api/v1/accounts/lookup @HERE@/tests/data/mastodon/mara.json
+web pretend https://social.example/api/v1/accounts/relationships* @HERE@/tests/data/mastodon/relation.json
+web pretend https://social.example/api/v1/accounts/2/statuses @HERE@/tests/data/mastodon/mara_posts.json
+web pretend https://social.example/api/v1/accounts/2/follow @HERE@/tests/data/mastodon/followed.json
+web pretend https://social.example/api/v1/conversations @HERE@/tests/data/mastodon/talks.json
+web pretend https://social.example/api/v1/timelines/public?local=true&limit=20&max_id=881 @HERE@/tests/data/mastodon/older.json
+web pretend https://social.example/api/v1/timelines/public* @HERE@/tests/data/mastodon/local.json
+wait 100
+app chat
+wait 200
+check masto_list_$THEME
+tap 60 25
+wait 100
+tap 30 220                       # Allow
+wait 300
+check masto_home_$THEME
+tap 60 45                        # Mara's post, with its replies
+wait 400
+check masto_post_$THEME
+tap 135 238                      # Favorite
+wait 300
+web asked POST /api/v1/statuses/1101/favourite
+tap 80 238                       # Boost
+wait 300
+web asked POST /api/v1/statuses/1101/reblog
+web asked Authorization: Bearer T0kenForTests
+wait 4000
+check masto_boosted_$THEME
+tap 25 238                       # Reply: its author named, seen by everyone
+wait 200
+type Yes, after lunch!
+wait 50
+check masto_reply_$THEME
+tap 20 238                       # Post
+wait 300
+wait 4000
+tap 225 34                       # Back: home as it was, the favorite marked
+wait 200
+check masto_back_$THEME
+down 120 200
+move 120 150
+up 120 100
+wait 100
+tap 236 200                      # a page on
+wait 100
+check masto_home2_$THEME
+tap 60 30                        # the places
+wait 100
+check masto_places_$THEME
+tap 60 46                        # Notifications
+wait 300
+check masto_notices_$THEME
+filehas /sd/PDA/appdata/chat/mastodon.txt seen 31
+tap 60 48                        # Mara's page
+wait 400
+check masto_person_$THEME
+tap 30 238                       # Follow
+wait 300
+web asked POST /api/v1/accounts/2/follow
+check masto_followed_$THEME
+tap 60 30
+wait 100
+tap 60 62                        # Private
+wait 300
+check masto_private_$THEME
+tap 60 30
+wait 100
+tap 60 78                        # Local: twenty, then Older
+wait 300
+check masto_local_$THEME

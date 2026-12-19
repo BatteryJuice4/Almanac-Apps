@@ -1,0 +1,11 @@
+# Mastodon accounts (made up, for the tests)
+
+==
+server social.example
+user ray
+id 1
+client abc
+secret def
+token T0kenForTests
+max 500
+seen 28

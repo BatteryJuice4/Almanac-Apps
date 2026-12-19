@@ -1,0 +1,48 @@
+{
+ "id": "1200",
+ "created_at": "2026-12-19T12:00:00.000Z",
+ "edited_at": null,
+ "in_reply_to_id": "1101",
+ "visibility": "public",
+ "sensitive": false,
+ "spoiler_text": "",
+ "uri": "https://social.example/s/1200",
+ "url": "https://social.example/@ray/1200",
+ "account": {
+  "id": "1",
+  "username": "ray",
+  "acct": "ray",
+  "display_name": "Ray Example",
+  "url": "https://social.example/@ray",
+  "note": "",
+  "fields": [],
+  "locked": false,
+  "bot": false,
+  "statuses_count": 12,
+  "following_count": 8,
+  "followers_count": 9
+ },
+ "content": "<p><span class=\"h-card\"><a href=\"https://social.example/@mara\" class=\"u-url mention\">@<span>mara</span></a></span> Yes, after lunch!</p>",
+ "media_attachments": [],
+ "mentions": [
+  {
+   "id": "2",
+   "username": "mara",
+   "acct": "mara",
+   "url": "https://social.example/@mara"
+  }
+ ],
+ "tags": [],
+ "emojis": [],
+ "reblog": null,
+ "poll": null,
+ "card": null,
+ "quote": null,
+ "replies_count": 0,
+ "reblogs_count": 0,
+ "favourites_count": 0,
+ "favourited": false,
+ "reblogged": false,
+ "bookmarked": false,
+ "filtered": []
+}

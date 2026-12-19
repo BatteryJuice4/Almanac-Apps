@@ -1,0 +1,147 @@
+# themes: mono
+# Chat's Mastodon, the rest: what a warning covers, a picture, a poll voted in, finding
+# people, writing privately, older pages of Local, one's own post deleted, no network.
+settime 2026-12-19T12:00
+copydir @HERE@/tests/data/mastodon /sd/PDA/appdata/chat
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://social.example/api/v1/timelines/home @HERE@/tests/data/mastodon/home.json
+web pretend https://social.example/api/v1/notifications?types* - 500
+web pretend https://social.example/api/v1/statuses/1101/context @HERE@/tests/data/mastodon/context.json
+web pretend https://social.example/api/v1/statuses/1100/context @HERE@/tests/data/mastodon/thread1105.json
+web pretend https://social.example/api/v1/statuses/1090/context @HERE@/tests/data/mastodon/thread1105.json
+web pretend https://social.example/api/v1/statuses/1010/context @HERE@/tests/data/mastodon/thread1105.json
+web pretend https://social.example/api/v1/statuses/1090 @HERE@/tests/data/mastodon/post1090_voted.json
+web pretend https://social.example/api/v1/statuses/1010 @HERE@/tests/data/mastodon/post1010.json
+web pretend https://social.example/api/v1/polls/55/votes @HERE@/tests/data/mastodon/none.json
+web pretend https://social.example/api/v2/search* @HERE@/tests/data/mastodon/found.json
+web pretend https://social.example/api/v1/accounts/lookup @HERE@/tests/data/mastodon/mara.json
+web pretend https://social.example/api/v1/accounts/relationships* @HERE@/tests/data/mastodon/relation.json
+web pretend https://social.example/api/v1/accounts/2/statuses @HERE@/tests/data/mastodon/mara_posts.json
+web pretend https://social.example/api/v1/timelines/public?local=true&limit=20&max_id=881 @HERE@/tests/data/mastodon/older.json
+web pretend https://social.example/api/v1/timelines/public* @HERE@/tests/data/mastodon/local.json
+web pretend https://files.example/small/heron.jpg @OS@/tests/ui/camera/still_life.jpg
+wait 100
+app chat
+wait 200
+tap 60 25
+wait 100
+tap 30 220                       # Allow
+wait 300
+tap 25 189                       # ines's post behind a warning
+wait 300
+check masto2_covered_$THEME
+tap 30 88                        # Show it
+wait 100
+check masto2_uncovered_$THEME
+tap 225 34                       # Back
+wait 200
+tap 60 45
+wait 300
+tap 30 131                       # Picture
+wait 300
+web asked GET /small/heron.jpg
+check masto2_picture_$THEME
+tap 20 238                       # Done
+wait 100
+tap 225 34
+wait 100
+tap 60 30
+wait 100
+tap 60 126                       # Find...
+wait 200
+type mar\n
+wait 300
+check masto2_found_$THEME
+web asked GET /api/v2/search?type=accounts&limit=10&resolve=true&q=mar
+tap 60 110                       # the first one (Mara), OK
+tap 30 222
+wait 400
+check masto2_mara_$THEME
+tap 78 238                       # More
+wait 100
+check masto2_more_$THEME
+tap 60 152                       # Write Privately..., OK
+tap 35 226
+wait 200
+check masto2_privately_$THEME
+tap 70 238                       # Cancel: only the name, nothing to ask
+wait 100
+tap 225 34                       # Back: home
+wait 100
+key menu
+wait 50
+tap 60 74                        # Go to Top
+wait 100
+down 120 200
+move 120 150
+up 120 100
+wait 100
+tap 236 200
+tap 236 200
+wait 100
+check masto2_library_$THEME
+wait 600
+tap 236 100                      # a page up: the library's poll
+wait 600
+check masto2_up_$THEME
+tap 45 165                       # its post
+wait 300
+tap 168 238                      # More
+wait 100
+check masto2_postmore_$THEME
+tap 60 201                       # Vote..., OK
+tap 35 226
+wait 200
+check masto2_vote_$THEME
+tap 60 184                       # Poetry, OK
+tap 35 226
+wait 300
+check masto2_voted_$THEME
+wait 4000
+tap 60 30
+wait 100
+tap 60 78                        # Local, to its end
+wait 300
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+tap 236 200
+wait 400
+check masto2_end_$THEME
+tap 25 208                       # Older
+wait 400
+web asked max_id=881
+check masto2_older_$THEME
+tap 60 46                        # the user's own
+wait 300
+tap 168 238                      # More: Delete..., OK
+wait 100
+tap 60 201
+tap 35 226
+wait 200
+check masto2_delete_$THEME
+tap 30 226
+wait 300
+web asked DELETE /api/v1/statuses/1010
+check masto2_deleted_$THEME
+wait 4000
+wifi away
+tap 30 86                        # the newest again, without a network
+wait 300
+check masto2_offline_$THEME

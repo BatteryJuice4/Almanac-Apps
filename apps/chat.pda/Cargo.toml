@@ -1,6 +1,6 @@
 [package]
 name = "chat"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
 publish = false
@@ -11,6 +11,7 @@ path = "src/lib.rs"
 [dependencies]
 pda = { path = "../../rust/pda" }
 ircchat = { path = "../../crates/ircchat" }
+mastoapi = { path = "../../crates/mastoapi" }
 
 # Its own workspace (cargo-pda sets the profiles).
 [workspace]

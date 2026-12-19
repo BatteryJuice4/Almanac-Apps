@@ -1,4 +1,5 @@
-//! Chat: IRC on the Almanac. The networks the user keeps (`networks.txt`), one connected at a
+//! Chat: IRC and Mastodon on the Almanac. Mastodon is `mastodon.rs`; the rest of this file is
+//! the list of both, and IRC. The networks the user keeps (`networks.txt`), one connected at a
 //! time; its windows (the server, channels, private talks) chosen from a popup, each with its
 //! lines, topic and people; typing at the bottom, `/commands` too. Mentions and private
 //! messages sound and mark their window. Logs, if wanted, go to the app's folder.
@@ -10,6 +11,8 @@
 #![no_std]
 
 extern crate alloc;
+
+mod mastodon;
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -25,6 +28,7 @@ const N_LIST: u16 = 1;
 const B_CONNECT: u16 = 2;
 const B_NEW: u16 = 3;
 const INFO: u16 = 4;
+const B_MASTO: u16 = 5;
 // a network's editor (labels at id + 50)
 const F_NAME: u16 = 10;
 const F_HOST: u16 = 11;
@@ -72,6 +76,7 @@ enum Screen {
     Networks,
     Edit(Option<usize>),
     Chat,
+    Mastodon,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -113,6 +118,7 @@ struct Chat {
     view_max: i32,
     /// A channel list to offer once drawing is done.
     channels: Option<Vec<(String, u32, String)>>,
+    masto: mastodon::Masto,
 }
 
 fn now_minute() -> i32 {
@@ -166,8 +172,28 @@ impl Chat {
 
     // ---- The networks ----
 
+    fn menus(&self) {
+        pda::menu::clear();
+        for (menu, id, label, key) in [
+            ("Chat", MN_NETWORKS, "Networks", Some('N')),
+            ("Chat", MN_JOIN, "Join Channel...", Some('J')),
+            ("Chat", MN_LIST, "Channel List...", Some('L')),
+            ("Chat", MN_PEOPLE, "People...", Some('P')),
+            ("Chat", MN_CLOSE, "Close Window", Some('W')),
+            ("Chat", MN_AWAY, "Away...", None),
+            ("Chat", MN_RECONNECT, "Reconnect", None),
+            ("Chat", MN_DISCONNECT, "Disconnect", None),
+            ("Options", MN_HELP, "Commands", None),
+            ("Options", MN_ABOUT, "About Chat", None),
+        ] {
+            let _ = pda::menu::add(menu, id, label, key);
+        }
+    }
+
     fn show_networks(&mut self) {
+        self.masto.leave();
         self.screen = Screen::Networks;
+        self.menus();
         ctl::clear();
         let s = pda::screen();
         pda::title("Chat");
@@ -176,18 +202,20 @@ impl Chat {
         let _ = ctl::set_row_menu(N_LIST, &["Connect", "Edit...", "Delete..."]);
         let _ = ctl::add(INFO, Ctl::TextView, Rect::new(8, 22, s.width - 16, bottom() - 26), "", 0);
         let label = if self.link != Link::Off { "Chat" } else { "Connect" };
-        if self.networks.is_empty() {
-            button(B_NEW, 1, "New");
-        } else {
-            let x = button(B_CONNECT, 1, label) + 5;
-            button(B_NEW, x, "New");
+        let mut x = 1;
+        if !self.networks.is_empty() || !self.masto.accounts.is_empty() {
+            x += button(B_CONNECT, x, label) + 4;
         }
-        let items: Vec<String> = self
+        x += button(B_NEW, x, "New") + 4;
+        button(B_MASTO, x, "Mastodon...");
+        // the networks first, then the Mastodon accounts
+        let mut items: Vec<String> = self
             .networks
             .iter()
             .enumerate()
             .map(|(i, n)| format!("{}\t{}", n.name, if self.connected_to(i) { "connected" } else { n.host.as_str() }))
             .collect();
+        items.extend(self.masto.accounts.iter().map(|a| format!("{}\t{}", a.title(), if a.token.is_empty() { "to sign in" } else { "Mastodon" })));
         let empty = items.is_empty();
         let _ = ctl::set_items(N_LIST, &items);
         let _ = ctl::set_value(N_LIST, self.net.unwrap_or(0) as i32);
@@ -195,7 +223,7 @@ impl Chat {
         let _ = ctl::show(INFO, empty);
         let _ = ctl::set_long_text(
             INFO,
-            "**No networks yet.**\n\nTap New and give an IRC network's server, such as irc.libera.chat (port 6697, secure), the nickname to use and the channels to join.\n\nChat stays connected while it is open.",
+            "**Nothing here yet.**\n\n**For IRC,** tap New and give an IRC network's server, such as irc.libera.chat (port 6697, secure), the nickname to use and the channels to join. Chat stays connected while it is open.\n\n**Or Mastodon:** tap Mastodon and give your account's server.",
         );
         pda::form_draw();
     }
@@ -204,10 +232,22 @@ impl Chat {
         ctl::value(N_LIST).ok().and_then(|v| usize::try_from(v).ok()).filter(|&v| v < self.networks.len())
     }
 
+    /// The Mastodon account on a row of the list.
+    fn account_at(&self, row: i32) -> Option<usize> {
+        usize::try_from(row).ok()?.checked_sub(self.networks.len()).filter(|&k| k < self.masto.accounts.len())
+    }
+
+    fn open_account(&mut self, k: usize) {
+        self.screen = Screen::Mastodon;
+        self.masto.open(k);
+        self.arm();
+    }
+
     // ---- A network's editor ----
 
     fn show_edit(&mut self, k: Option<usize>) {
         let n = k.and_then(|k| self.networks.get(k)).cloned().unwrap_or_default();
+        self.masto.leave();
         self.screen = Screen::Edit(k);
         ctl::clear();
         let s = pda::screen();
@@ -565,10 +605,14 @@ impl Chat {
             let until = limit.saturating_sub(quiet).max(500);
             next = Some(next.map_or(until, |n: u32| n.min(until)));
         }
+        if let Some(d) = self.masto.due() {
+            next = Some(next.map_or(d, |n: u32| n.min(d)));
+        }
         pda::set_timer(next);
     }
 
     fn timer(&mut self) {
+        self.masto.timer();
         let now = pda::time::millis();
         if let Some(at) = self.retry_at {
             if (now.wrapping_sub(at) as i32) >= 0 {
@@ -732,7 +776,9 @@ impl Chat {
         if self.session.is_none() {
             return self.show_networks();
         }
+        self.masto.leave();
         self.screen = Screen::Chat;
+        self.menus();
         self.drawn = None;
         ctl::clear();
         let s = pda::screen();
@@ -937,14 +983,26 @@ impl Chat {
 
     fn control(&mut self, id: u16, value: i32) {
         match (self.screen, id) {
+            (Screen::Mastodon, _) => {
+                if self.masto.control(id, value) {
+                    self.show_networks();
+                }
+                self.arm();
+            }
+            (Screen::Networks, B_MASTO) => self.masto.new_account(),
             (Screen::Networks, B_CONNECT) => {
-                if self.link != Link::Off {
+                if let Some(k) = self.account_at(ctl::value(N_LIST).unwrap_or(-1)) {
+                    self.open_account(k);
+                } else if self.link != Link::Off {
                     self.show_chat();
                 } else if let Some(k) = self.chosen_network() {
                     self.connect(k);
                 }
             }
             (Screen::Networks, N_LIST) => {
+                if let Some(k) = self.account_at(value) {
+                    return self.open_account(k);
+                }
                 if let Some(k) = usize::try_from(value).ok().filter(|&v| v < self.networks.len()) {
                     self.connect(k);
                 }
@@ -981,6 +1039,12 @@ impl Chat {
     }
 
     fn menu(&mut self, id: u16) {
+        if self.screen == Screen::Mastodon {
+            if self.masto.menu(id) {
+                self.show_networks();
+            }
+            return self.arm();
+        }
         match id {
             MN_NETWORKS => self.show_networks(),
             MN_JOIN => self.join(),
@@ -1030,7 +1094,7 @@ impl Chat {
                 pda::alert(
                     AlertKind::Info,
                     "About Chat",
-                    "Chat 1.1\nIRC: channels, private talks and /commands. It stays connected while it is open, and tries again by itself when the connection breaks. Times, sounds, logs and staying on are in Settings > App Settings.",
+                    "Chat 1.2\nIRC: channels, private talks and /commands, connected while Chat is open and again by itself when the connection breaks. Mastodon: reading, writing and private talks. Times, sounds, logs and staying on are in Settings > App Settings.",
                     "OK",
                 );
             }
@@ -1062,33 +1126,38 @@ impl App for Chat {
             drawn: None,
             view_max: 0,
             channels: None,
+            masto: mastodon::Masto::load(),
         };
-        for (menu, id, label, key) in [
-            ("Chat", MN_NETWORKS, "Networks", Some('N')),
-            ("Chat", MN_JOIN, "Join Channel...", Some('J')),
-            ("Chat", MN_LIST, "Channel List...", Some('L')),
-            ("Chat", MN_PEOPLE, "People...", Some('P')),
-            ("Chat", MN_CLOSE, "Close Window", Some('W')),
-            ("Chat", MN_AWAY, "Away...", None),
-            ("Chat", MN_RECONNECT, "Reconnect", None),
-            ("Chat", MN_DISCONNECT, "Disconnect", None),
-            ("Options", MN_HELP, "Commands", None),
-            ("Options", MN_ABOUT, "About Chat", None),
-        ] {
-            let _ = pda::menu::add(menu, id, label, key);
-        }
         c.show_networks();
         c
     }
 
     fn event(&mut self, e: &Event) {
         match *e {
-            Event::Net { id, news } => self.net_news(id, news),
+            Event::Net { id, news } => match self.masto.net(id, news) {
+                Some(()) => {
+                    if self.masto.shown() && self.screen != Screen::Mastodon {
+                        self.screen = Screen::Mastodon; // a sign-in went on to its page
+                    }
+                    self.arm();
+                }
+                None => self.net_news(id, news),
+            },
             Event::Timer => self.timer(),
             Event::Redraw => pda::form_draw(), // a status line went away
             Event::Control { id, value, .. } => self.control(id, value),
             Event::RowMenu { id: N_LIST, row, item, .. } if self.screen == Screen::Networks => {
-                if let Some(k) = usize::try_from(row).ok().filter(|&r| r < self.networks.len()) {
+                if let Some(k) = self.account_at(row) {
+                    match item {
+                        0 => self.open_account(k),
+                        1 => dialog::status(Some("Nothing to change: Delete signs out."), 2500),
+                        _ => {
+                            if self.masto.sign_out(k) {
+                                self.show_networks();
+                            }
+                        }
+                    }
+                } else if let Some(k) = usize::try_from(row).ok().filter(|&r| r < self.networks.len()) {
                     match item {
                         0 => self.connect(k),
                         1 => self.show_edit(Some(k)),
@@ -1102,6 +1171,7 @@ impl App for Chat {
     }
 
     fn stop(&mut self) {
+        self.masto.leave();
         self.disconnect("Almanac Chat closed");
     }
 }

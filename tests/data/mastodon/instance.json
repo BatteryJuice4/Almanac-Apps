@@ -1,0 +1,11 @@
+{
+ "domain": "social.example",
+ "title": "Social Example",
+ "version": "4.5.2",
+ "configuration": {
+  "statuses": {
+   "max_characters": 500,
+   "characters_reserved_per_url": 23
+  }
+ }
+}

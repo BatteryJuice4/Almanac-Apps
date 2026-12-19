@@ -1,0 +1,14 @@
+{
+ "id": "1",
+ "username": "ray",
+ "acct": "ray",
+ "display_name": "Ray Example",
+ "url": "https://social.example/@ray",
+ "note": "",
+ "fields": [],
+ "locked": false,
+ "bot": false,
+ "statuses_count": 12,
+ "following_count": 8,
+ "followers_count": 9
+}

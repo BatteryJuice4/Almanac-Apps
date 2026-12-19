@@ -1,0 +1,110 @@
+# themes: mono
+# Chat's Mastodon: signing in. A server that is none, the code's page as a QR code, a wrong
+# code, the right one; a post kept when the app closes in the middle of it, one the server
+# refuses; the key taken back (signed out); signing out.
+settime 2026-12-19T12:00
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://empty.example/ - 404
+web pretend https://social.example/api/v2/instance @HERE@/tests/data/mastodon/instance.json
+web pretend https://social.example/api/v1/apps @HERE@/tests/data/mastodon/app.json
+web pretend https://social.example/oauth/token @HERE@/tests/data/mastodon/bad_code.json 400
+web pretend https://social.example/oauth/revoke - 200
+web pretend https://social.example/api/v1/accounts/verify_credentials @HERE@/tests/data/mastodon/me.json
+web pretend https://social.example/api/v1/timelines/home @HERE@/tests/data/mastodon/home.json
+web pretend https://social.example/api/v1/notifications?types* @HERE@/tests/data/mastodon/mentions.json
+web pretend https://social.example/api/v1/statuses @HERE@/tests/data/mastodon/too_long.json 422
+wait 100
+app chat
+wait 200
+check masto_first_$THEME
+tap 90 238                       # Mastodon...
+wait 100
+type empty.example\n
+wait 100
+tap 30 220                       # Allow
+wait 500
+check masto_noserver_$THEME
+tap 30 220                       # OK
+wait 200
+tap 90 238
+wait 100
+type @ray@social.example\n
+wait 500
+check masto_signin_$THEME
+tap 40 238                       # Enter Code...
+wait 100
+type wrong\n
+wait 400
+check masto_badcode_$THEME
+tap 30 220
+wait 100
+web pretend https://social.example/oauth/token @HERE@/tests/data/mastodon/token.json
+tap 40 238
+wait 100
+type qDFUEaYrRK5c-HNm\n
+wait 600
+check masto_in_$THEME
+filehas /sd/PDA/appdata/chat/mastodon.txt user ray
+tap 20 238                       # Post
+wait 100
+type A short note from the pocket
+wait 50
+app memo                         # closed in the middle: kept
+wait 200
+filehas /sd/PDA/appdata/chat/draft.txt A short note from the pocket
+app chat
+wait 200
+tap 60 25
+wait 400
+check masto_kept_$THEME
+wait 4000
+tap 20 238
+wait 100
+check masto_draft_$THEME
+tap 20 238                       # Post: the server refuses, the text stays
+wait 400
+web asked POST /api/v1/statuses
+web asked Idempotency-Key:
+web asked status=A%20short%20note%20from%20the%20pocket&visibility=public
+check masto_refused_$THEME
+tap 30 220
+wait 100
+tap 70 238                       # Cancel
+wait 100
+tap 30 220                       # Throw Away
+wait 200
+web pretend https://social.example/api/v1/timelines/home @HERE@/tests/data/mastodon/signed_out.json 401
+tap 215 34                       # Refresh
+wait 400
+check masto_out_$THEME
+tap 30 220
+wait 200
+key menu
+wait 100
+tap 60 25                        # Accounts
+wait 200
+check masto_back_in_list_$THEME
+web pretend https://social.example/api/v1/timelines/home @HERE@/tests/data/mastodon/home.json
+copydir @HERE@/tests/data/mastodon_code /sd/PDA/appdata/chat
+tap 60 25                        # signs in again with the code from the card
+wait 600
+check masto_cardcode_$THEME
+key menu
+wait 100
+tap 60 106                       # Accounts
+wait 200
+down 60 25                       # hold the account: Delete... signs out
+wait 600
+up 60 25
+wait 100
+check masto_hold_$THEME
+tap 70 70
+wait 100
+check masto_signout_$THEME
+tap 30 226
+wait 300
+web asked POST /oauth/revoke
+check masto_gone_$THEME

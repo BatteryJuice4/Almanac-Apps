@@ -1,0 +1,61 @@
+{
+ "id": "1090",
+ "created_at": "2026-12-18T16:00:00.000Z",
+ "edited_at": null,
+ "in_reply_to_id": null,
+ "visibility": "public",
+ "sensitive": false,
+ "spoiler_text": "",
+ "uri": "https://social.example/s/1090",
+ "url": "https://social.example/@townlibrary@books.example/1090",
+ "account": {
+  "id": "4",
+  "username": "townlibrary",
+  "acct": "townlibrary@books.example",
+  "display_name": "Town Library",
+  "url": "https://books.example/@townlibrary",
+  "note": "",
+  "fields": [],
+  "locked": false,
+  "bot": true,
+  "statuses_count": 12,
+  "following_count": 8,
+  "followers_count": 9
+ },
+ "content": "<p>What should we read together in January?</p>",
+ "media_attachments": [],
+ "mentions": [],
+ "tags": [],
+ "emojis": [],
+ "reblog": null,
+ "poll": {
+  "id": "55",
+  "expired": false,
+  "multiple": false,
+  "votes_count": 9,
+  "voted": true,
+  "options": [
+   {
+    "title": "Mystery",
+    "votes_count": 5
+   },
+   {
+    "title": "Poetry",
+    "votes_count": 2
+   },
+   {
+    "title": "Travel",
+    "votes_count": 2
+   }
+  ]
+ },
+ "card": null,
+ "quote": null,
+ "replies_count": 0,
+ "reblogs_count": 6,
+ "favourites_count": 0,
+ "favourited": false,
+ "reblogged": false,
+ "bookmarked": false,
+ "filtered": []
+}

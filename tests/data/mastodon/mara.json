@@ -1,0 +1,23 @@
+{
+ "id": "2",
+ "username": "mara",
+ "acct": "mara",
+ "display_name": "Mara Lindqvist",
+ "url": "https://social.example/@mara",
+ "note": "<p>Birds, bread and slow trains. Photos by me.</p><p>Lives by a <a href=\"https://social.example/tags/lake\" class=\"mention hashtag\" rel=\"tag\">#<span>lake</span></a>.</p>",
+ "fields": [
+  {
+   "name": "Site",
+   "value": "<a href=\"https://birds.example/mara\"><span class=\"invisible\">https://</span><span class=\"\">birds.example/mara</span><span class=\"invisible\"></span></a>"
+  },
+  {
+   "name": "Languages",
+   "value": "sv, en"
+  }
+ ],
+ "locked": false,
+ "bot": false,
+ "statuses_count": 412,
+ "following_count": 96,
+ "followers_count": 130
+}

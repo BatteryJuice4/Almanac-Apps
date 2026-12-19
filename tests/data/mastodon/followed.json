@@ -1,0 +1,8 @@
+{
+ "id": "2",
+ "following": true,
+ "followed_by": true,
+ "muting": false,
+ "blocking": false,
+ "requested": false
+}

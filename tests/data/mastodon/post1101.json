@@ -1,0 +1,58 @@
+{
+ "id": "1101",
+ "created_at": "2026-12-19T11:48:00.000Z",
+ "edited_at": null,
+ "in_reply_to_id": null,
+ "visibility": "public",
+ "sensitive": false,
+ "spoiler_text": "",
+ "uri": "https://social.example/s/1101",
+ "url": "https://social.example/@mara/1101",
+ "account": {
+  "id": "2",
+  "username": "mara",
+  "acct": "mara",
+  "display_name": "Mara Lindqvist",
+  "url": "https://social.example/@mara",
+  "note": "<p>Birds, bread and slow trains. Photos by me.</p><p>Lives by a <a href=\"https://social.example/tags/lake\" class=\"mention hashtag\" rel=\"tag\">#<span>lake</span></a>.</p>",
+  "fields": [
+   {
+    "name": "Site",
+    "value": "<a href=\"https://birds.example/mara\"><span class=\"invisible\">https://</span><span class=\"\">birds.example/mara</span><span class=\"invisible\"></span></a>"
+   },
+   {
+    "name": "Languages",
+    "value": "sv, en"
+   }
+  ],
+  "locked": false,
+  "bot": false,
+  "statuses_count": 412,
+  "following_count": 96,
+  "followers_count": 130
+ },
+ "content": "<p>The heron is back on the jetty \ud83d\udc26\ud83c\udf89 Third winter in a row.</p><p><a href=\"https://social.example/tags/birds\" class=\"mention hashtag\" rel=\"tag\">#<span>birds</span></a> <a href=\"https://social.example/tags/lake\" class=\"mention hashtag\" rel=\"tag\">#<span>lake</span></a></p>",
+ "media_attachments": [
+  {
+   "id": "71",
+   "type": "image",
+   "url": "https://files.example/heron.jpg",
+   "preview_url": "https://files.example/small/heron.jpg",
+   "description": "A grey heron standing in shallow water among reeds, its neck folded."
+  }
+ ],
+ "mentions": [],
+ "tags": [],
+ "emojis": [],
+ "reblog": null,
+ "poll": null,
+ "card": null,
+ "quote": null,
+ "replies_count": 3,
+ "reblogs_count": 2,
+ "favourites_count": 14,
+ "favourited": false,
+ "reblogged": false,
+ "bookmarked": false,
+ "filtered": []
+}

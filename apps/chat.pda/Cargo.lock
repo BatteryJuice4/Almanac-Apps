@@ -4,9 +4,10 @@ version = 4
 
 [[package]]
 name = "chat"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "ircchat",
+ "mastoapi",
  "pda",
 ]
 
@@ -22,6 +23,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "mastoapi"
+version = "1.0.0"
+dependencies = [
+ "webtext",
+]
+
+[[package]]
 name = "pda"
 version = "0.1.0"
 dependencies = [
@@ -31,3 +39,7 @@ dependencies = [
 [[package]]
 name = "pda-sys"
 version = "0.1.0"
+
+[[package]]
+name = "webtext"
+version = "1.0.0"

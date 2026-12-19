@@ -262,6 +262,13 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   data: add columns only at the end, and keep lines not understood), averages, `patterns` (the mood with and
   without something). A night belongs to the day of getting up; bed times are averaged from noon, so both sides
   of midnight agree. Used by Mood and Sleep (`apps/moodsleep.pda`).
+- `crates/mastoapi` (no device calls; uses `crates/webtext`): Mastodon's API for Chat (`apps/chat.pda/src/mastodon.rs`):
+  `json` (JSON read in place, no tree: a page of posts is 100 KB), `Post`/`Notice`/`Talk`/`Profile`/`Relation`,
+  `content` (posts' HTML as pieces, then markup), `show` (screens as markup; link targets `post:`, `user:`, `tag:`,
+  `pic:`, `older`, `newer`, `show`), `account` (`mastodon.txt`, the sign-in page). The token goes only to its own
+  server, without following redirects. Tests use answers made by `tests/data/mastodon/make.py` (invented people;
+  never keep real posts) through `web pretend`. A status line taken away before a dialog blanks the screen behind it:
+  `dialog::status(None, 0)` and `form_draw()` go after the dialog.
 - A label holds 63 bytes: longer texts need a label for each sentence. `filehas` reads text files only
   (check a binary one in the test's `.post`).
 - **App file names hold only letters, digits, `.`, `-` and `_`** (no spaces), at most 31 bytes:
