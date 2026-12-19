@@ -1,0 +1,102 @@
+# themes: both
+# Budget (apps/budget.pda, Rust): December's spending from Expenses' records against the
+# limits (tests/data/budget), a category with its six months, an expense edited and one added
+# (into expenses.csv), a limit changed, November, the month list, the limits, months starting
+# on the 15th, and an expense deleted.
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/budget/card /sd/PDA
+copydir @HERE@/tests/data/budget/app /sd/PDA/appdata/budget
+copydir @BUILT@/budget.pda /sd/PDA/apps/budget.pda
+usb connect
+usb eject
+app budget
+wait 200
+check budget_ask_$THEME         # may it read Expenses? (asked once)
+tap 30 220                      # Allow
+wait 200
+check budget_month_$THEME       # 272.65 of 620; Meals over; Gifts without a limit
+tap 60 100                      # Meals
+wait 200
+check budget_cat_$THEME
+down 60 112                     # hold Corner Cafe
+wait 600
+check budget_rowmenu_$THEME
+up 60 112
+tap 70 132                      # Edit...
+wait 200
+check budget_edit_$THEME        # Corner Cafe's 49.50, paid in cash
+tap 45 231                      # Cancel
+wait 200
+tap 100 231                     # Add (in Meals)
+wait 200
+type 12.40
+check budget_new_$THEME
+tap 150 130                     # Where
+type Lantern Noodles
+tap 10 231                      # OK
+wait 200
+check budget_added_$THEME       # three this month, 119.90 of 100
+filehas /sd/PDA/expenses.csv ,2026-12-18,Meals,12.40,Card,Lantern\sNoodles,
+tap 60 231                      # Limit...
+wait 200
+check budget_limitask_$THEME
+type \b\b\b\b\b\b150\n
+wait 200
+check budget_limit_$THEME       # 119.90 of 150: 30.10 left
+tap 15 231                      # Done
+wait 200
+tap 8 25                        # back a month
+wait 200
+check budget_november_$THEME    # a month gone: under by
+tap 120 25                      # the month: a list
+wait 200
+check budget_months_$THEME
+tap 60 150                      # September 2026
+tap 25 223                      # OK
+wait 200
+check budget_september_$THEME
+tap 55 231                      # Limits
+wait 200
+check budget_limits_$THEME      # Expenses' twelve categories, four with limits
+tap 40 158                      # Gifts
+wait 200
+type 50\n
+wait 200
+check budget_gifts_$THEME       # 720.00 a month
+tap 140 231                     # Starts...
+wait 200
+check budget_starts_$THEME
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+check budget_fifteenth_$THEME
+tap 25 223                      # OK: months start on the 15th
+wait 200
+tap 15 231                      # Done
+wait 200
+check budget_start_$THEME       # Dec 15 - Jan 14: Gifts and Fun so far
+filehas /sd/PDA/appdata/budget/budget.txt start\t15\nlimit\tGroceries\t400.00\nlimit\tMeals\t150.00\nlimit\tFuel\t80.00\nlimit\tFun\t40.00\nlimit\tGifts\t50.00\n
+tap 60 100                      # Meals
+wait 200
+down 60 112                     # hold Lantern Noodles, the 18th
+wait 600
+up 60 112
+tap 70 148                      # Delete
+wait 200
+check budget_delete_$THEME
+tap 25 220                      # Delete
+wait 200
+check budget_deleted_$THEME     # nothing this month
+filelacks /sd/PDA/expenses.csv Lantern\sNoodles,\n
+filehas /sd/PDA/expenses.csv 0000000000000117,2026-12-05,Meals,58.00,Card,Lantern\sNoodles,

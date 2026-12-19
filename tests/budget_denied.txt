@@ -1,0 +1,12 @@
+# themes: both
+# Budget (apps/budget.pda, Rust) not allowed to read Expenses: where to allow it.
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/budget/card /sd/PDA
+copydir @BUILT@/budget.pda /sd/PDA/apps/budget.pda
+usb connect
+usb eject
+app budget
+wait 200
+tap 90 220                      # Don't Allow
+wait 200
+check budget_denied_$THEME

@@ -1,0 +1,30 @@
+# themes: both
+# Budget (apps/budget.pda, Rust) with Expenses' records but no budget yet: every category
+# without a limit, more of them than fit (a scroll bar), limits suggested from the three
+# months before, and the month with them.
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/budget/more /sd/PDA
+copydir @BUILT@/budget.pda /sd/PDA/apps/budget.pda
+usb connect
+usb eject
+app budget
+wait 200
+tap 30 220                      # Allow
+wait 200
+check budget_nolimits_$THEME    # spent 372.40, eight categories, none with a limit
+tap 55 231                      # Limits
+wait 200
+tap 70 231                      # Suggest
+wait 200
+check budget_suggest_$THEME
+tap 25 223                      # Use
+wait 200
+check budget_suggested_$THEME   # 400.00 a month
+filehas /sd/PDA/appdata/budget/budget.txt start\t1\nlimit\tMeals\t60.00\nlimit\tGroceries\t240.00\nlimit\tTransport\t10.00\nlimit\tFuel\t60.00\nlimit\tFun\t10.00\nlimit\tGifts\t20.00\n
+tap 15 231                      # Done
+wait 200
+check budget_withlimits_$THEME
+tap 236 213                     # scroll down
+tap 236 213
+wait 100
+check budget_scrolled_$THEME    # Phone and Health, without limits, at the end

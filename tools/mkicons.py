@@ -664,6 +664,27 @@ def medicines():
     return g
 
 
+def budget():
+    g = new()
+    # Three bars as the app draws them, filled to different lengths (the last over, striped),
+    # and the month's mark across them.
+    for i, fill in enumerate((17, 9, 25)):
+        y0 = 5 + i * 8
+        for x in range(3, 29):
+            px(g, x, y0)
+            px(g, x, y0 + 5)
+        for y in range(y0, y0 + 6):
+            px(g, 3, y)
+            px(g, 28, y)
+        for y in range(y0 + 1, y0 + 5):
+            for x in range(4, 4 + fill):
+                if i < 2 or (x - y) % 4 != 0:
+                    px(g, x, y)
+    for y in range(2, 30):
+        px(g, 19, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -703,4 +724,5 @@ write(os.path.join(apps, "authenticator.pda", "icon.pbm"), authenticator(), "Aut
 write(os.path.join(apps, "wiki.pda", "icon.pbm"), wiki(), "Wiki")
 write(os.path.join(apps, "tides.pda", "icon.pbm"), tides(), "Tides")
 write(os.path.join(apps, "medicines.pda", "icon.pbm"), medicines(), "Medicines")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines")
+write(os.path.join(apps, "budget.pda", "icon.pbm"), budget(), "Budget")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget")

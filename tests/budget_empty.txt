@@ -1,0 +1,25 @@
+# themes: both
+# Budget (apps/budget.pda, Rust) on a card with no expenses and no budget: what to do first,
+# the first expense added (Expenses' file made), then nothing to suggest from.
+settime 2026-12-18T09:00
+copydir @BUILT@/budget.pda /sd/PDA/apps/budget.pda
+usb connect
+usb eject
+app budget
+wait 200
+tap 30 220                      # Allow
+wait 200
+check budget_empty_$THEME
+tap 10 231                      # Add
+wait 200
+type 23.99
+tap 10 231                      # OK
+wait 200
+check budget_first_$THEME       # Groceries, no limit
+filehas /sd/PDA/expenses.csv id,date,category,amount,payment,vendor,note
+filehas /sd/PDA/expenses.csv ,2026-12-18,Groceries,23.99,Card,,
+tap 55 231                      # Limits
+wait 200
+tap 70 231                      # Suggest
+wait 200
+check budget_nothing_$THEME     # nothing in the three months before

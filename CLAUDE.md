@@ -186,6 +186,12 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   the system's four reminders always hold the next four times with doses still to take, set again
   on start, on every change, on a reminder and by an hourly background run (`launch_reason()`
   `Background`: `arm()` then `pda::exit()`, nothing drawn).
+- `crates/budgetbook` (budgets, no device calls): expenses as Expenses' record lines
+  (`id,date,category,amount,payment,vendor,note`), `budget.txt` (`start`, `limit` lines;
+  unknown lines kept), budget months from any start day (1-28), the month's lines, history and
+  suggestions. Used by Budget (`apps/budget.pda`), which reads Expenses with
+  `records::read_all(Kind::Expense)` (revision 63: one call, not a `get` for each) on its first
+  `Redraw`, so the permission question appears over the app, never the launcher.
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

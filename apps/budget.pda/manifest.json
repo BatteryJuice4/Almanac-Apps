@@ -1,0 +1,10 @@
+{
+  "name": "Budget",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "screen": "any",
+  "records": true,
+  "native": "app.bin"
+}

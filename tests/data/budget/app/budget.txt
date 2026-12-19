@@ -1,0 +1,6 @@
+# Budget (Almanac): a month's limit for each category of Expenses.
+start	1
+limit	Groceries	400.00
+limit	Meals	100.00
+limit	Fuel	80.00
+limit	Fun	40.00

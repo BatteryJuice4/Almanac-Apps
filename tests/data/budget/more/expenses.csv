@@ -1,0 +1,28 @@
+id,date,category,amount,payment,vendor,note
+0000000000000101,2026-09-04,Groceries,96.40,Card,Green Market,
+0000000000000102,2026-09-12,Groceries,121.15,Card,Hilltop Foods,
+0000000000000103,2026-09-20,Meals,38.00,Cash,Corner Cafe,
+0000000000000104,2026-09-22,Fuel,52.30,Card,Northside Fuel,
+0000000000000105,2026-10-03,Groceries,140.80,Card,Green Market,
+0000000000000106,2026-10-15,Groceries,88.25,Card,Hilltop Foods,
+0000000000000107,2026-10-18,Meals,61.40,Card,Lantern Noodles,
+0000000000000108,2026-10-27,Fuel,47.10,Card,Northside Fuel,
+0000000000000109,2026-10-30,Fun,24.00,Cash,Cinema,
+0000000000000110,2026-11-02,Groceries,152.60,Card,Green Market,
+0000000000000111,2026-11-16,Groceries,97.90,Card,Hilltop Foods,
+0000000000000112,2026-11-21,Meals,74.20,Card,Lantern Noodles,
+0000000000000113,2026-11-24,Fuel,55.75,Card,Northside Fuel,
+0000000000000114,2026-11-28,Gifts,45.00,Card,Book Nook,Birthday
+0000000000000115,2026-12-02,Groceries,42.10,Card,Green Market,"Fruit, bread"
+0000000000000116,2026-12-09,Groceries,63.85,Card,Hilltop Foods,
+0000000000000117,2026-12-05,Meals,58.00,Card,Lantern Noodles,
+0000000000000118,2026-12-12,Meals,49.50,Cash,Corner Cafe,
+0000000000000119,2026-12-11,Fuel,46.20,Card,Northside Fuel,
+0000000000000120,2026-12-14,Gifts,35.00,Card,Book Nook,Scarf
+0000000000000121,2026-12-15,Fun,18.00,Cash,Cinema,
+0000000000000122,2026-12-16,Fun,-5.00,Cash,Cinema,Refund
+0000000000000201,2026-12-03,Health,22.00,Card,Pharmacy,
+0000000000000202,2026-12-04,Phone,30.00,Transfer,,Monthly plan
+0000000000000203,2026-12-08,Transport,12.75,Card,City Bus,Pass
+0000000000000204,2026-11-08,Transport,12.75,Card,City Bus,Pass
+0000000000000205,2026-10-08,Transport,12.75,Card,City Bus,Pass
