@@ -3,10 +3,14 @@
 # a new outline typed item by item with Return, Fold All and Open All, renaming, exporting OPML
 # and deleting from the list's row menu.
 settime 2026-12-19T10:00
-copydir @HERE@/tests/data/outliner /sd/PDA/appdata/outliner
 copydir @BUILT@/outliner.pda /sd/PDA/apps/outliner.pda
 usb connect
 usb eject
+app outliner
+wait 200
+check outliner_empty_$THEME     # no outlines yet
+app launcher
+copydir @HERE@/tests/data/outliner /sd/PDA/appdata/outliner
 app outliner
 wait 200
 tap 60 231                      # Import...

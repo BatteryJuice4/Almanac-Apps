@@ -1,0 +1,3 @@
+#!/bin/sh
+# after pixels.txt: the picture it drew is a sound PNG file with its name inside
+python3 -I "$(dirname "$0")/data/pixels/pngcheck.py" "$1/sd/PDA/appdata/pixels/Little_ship.png" 16x16 "Little ship"

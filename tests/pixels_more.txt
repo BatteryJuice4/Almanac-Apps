@@ -1,0 +1,116 @@
+# themes: both
+# Pixels, the rest: no pictures yet; a hold's menu (renaming, a copy, a larger copy, deleting with
+# Undo); pictures too big or with other colours; a 64 x 48 one, zoomed; another size, replacing an ink.
+settime 2026-12-19T10:00
+copydir @BUILT@/pixels.pda /sd/PDA/apps/pixels.pda
+usb connect
+usb eject
+app pixels
+wait 300
+check pixels_empty_$THEME
+app launcher
+copydir @HERE@/tests/data/pixels /sd/PDA/appdata/pixels
+app pixels
+wait 300
+tap 205 45                      # Wide map
+wait 200
+check pixels_toobig_$THEME
+tap 32 227
+wait 200
+tap 145 45                      # Sunset: other colours
+wait 200
+check pixels_othercolours_$THEME
+tap 40 227                      # Edit a Copy
+wait 300
+check pixels_sunsetcopy_$THEME
+tap 225 8                       # List
+wait 300
+down 90 45                      # hold the rocket
+wait 800
+up 90 45
+wait 200
+check pixels_hold_$THEME
+tap 60 153                      # Rename...
+tap 32 227
+wait 200
+type \s2\n
+wait 300
+check pixels_renamed_$THEME
+down 90 45                      # hold it again
+wait 800
+up 90 45
+tap 60 185                      # Save Larger Copy...
+tap 32 227
+wait 200
+check pixels_larger_$THEME
+tap 32 227                      # 256 x 256
+wait 300
+check pixels_largersaved_$THEME
+tap 32 227
+wait 200
+down 90 45
+wait 800
+up 90 45
+tap 60 201                      # Delete
+tap 32 227
+wait 300
+check pixels_deleted_$THEME
+tap 215 207                     # Undo
+wait 300
+check pixels_undeleted_$THEME   # back; the larger copy is not listed
+down 90 45
+wait 800
+up 90 45
+tap 60 169                      # Make a Copy
+tap 32 227
+wait 300
+check pixels_copy_$THEME
+key menu
+tap 30 6
+wait 200
+check pixels_picmenu_$THEME
+tap 30 84                       # Change Size...
+wait 200
+check pixels_changesize_$THEME
+tap 60 137                      # 24 x 24
+tap 32 227
+wait 300
+check pixels_sized_$THEME
+key menu
+tap 100 6
+tap 100 106                     # Replace Ink...
+wait 200
+check pixels_replace_$THEME
+tap 60 153                      # Red
+tap 32 227
+wait 200
+check pixels_with_$THEME        # with which? Black, the chosen ink
+tap 60 121                      # Gray
+tap 32 227
+wait 300
+check pixels_replaced_$THEME
+tap 225 8                       # List: the size and the ink are saved
+wait 300
+tap 30 45                       # Ile, 64 x 48
+wait 300
+check pixels_island_$THEME
+tap 207 129                     # zoom: twice, four times
+tap 207 129
+wait 200
+check pixels_islandzoom_$THEME
+down 218 150                    # up and to the right, at the sun
+up 227 154
+tap 207 69                      # a box
+down 50 60
+move 90 90
+up 260 100                      # off the canvas: to its edge
+wait 200
+check pixels_islandbox_$THEME
+key menu
+tap 30 6
+tap 30 116                      # Delete
+wait 300
+check pixels_gone_$THEME
+tap 215 207                     # Undo: with the box
+wait 300
+check pixels_goneundone_$THEME

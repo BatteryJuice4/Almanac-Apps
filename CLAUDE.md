@@ -230,6 +230,16 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   list marks and indents, headings nest what follows, indented lines are notes; `to_md`), the title as a
   first-line heading (`split_title`, `with_title`), OPML (`parse_opml`, `to_opml`), `wrap`. Used by
   Outliner (`apps/outliner.pda`), which draws the tree in a gadget and times a hold itself.
+- `crates/pixelgrid` (no device calls): pictures of up to 64 x 64 pixels in 16 inks (`Art`, `INKS`; the
+  inks' order is in the files people have only as PNG palettes, so it may change, their colors may not),
+  the drawing tools with a mirror, `History` (Undo and Redo), `shade` (an ink as a pattern of the panel's
+  colors), PNG files written stored and read in any non-interlaced kind (`read_png` also says whether
+  every color was an ink: if not, the file must never be written over), `inflate.rs` (a copy of
+  `crates/bible`'s: keep the two alike). Used by Pixels (`apps/pixels.pda`), whose `blit` draws any
+  rectangle of patterned pixels as one 1-bit image a color. Its tests' pictures come from
+  `tests/data/pixels/mkpixels.py`; `pngcheck.py` there checks a written PNG with Python's zlib.
+- A label holds 63 bytes: longer texts need a label for each sentence. `filehas` reads text files only
+  (check a binary one in the test's `.post`).
 - **App file names hold only letters, digits, `.`, `-` and `_`** (no spaces), at most 31 bytes:
   keep a name people choose inside the file (`outlinedoc::file_name` makes a safe one). A script's
   `#` starts a comment, so `filehas` cannot look for one. A list's row menu opens just under the row.

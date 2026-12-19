@@ -1,0 +1,7 @@
+#!/bin/sh
+# after pixels_more.txt: the renamed picture has its new name inside, the larger copy is sound,
+# and the picture with other colors is as it was
+h="$(dirname "$0")/data/pixels"; d="$1/sd/PDA/appdata/pixels"
+python3 -I "$h/pngcheck.py" "$d/Rocket_to_the_Moon_2.png" 16x16 "Rocket to the Moon 2" &&
+python3 -I "$h/pngcheck.py" "$d/Rocket_to_the_Moon_2-x16.png" 256x256 "Rocket to the Moon 2" &&
+cmp "$h/Sunset.png" "$d/Sunset.png"

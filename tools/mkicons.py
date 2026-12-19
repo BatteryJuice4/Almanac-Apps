@@ -790,6 +790,28 @@ def outliner():
     return g
 
 
+def pixels():
+    g = new()
+    # A heart in big square pixels in a frame, a pencil across the corner.
+    rect(g, 2, 2, 25, 25)
+    art = [".##.##.", "#.###.#", "#######", "#######", ".#####.", "..###.."]
+    for (j, row) in enumerate(art):
+        for (i, c) in enumerate(row):
+            if c == "#":
+                x, y = 4 + i * 3, 4 + j * 3
+                fill(g, x, y, x + 2, y + 2)
+    for k in range(10):          # the pencil, from its tip at (17, 29) up to the right
+        for t in range(-3, 4):
+            x, y = 20 + k + (t + 1) // 2, 27 - k + t // 2
+            if 0 <= x < W and 0 <= y < H:
+                g[y][x] = 1 if t in (-3, 3) or k in (0, 9) else 0
+    fill(g, 17, 28, 18, 29)
+    px(g, 19, 28)
+    px(g, 18, 27)
+    px(g, 20, 29)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -835,4 +857,5 @@ write(os.path.join(apps, "inventory.pda", "icon.pbm"), inventory(), "Inventory")
 write(os.path.join(apps, "chat.pda", "icon.pbm"), chat(), "Chat")
 write(os.path.join(apps, "graph.pda", "icon.pbm"), graph(), "Graph")
 write(os.path.join(apps, "outliner.pda", "icon.pbm"), outliner(), "Outliner")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner")
+write(os.path.join(apps, "pixels.pda", "icon.pbm"), pixels(), "Pixels")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels")

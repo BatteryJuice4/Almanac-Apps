@@ -1,0 +1,99 @@
+# themes: both
+# Pixels (apps/pixels.pda, Rust): the pictures (tests/data/pixels, made by its mkpixels.py), a new
+# one drawn with every tool, undo and redo, the mirror, inks, zooming, flips and turning, and the
+# file it leaves.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/pixels /sd/PDA/appdata/pixels
+copydir @BUILT@/pixels.pda /sd/PDA/apps/pixels.pda
+usb connect
+usb eject
+app pixels
+wait 300
+check pixels_list_$THEME        # Île, Rocket to the Moon, Sunset; Wide_map crossed out
+tap 15 231                      # New
+wait 200
+type Little ship\n
+wait 200
+check pixels_size_$THEME
+tap 25 223                      # 16 x 16
+wait 300
+check pixels_new_$THEME
+down 30 170                     # pencil: a hull
+move 60 190
+up 100 190
+wait 100
+tap 229 29                      # eraser
+tap 30 170                      # its first pixel gone again
+tap 207 49                      # line
+down 100 190
+move 150 190
+up 170 160
+wait 100
+check pixels_line_$THEME
+tap 207 69                      # box
+down 80 60
+move 120 100
+up 110 130
+tap 229 69                      # oval
+down 130 40
+up 180 90
+wait 100
+check pixels_shapes_$THEME
+tap 229 69                      # oval again: filled
+down 30 40
+up 70 60
+wait 100
+tap 229 49                      # fill
+tap 220 228                     # brown (white in black and white)
+tap 95 100                      # in the box
+wait 100
+check pixels_fill_$THEME
+tap 207 109                     # undo
+wait 100
+check pixels_undo_$THEME
+tap 229 109                     # redo
+tap 207 89                      # pick
+tap 50 50                       # black, from the oval; Fill again after
+wait 100
+check pixels_pick_$THEME
+tap 229 89                      # move
+down 100 100
+move 112 100
+up 124 112
+wait 100
+check pixels_move_$THEME        # one down, two right
+tap 229 129                     # mirror
+tap 207 29                      # pencil
+down 20 30
+up 60 30
+wait 100
+check pixels_mirror_$THEME
+tap 207 129                     # zoom
+wait 100
+check pixels_zoom_$THEME
+down 218 164                    # the small picture: to the lower right
+up 236 184
+wait 100
+check pixels_panned_$THEME
+tap 100 100
+wait 100
+tap 207 129                     # whole again
+wait 100
+key menu
+tap 80 6
+wait 200
+check pixels_changemenu_$THEME
+tap 80 81                       # Turn Right
+wait 200
+check pixels_turned_$THEME
+key menu
+tap 140 6
+wait 200
+check pixels_viewmenu_$THEME
+tap 140 21                      # Hide Grid
+wait 200
+check pixels_nogrid_$THEME
+tap 225 8                       # List
+wait 300
+check pixels_listed_$THEME
+filehas /sd/PDA/appdata/pixels/pixels.state grid\s0

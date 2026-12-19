@@ -1,0 +1,10 @@
+{
+  "name": "Pixels",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Creative"],
+  "screen": "any",
+  "sync": ["*.png"],
+  "native": "app.bin"
+}

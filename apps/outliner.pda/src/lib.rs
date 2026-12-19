@@ -27,7 +27,7 @@ use pda::{AlertKind, App, Color, Event, Font, Key};
 const LIST: u16 = 1;
 const B_NEW: u16 = 2;
 const B_IMPORT: u16 = 3;
-const L_EMPTY: u16 = 4;
+const L_EMPTY: u16 = 4; // and 5
 // an outline
 const VIEW: u16 = 10;
 const SCROLL: u16 = 11;
@@ -298,8 +298,12 @@ impl Outliner {
         let _ = ctl::set_row_menu(LIST, &ROW_MENU);
         if self.names.is_empty() {
             let _ = ctl::show(LIST, false);
-            let _ = ctl::add(L_EMPTY, Ctl::Label, Rect::new(10, 60, s.width - 20, 60), "No outlines yet. New makes one; an OPML file put in the app's folder can be imported.", flags::CENTER);
-            let _ = ctl::set_style(L_EMPTY, style::LABEL_WRAP);
+            // a label holds 63 bytes: one for each sentence
+            for (k, t) in ["No outlines yet. New makes one.", "OPML files put in the app's folder can be imported."].iter().enumerate() {
+                let id = L_EMPTY + k as u16;
+                let _ = ctl::add(id, Ctl::Label, Rect::new(10, 60 + 24 * k as i32, s.width - 20, 34), t, flags::CENTER);
+                let _ = ctl::set_style(id, style::LABEL_WRAP);
+            }
         }
         let x = button(B_NEW, 1, "New") + 5;
         button(B_IMPORT, x, "Import...");
