@@ -12,6 +12,7 @@
 
 extern crate alloc;
 
+mod keys;
 mod mastodon;
 
 use alloc::format;
@@ -238,8 +239,9 @@ impl Chat {
     }
 
     fn open_account(&mut self, k: usize) {
-        self.screen = Screen::Mastodon;
-        self.masto.open(k);
+        if self.masto.open(k) {
+            self.screen = Screen::Mastodon;
+        }
         self.arm();
     }
 

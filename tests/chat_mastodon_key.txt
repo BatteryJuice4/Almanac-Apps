@@ -1,0 +1,185 @@
+# themes: mono
+# Chat's Mastodon: the account's key sealed on the card (keys.rs). Never in the file open; one
+# an older Chat left open is sealed at the start; opened again after a restart; a password set,
+# asked for, mistyped, taken away; another Almanac (its secret gone) signs in again; a
+# forgotten password.
+settime 2026-12-19T12:00
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+putfile /sd/PDA/appdata/chat/mastodon.txt ==\nserver social.example\nuser ray\nid 42\nclient CLIENTID\nsecret OPENSECRET\ntoken OPENTOKEN\nmax 500\n
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://social.example/api/v2/instance @HERE@/tests/data/mastodon/instance.json
+web pretend https://social.example/api/v1/apps @HERE@/tests/data/mastodon/app.json
+web pretend https://social.example/oauth/token @HERE@/tests/data/mastodon/token.json
+web pretend https://social.example/api/v1/accounts/verify_credentials @HERE@/tests/data/mastodon/me.json
+web pretend https://social.example/api/v1/timelines/home @HERE@/tests/data/mastodon/home.json
+web pretend https://social.example/api/v1/notifications?types* @HERE@/tests/data/mastodon/mentions.json
+wait 100
+app chat
+wait 200
+filelacks /sd/PDA/appdata/chat/mastodon.txt OPENTOKEN
+filelacks /sd/PDA/appdata/chat/mastodon.txt OPENSECRET
+filehas /sd/PDA/appdata/chat/mastodon.txt token sealed1:
+filehas /sd/PDA/appdata/chat/key.txt key\s
+sleep
+app chat
+wait 200
+tap 60 25                        # opens with nothing to type
+wait 100
+tap 30 220                       # (Allow, the first time)
+wait 500
+web asked Authorization: Bearer OPENTOKEN
+check masto3_home_$THEME
+# A password
+key menu
+wait 100
+tap 95 8                         # Options
+wait 50
+tap 95 25                        # Password...
+wait 100
+check masto3_about_$THEME
+tap 30 220                       # Set...
+wait 100
+type tide pool\n
+wait 100
+type tide pole\n
+wait 100
+check masto3_differ_$THEME
+tap 30 220
+wait 100
+key menu
+wait 50
+tap 95 8
+wait 50
+tap 95 25
+wait 100
+tap 30 220
+wait 100
+type tide pool\n
+wait 100
+type tide pool\n
+wait 300
+check masto3_set_$THEME
+tap 30 220
+wait 100
+filehas /sd/PDA/appdata/chat/key.txt password 20000\s
+# After a restart: asked for
+sleep
+app chat
+wait 200
+check masto3_list_$THEME
+tap 60 25
+wait 100
+type wrong\n
+wait 200
+check masto3_wrong_$THEME
+tap 30 220                       # Try Again
+wait 100
+check masto3_ask_$THEME
+type tide pool\n
+wait 600
+check masto3_opened_$THEME
+# Canceling leaves the list; a forgotten password: every account signs in again
+sleep
+app chat
+wait 200
+tap 60 25
+wait 100
+tap 90 220                       # Cancel
+wait 100
+check masto3_cancel_$THEME
+tap 60 25
+wait 100
+type nope\n
+wait 200
+tap 125 220                      # Forget...
+wait 100
+check masto3_forget_$THEME
+tap 120 220                      # Cancel: asks again
+wait 100
+type nope\n
+wait 200
+tap 190 220                      # Cancel
+wait 100
+# The right password, then taken away
+tap 60 25
+wait 100
+type tide pool\n
+wait 600
+key menu
+wait 50
+tap 95 8
+wait 50
+tap 95 25
+wait 100
+type tide pool\n
+wait 200
+check masto3_change_$THEME
+tap 105 220                      # Remove
+wait 200
+check masto3_removed_$THEME
+tap 30 220
+wait 100
+filelacks /sd/PDA/appdata/chat/key.txt password
+sleep
+app chat
+wait 200
+tap 60 25                        # nothing asked
+wait 600
+check masto3_free_$THEME
+# The card in another Almanac: its own secret, so nothing opens
+app memo
+rmfile /flash/appkey.bin
+app chat
+wait 200
+check masto3_other_$THEME
+tap 60 25
+wait 100
+check masto3_again_$THEME
+tap 40 220                       # Sign In
+wait 500
+check masto3_code_$THEME
+tap 40 238
+wait 100
+type qDFUEaYrRK5c-HNm\n
+wait 600
+check masto3_in_$THEME
+filelacks /sd/PDA/appdata/chat/mastodon.txt ZA-Yj3
+app memo
+app chat
+wait 200
+tap 60 25                        # kept, with the new key
+wait 600
+check masto3_kept_$THEME
+# Forgotten: the password and what it sealed go
+key menu
+wait 50
+tap 95 8
+wait 50
+tap 95 25
+wait 100
+tap 30 220
+wait 100
+type lost one\n
+wait 100
+type lost one\n
+wait 200
+tap 30 220
+wait 100
+filehas /sd/PDA/appdata/chat/key.txt password
+sleep
+app chat
+wait 200
+tap 60 25
+wait 100
+type nope\n
+wait 200
+tap 125 220                      # Forget...
+wait 100
+tap 50 220                       # Sign In Again
+wait 200
+nofile /sd/PDA/appdata/chat/key.txt
+filelacks /sd/PDA/appdata/chat/mastodon.txt sealed1:
+wait 300
+check masto3_code2_$THEME

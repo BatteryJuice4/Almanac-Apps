@@ -266,7 +266,8 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `json` (JSON read in place, no tree: a page of posts is 100 KB), `Post`/`Notice`/`Talk`/`Profile`/`Relation`,
   `content` (posts' HTML as pieces, then markup), `show` (screens as markup; link targets `post:`, `user:`, `tag:`,
   `pic:`, `older`, `newer`, `show`), `account` (`mastodon.txt`, the sign-in page). The token goes only to its own
-  server, without following redirects. Tests use answers made by `tests/data/mastodon/make.py` (invented people;
+  server, without following redirects, and is sealed in the file (Chat's `keys.rs`: a random key in `key.txt`, sealed
+  with `pda::crypto::app_key()` and the user's password if they set one); never write one open. Tests use answers made by `tests/data/mastodon/make.py` (invented people;
   never keep real posts) through `web pretend`. A status line taken away before a dialog blanks the screen behind it:
   `dialog::status(None, 0)` and `form_draw()` go after the dialog.
 - A label holds 63 bytes: longer texts need a label for each sentence. `filehas` reads text files only

@@ -3,7 +3,8 @@
 //!
 //! Every screen is a `View` on a stack: Back shows the one before as it was. Requests carry
 //! what they are for (`Want`); those for a screen are dropped when it is left. The account's
-//! token goes only to its own server, never along with pictures or links.
+//! token goes only to its own server, never along with pictures or links, and is sealed in
+//! the file (`keys.rs`).
 use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -18,6 +19,7 @@ use pda::dialog::{self, Input};
 use pda::net::{self, News, Request};
 use pda::{AlertKind, Font, Sound};
 
+use crate::keys::{is_sealed, Keys, State};
 use crate::{bottom, button, net_words};
 
 // reading
@@ -57,6 +59,7 @@ const MN_ACCOUNTS: u16 = 43;
 const MN_FIND_TEXT: u16 = 44;
 const MN_ABOUT: u16 = 45;
 const MN_TOP: u16 = 46;
+const MN_PASSWORD: u16 = 47;
 
 const FILE: &str = "mastodon.txt";
 const DRAFT: &str = "draft.txt";
@@ -236,6 +239,9 @@ struct Draft {
 
 pub struct Masto {
     pub accounts: Vec<Account>,
+    keys: Keys,
+    /// The password was just forgotten: signing in again was agreed to.
+    forgot: bool,
     cur: usize,
     screen: Screen,
     asked: Vec<(i32, Want)>,
@@ -302,8 +308,15 @@ fn new_key() -> String {
 
 impl Masto {
     pub fn load() -> Masto {
-        Masto {
-            accounts: account::parse(&pda::fs::read_to_string(FILE).unwrap_or_default()),
+        let mut accounts = account::parse(&pda::fs::read_to_string(FILE).unwrap_or_default());
+        let plain = |a: &Account| [&a.secret, &a.token].iter().any(|v| !v.is_empty() && !is_sealed(v));
+        let was_plain = accounts.iter().any(plain);
+        let keys = Keys::load(accounts.iter().any(|a| is_sealed(&a.secret) || is_sealed(&a.token)));
+        keys.open_all(&mut accounts);
+        let mut m = Masto {
+            accounts,
+            keys,
+            forgot: false,
             cur: 0,
             screen: Screen::None,
             asked: Vec::new(),
@@ -315,12 +328,102 @@ impl Masto {
             newest: String::new(),
             check_at: 0,
             signing: None,
+        };
+        // written by an older Chat, or by hand: sealed from now on
+        if was_plain && (matches!(m.keys.state, State::New | State::Open)) && m.keys.ready() {
+            m.save();
+        }
+        m
+    }
+
+    fn save(&mut self) {
+        let (list, whole) = self.keys.seal_all(&self.accounts);
+        if pda::fs::write(FILE, account::text(&list)).is_err() {
+            say("The account could not be saved: is the card in?");
+        } else if !whole {
+            say("The account's key could not be sealed, so it is not kept: sign in again next time.");
         }
     }
 
-    fn save(&self) {
-        if pda::fs::write(FILE, account::text(&self.accounts)).is_err() {
-            say("The account could not be saved: is the card in?");
+    /// The accounts are open, after asking for the password if there is one.
+    fn unlock(&mut self) -> bool {
+        while self.keys.state == State::Locked {
+            let Some(p) = dialog::prompt("Mastodon", "Chat's password:", "", Input::Password, 60) else { return false };
+            busy("Opening...");
+            let good = self.keys.unlock(&p);
+            arrived();
+            pda::form_draw();
+            if good {
+                self.keys.open_all(&mut self.accounts);
+                self.save(); // (one added by hand in the meantime)
+                break;
+            }
+            match pda::alert(AlertKind::Warning, "Mastodon", "That is not Chat's password.", "Try Again|Forget...|Cancel") {
+                Some(0) => {}
+                Some(1) => {
+                    let q = "Without the password the saved accounts can't be opened. Take it away and sign in to each again?";
+                    if pda::alert(AlertKind::Confirm, "Forget Password", q, "Sign In Again|Cancel") == Some(0) {
+                        self.keys.forget();
+                        self.forgot = true;
+                        self.keys.open_all(&mut self.accounts);
+                        self.save();
+                    }
+                }
+                _ => return false,
+            }
+        }
+        if self.keys.state == State::None && self.accounts.iter().any(|a| is_sealed(&a.token)) {
+            pda::alert(AlertKind::Warning, "Mastodon", "The key to the saved accounts could not be read from the device. Try again later.", "OK");
+            return false;
+        }
+        true
+    }
+
+    /// A new password, typed twice.
+    fn ask_password(&mut self) {
+        let Some(p) = dialog::prompt("Chat's Password", "New password:", "", Input::Password, 60) else { return };
+        if p.chars().count() < 4 {
+            pda::alert(AlertKind::Info, "Chat's Password", "Four characters or more.", "OK");
+            return;
+        }
+        let Some(again) = dialog::prompt("Chat's Password", "The same again:", "", Input::Password, 60) else { return };
+        if p != again {
+            pda::alert(AlertKind::Warning, "Chat's Password", "The two are not the same. Nothing was changed.", "OK");
+            return;
+        }
+        self.put_password(Some(&p), "Chat asks for it the first time Mastodon is opened.");
+    }
+
+    fn put_password(&mut self, p: Option<&str>, done: &str) {
+        busy("Sealing...");
+        let good = self.keys.set_password(p);
+        arrived();
+        pda::form_draw();
+        let (kind, t) = if good { (AlertKind::Info, done) } else { (AlertKind::Warning, "The password could not be changed: is the card in?") };
+        pda::alert(kind, "Chat's Password", t, "OK");
+    }
+
+    fn password(&mut self) {
+        if !self.keys.has_password() {
+            let q = "The accounts' keys are sealed for this Almanac already. A password also keeps out somebody who has the Almanac itself.";
+            if pda::alert(AlertKind::Info, "Chat's Password", q, "Set...|Cancel") == Some(0) {
+                self.ask_password();
+            }
+            return;
+        }
+        let Some(p) = dialog::prompt("Chat's Password", "The password now:", "", Input::Password, 60) else { return };
+        busy("Opening...");
+        let good = self.keys.unlock(&p);
+        arrived();
+        pda::form_draw();
+        if !good {
+            pda::alert(AlertKind::Warning, "Chat's Password", "That is not Chat's password.", "OK");
+            return;
+        }
+        match pda::alert(AlertKind::Confirm, "Chat's Password", "Choose another password, or go without one?", "Change...|Remove|Cancel") {
+            Some(0) => self.ask_password(),
+            Some(1) => self.put_password(None, "Chat no longer asks for a password."),
+            _ => {}
         }
     }
 
@@ -809,6 +912,9 @@ impl Masto {
     // ---- Signing in ----
 
     pub fn new_account(&mut self) {
+        if !self.unlock() {
+            return;
+        }
         let Some(t) = dialog::prompt("Mastodon Account", "Server:", "", Input::Text, 100) else { return };
         if t.trim().is_empty() {
             return;
@@ -817,21 +923,35 @@ impl Masto {
             pda::alert(AlertKind::Info, "Mastodon Account", "Give the server's name, such as mastodon.social.", "OK");
             return;
         };
+        self.register(server);
+    }
+
+    fn register(&mut self, server: String) {
         self.signing = Some(Account { server, max: 500, ..Account::default() });
         if self.get(Want::Instance, "/api/v2/instance") {
             busy("Asking the server...");
         }
     }
 
-    /// Opens an account: its home, or the rest of its sign-in.
-    pub fn open(&mut self, k: usize) {
+    /// Opens an account: its home, or the rest of its sign-in. False: the list stays.
+    pub fn open(&mut self, k: usize) -> bool {
+        if !self.unlock() {
+            return false;
+        }
         self.cur = k;
         self.views.clear();
         self.mentions = 0;
         self.newest.clear();
         self.check_at = pda::time::millis();
-        let Some(a) = self.account() else { return };
-        if a.token.is_empty() {
+        let Some(a) = self.account() else { return false };
+        if a.client.is_empty() || a.secret.is_empty() {
+            let server = a.server.clone();
+            let q = "This account's key can't be opened here: it was sealed on another Almanac, or with a key that is gone. Sign in again?";
+            if core::mem::take(&mut self.forgot) || pda::alert(AlertKind::Info, "Mastodon", q, "Sign In|Cancel") == Some(0) {
+                self.register(server);
+            }
+            return false;
+        } else if a.token.is_empty() {
             self.show_sign_in();
         } else if a.user.is_empty() {
             self.screen = Screen::SignIn;
@@ -839,6 +959,7 @@ impl Masto {
         } else {
             self.open_home();
         }
+        true
     }
 
     fn open_home(&mut self) {
@@ -850,6 +971,9 @@ impl Masto {
     }
 
     pub fn sign_out(&mut self, k: usize) -> bool {
+        if !self.unlock() {
+            return false;
+        }
         let Some(a) = self.accounts.get(k).cloned() else { return false };
         let q = if a.token.is_empty() {
             format!("Forget the sign-in to {}?", a.server)
@@ -1477,7 +1601,7 @@ impl Masto {
                 ("Mastodon", MN_FIND_TEXT, "Find on This Page", None),
             ]);
         }
-        items.extend([("Mastodon", MN_ACCOUNTS, "Accounts", None), ("Options", MN_ABOUT, "About Chat", None)]);
+        items.extend([("Mastodon", MN_ACCOUNTS, "Accounts", None), ("Options", MN_PASSWORD, "Password...", None), ("Options", MN_ABOUT, "About Chat", None)]);
         for (menu, id, label, key) in items {
             let _ = pda::menu::add(menu, id, label, key);
         }
@@ -1491,10 +1615,11 @@ impl Masto {
                 pda::alert(
                     AlertKind::Info,
                     "Mastodon",
-                    "Chat looks for new mentions every few minutes while it is open. The account's key is kept on the card: whoever has the card can use it. Private posts can be read by the servers' keepers.",
+                    "Chat looks for new mentions every few minutes while it is open. The accounts' keys are sealed on the card for this Almanac; Options, Password adds one of yours. Private posts can be read by the servers' keepers.",
                     "OK",
                 );
             }
+            MN_PASSWORD => self.password(),
             _ if self.screen != Screen::Read => say("Finish this first."),
             MN_WRITE => self.new_post(),
             MN_FIND => self.find(),

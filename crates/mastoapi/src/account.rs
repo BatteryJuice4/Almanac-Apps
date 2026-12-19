@@ -1,4 +1,4 @@
-//! The accounts Chat keeps (`mastodon.txt`): blocks of "key value" lines, each after "==".
+//! The accounts Chat keeps (`mastodon.txt`; the app seals `secret` and `token`): blocks of "key value" lines, each after "==".
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -86,7 +86,7 @@ pub fn parse(text: &str) -> Vec<Account> {
 }
 
 pub fn text(list: &[Account]) -> String {
-    let mut s = String::from("# Mastodon accounts (Almanac Chat). The token is the key to the account: keep it to yourself.\n");
+    let mut s = String::from("# Mastodon accounts (Almanac Chat). The secret and the token are sealed: key.txt.\n");
     for a in list {
         s.push_str("\n==\n");
         for (k, v) in [
