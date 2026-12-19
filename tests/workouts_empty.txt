@@ -1,0 +1,67 @@
+# themes: both
+# Workouts with nothing yet, in pounds and miles with a 30-second rest
+# (tests/data/workouts-lb/settings.json): the empty log and routines, an empty workout with a
+# run (distance and time) and a weighted set, the log's row menu deleting it again.
+settime 2026-12-18T07:00
+copydir @HERE@/tests/data/workouts-lb /sd/PDA/appdata/workouts
+copydir @BUILT@/workouts.pda /sd/PDA/apps/workouts.pda
+usb connect
+usb eject
+app workouts
+wait 200
+check workouts_none_$THEME
+tap 80 231                      # Routines
+wait 200
+check workouts_noroutines_$THEME
+tap 15 231                      # Done
+wait 200
+tap 15 231                      # Start
+wait 200
+tap 25 223                      # OK: Empty Workout
+wait 200
+tap 50 231                      # Add
+wait 200
+type Run
+wait 100
+tap 92 226                      # New
+wait 200
+tap 40 188                      # the kind: Distance
+wait 200
+tap 30 229
+wait 200
+type 3.1
+tap 110 210
+type 24:30
+tap 205 210                     # Add Set
+wait 200
+check workouts_run_$THEME       # 3.1 mi in 24:30, a 0:30 rest
+wait 31000
+tap 15 231                      # Done
+wait 200
+tap 50 231                      # Add
+wait 200
+type Curl
+wait 100
+tap 92 226                      # New
+wait 200
+type 25
+tap 95 210
+type 10
+tap 205 210                     # Add Set: 25 lb x 10
+wait 200
+check workouts_curl_$THEME
+tap 15 231                      # Done
+wait 200
+check workouts_empty_$THEME     # 250 lb lifted
+tap 15 231                      # Done: the workout
+wait 200
+down 60 25                      # hold the workout
+wait 600
+up 60 25
+tap 70 59                       # Delete...
+wait 200
+check workouts_delete_$THEME
+tap 25 220                      # Delete
+wait 200
+filelacks /sd/PDA/appdata/workouts/workouts.txt Curl
+filehas /sd/PDA/appdata/workouts/workouts.txt Workouts\s(Almanac)

@@ -192,6 +192,12 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   suggestions. Used by Budget (`apps/budget.pda`), which reads Expenses with
   `records::read_all(Kind::Expense)` (revision 63: one call, not a `get` for each) on its first
   `Redraw`, so the permission question appears over the app, never the launcher.
+- `crates/workoutlog` (no device calls): `workouts.txt` blocks (`== YYYY-MM-DD HH:MM Name`,
+  `time`, `note`, `Exercise: sets` lines; unknown lines kept) and `routines.txt` (the same blocks,
+  no date), sets as `60x8`, `x20`, `1:30`, `3.2km/18:40` (tenths of a unit, hundredths of a km
+  or mi), Epley's best single lift, last time, progress, weeks running, and `next_set` (the
+  routine's set at this place, else last time's). Used by Workouts (`apps/workouts.pda`); its
+  test data's `settings.json` sets the app's settings.
 - A field with focus adds the system's Edit menu between the app's menus: tests tap the
   menus after it.
 - Plugging in the simulator's GPS module opens the GPS app and starts it recording a

@@ -1,0 +1,13 @@
+{
+  "name": "Workouts",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Organizer"],
+  "screen": "any",
+  "settings": [
+    {"key": "units", "label": "Units", "type": "choice", "items": ["Kilograms, kilometres", "Pounds, miles"], "default": 0},
+    {"key": "rest", "label": "Rest between sets", "type": "choice", "items": ["1:00", "1:30", "2:00", "3:00", "0:30"], "default": 1}
+  ],
+  "native": "app.bin"
+}

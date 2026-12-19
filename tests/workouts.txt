@@ -1,0 +1,96 @@
+# themes: both
+# Workouts (apps/workouts.pda, Rust): the log (tests/data/workouts), a Push Day started from
+# its routine, bench press sets added with last time's and the goal shown and the rest timer
+# going and ringing, a set deleted, an exercise added by name, the workout done, progress.
+settime 2026-12-18T18:00
+copydir @HERE@/tests/data/workouts /sd/PDA/appdata/workouts
+copydir @BUILT@/workouts.pda /sd/PDA/apps/workouts.pda
+usb connect
+usb eject
+app workouts
+wait 200
+check workouts_log_$THEME       # newest first; 2 this week, 4 weeks running
+tap 15 231                      # Start
+wait 200
+check workouts_start_$THEME
+tap 25 223                      # OK: Push Day
+wait 200
+check workouts_workout_$THEME   # the routine's four exercises, none done
+tap 60 40                       # Bench press
+wait 200
+check workouts_bench_$THEME     # last time and the goal; 60 x 8 filled in
+tap 205 210                     # Add Set: 60 x 8
+wait 200
+check workouts_set1_$THEME      # resting; the goal's second set filled in
+wait 92000
+check workouts_rested_$THEME    # rest over (and a sound)
+tap 205 210                     # Add Set: 60 x 8 again
+wait 200
+tap 95 210                      # the goal's 62.5, but 5 reps rather than 6
+type \b\b5
+tap 205 210                     # Add Set
+wait 200
+check workouts_set3_$THEME
+down 60 72                      # hold set 2
+wait 600
+up 60 72
+check workouts_setmenu_$THEME
+tap 70 91                       # Delete
+wait 200
+tap 15 231                      # Done
+wait 200
+check workouts_progress1_$THEME # bench press: 2 of 3 sets
+tap 50 231                      # Add
+wait 200
+type Dips
+wait 100
+check workouts_find_$THEME      # nothing known by that name
+tap 92 226                      # New
+wait 200
+tap 40 188                      # the kind
+wait 200
+check workouts_kinds_$THEME
+tap 30 197                      # Reps
+wait 200
+type 12
+tap 205 210                     # Add Set
+wait 200
+check workouts_dips_$THEME      # x12, and 12 filled in again
+tap 15 231                      # Done
+wait 200
+tap 15 231                      # Done: the workout
+wait 200
+check workouts_done_$THEME      # today's Push Day at the top, 1 min
+filehas /sd/PDA/appdata/workouts/workouts.txt == 2026-12-18 18:00 Push Day\ntime 1\nBench press: 60x8 62.5x5\nDips: x12\n
+tap 140 231                     # Progress
+wait 200
+check workouts_chart_$THEME     # bench press: best 60 x 8, about 76 kg for one lift
+tap 100 25                      # another exercise
+wait 200
+tap 60 83                       # Overhead press
+wait 200
+check workouts_press_$THEME
+tap 15 231                      # Done
+wait 200
+tap 80 231                      # Routines
+wait 200
+check workouts_routines_$THEME
+tap 60 40                       # Leg Day
+wait 200
+check workouts_editor_$THEME
+tap 50 231                      # Cancel
+wait 200
+tap 50 231                      # New
+wait 200
+type Core
+tap 100 60                      # the exercises
+type Plank: 1:00 1:00\nSide plank: 45 sec
+tap 10 231                      # OK
+wait 200
+check workouts_badline_$THEME   # line 2 can't be read
+tap 200 72                      # mend line 2
+type \b\b\b\b\b\b45s 45s
+tap 10 231                      # OK
+wait 200
+check workouts_core_$THEME      # three routines
+filehas /sd/PDA/appdata/workouts/routines.txt == Core\nPlank: 1:00 1:00\nSide plank: 0:45 0:45\n

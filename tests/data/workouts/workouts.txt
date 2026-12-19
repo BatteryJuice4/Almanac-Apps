@@ -1,0 +1,39 @@
+# Workouts (Almanac)
+
+== 2026-11-20 18:00 Push Day
+time 50
+Bench press: 52.5x8 52.5x8 52.5x7
+Overhead press: 30x8 30x8 30x7
+Push-ups: x15 x14
+
+== 2026-11-24 07:15 Run
+Run: 5km/29:10
+
+== 2026-11-27 18:10 Push Day
+time 47
+Bench press: 55x8 55x8 55x8
+Overhead press: 30x8 30x8 30x8
+Push-ups: x16 x15
+
+== 2026-12-04 18:05 Push Day
+time 52
+Bench press: 57.5x8 57.5x8 57.5x6
+Overhead press: 32.5x8 32.5x7 32.5x6
+Push-ups: x18 x16
+Plank: 0:50 0:45
+
+== 2026-12-08 07:20 Run
+note Windy
+Run: 5km/28:05
+
+== 2026-12-11 18:00 Push Day
+time 55
+Bench press: 57.5x8 57.5x8 60x6
+Overhead press: 32.5x8 32.5x8 32.5x7
+Push-ups: x20 x17
+Plank: 1:00 0:50
+
+== 2026-12-15 18:20 Leg Day
+time 40
+Squat: 75x5 75x5 75x5
+Lunges: x12 x10

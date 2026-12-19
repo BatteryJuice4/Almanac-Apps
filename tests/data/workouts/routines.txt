@@ -1,0 +1,11 @@
+# Workout routines (Almanac): each exercise's target sets
+
+== Push Day
+Bench press: 60x8 60x8 62.5x6
+Overhead press: 35x8 35x8 35x8
+Push-ups: x20 x20
+Plank: 1:00 1:00
+
+== Leg Day
+Squat: 80x5 80x5 80x5
+Lunges: x12 x12

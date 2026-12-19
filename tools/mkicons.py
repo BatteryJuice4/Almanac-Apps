@@ -685,6 +685,21 @@ def budget():
     return g
 
 
+def workouts():
+    g = new()
+    # A dumbbell lying across: a bar and two plates each side.
+    for y in range(32):
+        for x in range(32):
+            if 15 <= y <= 16 and 6 <= x <= 25:
+                px(g, x, y)
+            for (x0, x1, h) in ((4, 6, 7), (7, 9, 10), (22, 24, 10), (25, 27, 7)):
+                if x0 <= x <= x1 and abs(y - 15.5) <= h:
+                    # the plates outlined, the inner ones filled
+                    if h == 10 or x in (x0, x1) or abs(y - 15.5) > h - 1:
+                        px(g, x, y)
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -725,4 +740,5 @@ write(os.path.join(apps, "wiki.pda", "icon.pbm"), wiki(), "Wiki")
 write(os.path.join(apps, "tides.pda", "icon.pbm"), tides(), "Tides")
 write(os.path.join(apps, "medicines.pda", "icon.pbm"), medicines(), "Medicines")
 write(os.path.join(apps, "budget.pda", "icon.pbm"), budget(), "Budget")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget")
+write(os.path.join(apps, "workouts.pda", "icon.pbm"), workouts(), "Workouts")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts")
