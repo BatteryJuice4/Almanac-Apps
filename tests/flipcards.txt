@@ -21,18 +21,10 @@ key down
 wait 80
 key ok
 wait 80
-key back
-wait 80
-key back
-wait 80
-key back
-wait 80
-key back
-wait 80
-key back
-wait 80
-key back
-wait 80
+key back down
+wait 3000
+key back up
+wait 100
 key 4
 wait 80
 key 2
