@@ -92,7 +92,7 @@ wait 600
 tap 200 24
 key menu
 tap 56 8                        # Edit
-tap 70 106                      # Select All: what is typed replaces the address
+tap 70 122                      # Select All: what is typed replaces the address
 type gemini://gemini.test/
 tap 218 24
 wait 100
@@ -120,7 +120,7 @@ wait 600
 tap 200 24
 key menu
 tap 56 8                        # Edit
-tap 70 106                      # Select All: what is typed replaces the address
+tap 70 122                      # Select All: what is typed replaces the address
 type https://self.test/
 tap 218 24
 wait 100

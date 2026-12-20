@@ -1070,7 +1070,9 @@ impl App for Browser {
         let h = Font::Std.height() + 4;
         let _ = ctl::field(URL_F, Rect::new(2, 18, s.width - 36, h), 1000, "", 0);
         button(GO, s.width - 30, 17, "Go");
-        let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 34, s.width, s.height - 56), "", 0);
+        // without a pen the ring around the field is always there: it needs two rows more
+        let top = if pda::feature(pda::Feature::Touch).is_some() { 34 } else { 37 };
+        let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, top, s.width, s.height - 22 - top), "", 0);
         let y = s.height - 18;
         let wh = button(HOME_B, 4, y, "Home");
         let wb = button(BACK, 8 + wh, y, "Back");

@@ -1,0 +1,36 @@
+# themes: both
+# device: phone
+# Bible with the flip phone's keys: verses in order, Right for the next chapter, a verse's menu.
+settime 2026-12-10T09:00
+copydir @HERE@/tests/data/bible/device /sd/PDA/appdata/bible
+copydir @HERE@/tests/data/bible/plans /sd/PDA/appdata/bible
+copydir @HERE@/tests/data/bible/xref /sd/PDA/appdata/bible
+copydir @BUILT@/bible.pda /sd/PDA/apps/bible.pda
+usb connect
+usb eject
+app bible
+wait 200
+key down
+wait 60
+key down
+wait 60
+key down
+wait 60
+check flipbible_verse4_$THEME
+key down
+wait 60
+key down
+wait 60
+key down
+wait 60
+key down
+wait 60
+check flipbible_verse7_$THEME
+key right
+wait 60
+wait 100
+check flipbible_next_$THEME
+key ok
+wait 60
+wait 100
+check flipbible_menu_$THEME

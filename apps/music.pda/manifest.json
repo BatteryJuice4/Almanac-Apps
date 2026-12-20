@@ -4,6 +4,7 @@
   "api": 1,
   "author": "Almanac Apps",
   "categories": ["Creative"],
+  "screen": "any",
   "net": true,
   "uses": {"speaker": "optional"},
   "native": "app.bin"

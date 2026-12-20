@@ -1,0 +1,18 @@
+# themes: both
+# device: phone
+# Wiki with the flip phone's keys: links one by one, an article opened.
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/wiki/device /sd/PDA/appdata/wiki
+copydir @BUILT@/wiki.pda /sd/PDA/apps/wiki.pda
+usb connect
+usb eject
+app wiki
+wait 200
+check flipwiki_main_$THEME
+key down
+wait 60
+check flipwiki_link_$THEME
+key ok
+wait 60
+wait 300
+check flipwiki_article_$THEME

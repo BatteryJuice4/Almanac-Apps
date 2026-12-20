@@ -6,6 +6,7 @@
   "categories": [
     "Communication"
   ],
+  "screen": "any",
   "net": true,
   "settings": [
     {

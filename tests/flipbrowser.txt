@@ -1,0 +1,56 @@
+# themes: both
+# device: phone
+# Browser with the flip phone's keys: an address typed and OK, links one by one, pages
+# turned, the buttons, back up to the address, a link followed.
+settime 2026-12-09T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /article.html @HERE@/tests/data/browser/article.html
+web serve www.test /page2.html @HERE@/tests/data/browser/page2.html
+web serve www.test /long.html @HERE@/tests/data/browser/long.html
+wait 100
+app browser
+wait 100
+type www.test/article.html
+wait 60
+key ok
+wait 60
+wait 50
+key ok
+wait 60
+wait 700
+check flipbrowser_page_$THEME
+key down
+wait 60
+key down
+wait 60
+key down
+wait 60
+check flipbrowser_link_$THEME
+key down
+wait 60
+key down
+wait 60
+check flipbrowser_down_$THEME
+key down
+wait 60
+key down
+wait 60
+check flipbrowser_buttons_$THEME
+key up
+wait 60
+key up
+wait 60
+key up
+wait 60
+key up
+wait 60
+key up
+wait 60
+check flipbrowser_top_$THEME
+key ok
+wait 60
+wait 700
+check flipbrowser_page2_$THEME

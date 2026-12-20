@@ -4,6 +4,7 @@
   "api": 1,
   "author": "Almanac Apps",
   "categories": ["Communication"],
+  "screen": "any",
   "net": true,
   "settings": [
     {"type": "heading", "label": "Checking"},

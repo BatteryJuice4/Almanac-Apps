@@ -4,6 +4,7 @@
   "api": 1,
   "author": "Almanac Apps",
   "categories": ["Games"],
+  "screen": "any",
   "settings": [
     {"type": "heading", "label": "Solitaire"},
     {"key": "draw", "label": "Turn over", "type": "choice", "items": ["1 card", "3 cards"],
