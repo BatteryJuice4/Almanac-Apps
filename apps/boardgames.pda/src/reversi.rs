@@ -5,6 +5,9 @@ use crate::{Act, Color, Level, Pen, Rect, Table, Think};
 use alloc::format;
 use alloc::string::String;
 use tabletop::reversi::{best_move, Board};
+use alloc::vec;
+use alloc::vec::Vec;
+use pda::spots::Spot;
 use tabletop::Rng;
 
 pub struct Reversi {
@@ -82,6 +85,11 @@ impl Table for Reversi {
                 pda::fill_rect(cx - 1, cy - 1, 3, 3, Color::BLACK);
             }
         }
+    }
+
+    fn spots(&self, r: Rect) -> Vec<Spot> {
+        let (x, y, n) = cell(r);
+        vec![Spot::new(x, y, 8 * n, 8 * n).grid(8, 8)]
     }
 
     fn pen(&mut self, p: Pen, r: Rect, x: i32, y: i32) -> Act {

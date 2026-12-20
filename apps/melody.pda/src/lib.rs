@@ -22,6 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use pda::ctl::{self, flags, style, Kind as Ctl, Rect};
 use pda::dialog::{self, Input};
+use pda::spots::{self, Edges, Spot};
 use pda::{feature, Feature};
 use pda::play::{self, Volume};
 use pda::{fs, AlertKind, App, Color, Error, Event, Font, Key};
@@ -492,7 +493,7 @@ impl Melody {
             centered(Font::Bold, r, &letter(p as usize).to_string(), if on { Color::BG } else { Color::TEXT });
         }
         if self.song.order.is_empty() {
-            centered(Font::Std, Rect::new(a.x, a.y + 20, a.w, 20), "Tap the patterns below in their order.", Color::TEXT);
+            centered(Font::Std, Rect::new(a.x, a.y + 20, a.w, 20), "Choose the patterns below in their order.", Color::TEXT);
         }
         let y = Self::letter_rect(0).y;
         pda::text(Font::Small, 4, y - 12, "Add a pattern:", Color::TEXT);
@@ -526,7 +527,7 @@ impl Melody {
             return;
         }
         self.show_time();
-        self.draw_order();
+        self.draw_area();
     }
 
     fn remove_place(&mut self) {
@@ -540,7 +541,7 @@ impl Melody {
         self.place = self.place.and_then(|p| if self.song.order.is_empty() { None } else { Some(p.min(self.song.order.len() - 1)) });
         self.touched();
         self.show_time();
-        self.draw_order();
+        self.draw_area();
     }
 
     fn tune_ms(song: &Song) -> u32 {
@@ -566,6 +567,54 @@ impl Melody {
             View::Piano => self.draw_keys(),
             View::Order => self.draw_order(),
         }
+        self.places();
+    }
+
+    /// What can be tapped, for a device worked with keys.
+    fn places(&self) {
+        let v: Vec<Spot> = match self.view {
+            View::List => return,
+            View::Steps => {
+                let g = self.grid();
+                let more = |yes: bool| yes && self.part != DRUMS;
+                let e = Edges { up: more(g.low + g.rows <= HIGH as i32), down: more(g.low > LOW as i32), ..Edges::default() };
+                let steps = self.song.steps as i32;
+                vec![Spot::new(g.x, g.y, g.cw * steps, g.ch * g.rows).grid(steps as usize, g.rows as usize).edges(e)]
+            }
+            View::Piano => self.keys().iter().map(|(r, _)| Spot::new(r.x, r.y, r.w, r.h)).collect(),
+            View::Order => {
+                // the patterns to add, then the places: the full rows and the last one
+                let (a, b) = (Self::letter_rect(0), Self::place_rect(0));
+                let (pw, ph) = (b.w + 2, b.h + 2);
+                let n = self.song.order.len() as i32;
+                let mut v = vec![Spot::new(a.x, a.y, (a.w + 2) * PATTERNS as i32, a.h).grid(PATTERNS, 1)];
+                if n >= 10 {
+                    v.push(Spot::new(b.x, b.y, pw * 10, n / 10 * ph).grid(10, (n / 10) as usize));
+                }
+                if n % 10 > 0 {
+                    v.push(Spot::new(b.x, b.y + n / 10 * ph, pw * (n % 10), ph).grid((n % 10) as usize, 1));
+                }
+                v
+            }
+        };
+        spots::show(&v);
+    }
+
+    /// A number key in the grid: the note under the keys' frame, that many steps long.
+    fn lengthen(&mut self, len: u8) {
+        let Some((_, cell)) = spots::at() else { return };
+        let g = self.grid();
+        let steps = self.song.steps as i32;
+        let (col, pitch) = ((cell as i32 % steps) as u8, (g.low + g.rows - 1 - cell as i32 / steps) as u8);
+        let step = match self.song.at(self.pattern, self.part, col, pitch) {
+            Some(i) => self.song.patterns[self.pattern].notes[self.part][i].step,
+            None => col,
+        };
+        let len = len.min(self.song.steps - step);
+        self.snapshot();
+        self.song.put(self.pattern, self.part, Note { step, len, pitch });
+        self.touched();
+        self.draw_row(&g, pitch as i32);
     }
 
     fn paint(&self) {
@@ -1525,6 +1574,7 @@ impl Melody {
             _ if self.view == View::List => {}
             ' ' => self.go(),
             '\u{8}' if self.view == View::Order => self.remove_place(),
+            '1'..='9' if self.view == View::Steps && self.part != DRUMS => self.lengthen(c as u8 - b'0'),
             _ if self.view == View::Piano => {
                 // a typed letter has no end: a short note
                 let Some(n) = typed(c) else { return };

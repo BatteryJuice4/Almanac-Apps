@@ -1,0 +1,62 @@
+# themes: both
+# device: phone
+# Chess with the flip phone's keys: a pawn chosen and moved, then the buttons.
+copydir @HERE@/tests/data/chess/hard /sd/PDA/appdata/chess
+copydir @BUILT@/chess.pda /sd/PDA/apps/chess.pda
+usb connect
+usb eject
+app chess
+wait 300
+wait 100
+check flipchess_start_$THEME
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+key ok
+wait 80
+wait 100
+check flipchess_pawn_$THEME
+key up
+wait 80
+key up
+wait 80
+key ok
+wait 80
+wait 1500
+wait 100
+check flipchess_reply_$THEME
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+wait 100
+check flipchess_buttons_$THEME

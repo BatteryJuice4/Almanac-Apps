@@ -1,0 +1,37 @@
+# themes: both
+# device: phone
+# Tides with the flip phone's keys: the height at a time of day.
+tz America/Los_Angeles
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/tides/device /sd/PDA/appdata/tides
+copydir @BUILT@/tides.pda /sd/PDA/apps/tides.pda
+usb connect
+usb eject
+app tides
+wait 300
+wait 100
+check fliptides_start_$THEME
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+wait 100
+check fliptides_on_$THEME
+key ok
+wait 80
+wait 100
+check fliptides_ok_$THEME
+key down
+wait 80
+key down
+wait 80
+wait 100
+check fliptides_off_$THEME

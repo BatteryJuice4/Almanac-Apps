@@ -1,0 +1,37 @@
+# themes: both
+# device: phone
+# Maps with the flip phone's keys: the map moved, its middle marked, the buttons.
+settime 2026-12-09T09:00
+copydir @HERE@/tests/data/maps/device /sd/PDA
+copydir @BUILT@/maps.pda /sd/PDA/apps/maps.pda
+usb connect
+usb eject
+app maps
+wait 300
+wait 300
+wait 100
+check flipmaps_start_$THEME
+key right
+wait 80
+key right
+wait 80
+key down
+wait 80
+wait 100
+check flipmaps_moved_$THEME
+key ok
+wait 80
+wait 100
+check flipmaps_mark_$THEME
+key back
+wait 80
+wait 100
+check flipmaps_buttons_$THEME
+key ok
+wait 80
+wait 100
+check flipmaps_zoomed_$THEME
+key up
+wait 80
+wait 100
+check flipmaps_back_$THEME

@@ -1,0 +1,24 @@
+# themes: both
+# device: phone
+# Mancala with the flip phone's keys: pits sown with OK.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/mancala/fresh /sd/PDA/appdata/mancala
+copydir @BUILT@/mancala.pda /sd/PDA/apps/mancala.pda
+usb connect
+usb eject
+app mancala
+wait 300
+wait 100
+check flipmancala_start_$THEME
+key right
+wait 80
+key right
+wait 80
+key ok
+wait 80
+wait 100
+check flipmancala_store_$THEME
+key down
+wait 80
+wait 100
+check flipmancala_button_$THEME

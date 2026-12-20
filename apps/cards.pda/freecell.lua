@@ -195,6 +195,22 @@ function M.draw(s, w, h)
   end
 end
 
+-- what the keys can reach: the cells, the foundations, and in each column the cards that can move
+function M.places(s, w, h)
+  local out = {}
+  for i = 1, 8 do out[i] = {col_x(i), TOP, CW, CH} end
+  for i = 1, 8 do
+    local t, ys = s.tab[i], column_ys(s, i, h)
+    if #t == 0 then out[#out + 1] = {col_x(i), TAB_Y, CW, CH} end
+    for k = 1, #t do
+      if run_from(t, k) then
+        out[#out + 1] = {col_x(i), ys[k], CW, k < #t and ys[k + 1] - ys[k] or CH}
+      end
+    end
+  end
+  return out
+end
+
 local function hit(s, x, y, h)
   local col = (x - 3) // STEP + 1
   if col < 1 or col > 8 then return nil end

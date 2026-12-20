@@ -15,6 +15,7 @@ use alloc::vec::Vec;
 use pda::ctl::{self, style, Kind, Rect};
 use pda::dialog::{self, Input};
 use pda::fs;
+use pda::spots::{self, Edges, Spot};
 use pda::{AlertKind, App, Color, Event, Font, Key};
 
 use sheetcalc::{cell_name, col_name, guess_separator, parse_cell_name, Calc, Sheet, Value, MAX_COLS, MAX_ROWS};
@@ -277,6 +278,14 @@ impl Sheets {
             pda::line(0, y + rh - 1, s.width, y + rh - 1, if self.headings && r == 0 { Color::FRAME } else { Color::FIELD_LINE });
         }
         pda::line(rw - 1, gt, rw - 1, last_y, Color::FRAME);
+        self.places();
+    }
+
+    /// With keys the arrows move through the cells (and scroll), OK writes in the chosen one, and
+    /// Back goes to the line above and the buttons.
+    fn places(&self) -> bool {
+        let gt = self.grid_top();
+        spots::show(&[Spot::new(0, gt, pda::screen().width, bottom() - 2 - gt).edges(Edges::ALL)])
     }
 
     fn status(&self, t: &str) {
@@ -326,7 +335,7 @@ impl Sheets {
         if empty {
             let _ = ctl::set_long_text(
                 INFO,
-                "**No sheets yet.**\n\nTap New to start one, or copy CSV files (named with letters, digits, - and _) into the card's PDA/appdata/sheets folder.",
+                "**No sheets yet.**\n\nNew starts one. Or copy CSV files (named with letters, digits, - and _) into the card's PDA/appdata/sheets folder.",
             );
         }
         if empty {
@@ -407,6 +416,7 @@ impl Sheets {
         pda::form_draw();
         self.show_cell();
         self.draw_grid();
+        let _ = spots::go(0, 0); // with keys, the arrows begin on the cells
     }
 
     /// The chosen cell into the label and field.
@@ -416,7 +426,9 @@ impl Sheets {
         ctl::draw(CELL);
         let _ = ctl::set_text(FIELD, self.sheet.get(r, c));
         ctl::draw(FIELD);
-        let _ = ctl::focus(FIELD);
+        if !self.places() {
+            let _ = ctl::focus(FIELD);
+        }
         self.status_cell();
     }
 
@@ -490,7 +502,9 @@ impl Sheets {
         };
         match e {
             Event::PenDown { .. } => {
-                if y >= self.grid_top() && y < bottom() - 2 {
+                if spots::at().is_some() {
+                    let _ = ctl::focus(FIELD); // OK: the chosen cell's text
+                } else if y >= self.grid_top() && y < bottom() - 2 {
                     self.pen = Some(Stroke { x, y, top: self.top, left: self.left, drag: false });
                 }
             }
@@ -687,6 +701,7 @@ impl Sheets {
             (Screen::Sheet, B_OK) => {
                 self.commit();
                 self.move_sel(1, 0);
+                let _ = spots::go(0, 0);
             }
             _ => {}
         }
@@ -752,6 +767,8 @@ impl App for Sheets {
                 }
             }
             Event::PenDown { .. } | Event::PenMove { .. } | Event::PenUp { .. } => self.pen(e),
+            Event::KeyDown(Key::Left) if self.screen == Screen::Sheet => self.move_sel(0, -1),
+            Event::KeyDown(Key::Right) if self.screen == Screen::Sheet => self.move_sel(0, 1),
             Event::KeyDown(Key::Up) if self.screen == Screen::Sheet => self.move_sel(-1, 0),
             Event::KeyDown(Key::Down) if self.screen == Screen::Sheet => self.move_sel(1, 0),
             Event::Control { id, .. } => self.control(id),

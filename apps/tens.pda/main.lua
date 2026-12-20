@@ -191,6 +191,9 @@ function app.draw()
     for r = 1, ROWS do draw_cell(c, r) end
   end
   draw_status()
+  if pda.key_spots then -- worked with keys: OK starts a path, the arrows take it on, OK ends it
+    pda.key_spots{{X0, Y0, COLS * CW, ROWS * CH, cols = COLS, rows = ROWS}}
+  end
 end
 
 -- ---- Playing ----------------------------------------------------------------------------------
@@ -237,8 +240,14 @@ local function redraw_path(old)
   draw_status()
 end
 
+local ending = false  -- the OK that ends a path, on a device worked with keys
+
 function app.pen_down(x, y)
   if not g or g.over then return end
+  if pda.key_spot and pda.key_spot() then
+    ending = #path > 0
+    if ending then return end
+  end
   local c, r = cell_at(x, y)
   local old = path
   if hint then
@@ -270,8 +279,18 @@ function app.pen_move(x, y)
   redraw_path(old)
 end
 
+-- the keys' frame moved to another cell, or away to a menu
+function app.spot(place, cell)
+  if not place then ending = true return app.pen_up() end
+  local c, r = (cell - 1) % COLS + 1, (cell - 1) // COLS + 1
+  local x, y = cell_rect(c, r)
+  app.pen_move(x + CW // 2, y + CH // 2)
+end
+
 function app.pen_up()
   if not g or #path == 0 then return end
+  if pda.key_spot and pda.key_spot() and not ending then return end
+  ending = false
   local p = path
   path = {}
   if #p >= 2 and sum_of(p) == 10 then
@@ -329,7 +348,9 @@ function app.menu(id)
     hint = find_ten()
     app.draw()
   elseif id == M_HELP then
-    pda.alert("How to Play", "Drag through neighbouring numbers that add up to 10. " ..
+    pda.alert("How to Play", (pda.key_spot and pda.key_spot() and "Press OK, go through " or "Drag through ") ..
+              "neighbouring numbers that add up to 10" ..
+              (pda.key_spot and pda.key_spot() and ", and press OK again. " or ". ") ..
               "They clear and the numbers above fall. A path of n cells scores n x n; " ..
               "clear the whole board to double your score.")
   elseif id == M_ABOUT then

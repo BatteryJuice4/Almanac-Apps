@@ -100,6 +100,22 @@ function M.draw(s, w, h)
   pda.text(80, by + CH // 2 - 5, note, "small")
 end
 
+-- what the keys can reach: the uncovered cards, the stock and the waste
+function M.places(s, w, h)
+  local by = row_y(h)
+  local out = {{8, by, CW, CH}}
+  if #s.waste > 0 then out[2] = {42, by, CW, CH} end
+  for r = 1, 7 do
+    for k = 1, r do
+      if free(s, r, k) then
+        local x, y = card_xy(r, k, w)
+        out[#out + 1] = {x, y, CW, CH}
+      end
+    end
+  end
+  return out
+end
+
 local function hit(s, x, y, w, h)
   local by = row_y(h)
   if y >= by and y < by + CH then

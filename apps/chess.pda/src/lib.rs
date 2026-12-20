@@ -352,6 +352,7 @@ impl Chess {
         let (ox, oy) = self.origin();
         let n = self.square_size();
         pda::rect(ox - 1, oy - 1, 8 * n + 2, 8 * n + 2, Color::FRAME);
+        pda::spots::show(&[pda::spots::Spot::new(ox, oy, 8 * n, 8 * n).grid(8, 8)]);
     }
 
     fn status(&self, t: &str) {
@@ -574,7 +575,7 @@ impl Chess {
                 pda::alert(
                     AlertKind::Info,
                     "About Chess",
-                    "Chess 1.0\n\nTap a piece, then where it goes. Play the Almanac at four levels, or a friend on the same device.",
+                    "Chess 1.0\n\nChoose a piece, then where it goes. Play the Almanac at four levels, or a friend on the same device.",
                     "OK",
                 );
             }

@@ -17,6 +17,7 @@ use days::{civil, day_of, weekday};
 use moodlog::{clean_tag, parse_tags, Book, Entry, Pattern, MAX_TAGS};
 use pda::ctl::{self, flags, style, Kind, Rect};
 use pda::time::{format as format_time, Form, Order};
+use pda::spots::{self, Spot};
 use pda::{dialog, fs, schedule, AlertKind, App, Color, Event, Font};
 
 // the day
@@ -231,6 +232,7 @@ impl Log {
         label(STATUS, Rect::new(x + 2, bottom() + 4, s.width - x - 4, Font::Small.height() + 1), "", Font::Small);
         self.fill_day();
         self.paint();
+        let _ = spots::go(0, (self.e.mood as usize).saturating_sub(1)); // the keys begin at the faces
     }
 
     fn fill_day(&self) {
@@ -282,10 +284,28 @@ impl Log {
             Screen::Day => {
                 self.draw_faces();
                 self.draw_chips();
+                self.places();
             }
-            Screen::Trends => self.draw_trends(),
+            Screen::Trends => {
+                self.draw_trends();
+                self.places();
+            }
             Screen::Things => {}
         }
+    }
+
+    /// What the keys can choose: the faces and the things, or the charts' days.
+    fn places(&self) {
+        let mut v: Vec<Spot> = Vec::new();
+        if self.screen == Screen::Day {
+            let (x, y) = face_at(0);
+            v.push(Spot::new(x - 16, y - FACE_R - 2, 160, 2 * FACE_R + 5).grid(5, 1));
+            v.extend(self.chips().iter().map(|c| Spot::new(c.0.x, c.0.y, c.0.w, c.0.h)));
+        } else if SPANS[self.span].1 <= 90 {
+            let r = self.charts().0;
+            v.push(Spot::new(r.x, r.y, r.w, 2 * r.h + 8).grid(SPANS[self.span].1 as usize, 1));
+        }
+        spots::show(&v);
     }
 
     fn draw_faces(&self) {

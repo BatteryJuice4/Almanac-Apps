@@ -17,6 +17,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use numgrid::{make, Game, Why, KINDS};
 use pda::ctl::{self, style, Kind, Rect};
+use pda::spots::{self, Spot};
 use pda::{dialog, fs, AlertKind, App, Color, Event, Font, Key};
 
 const B_NEW: u16 = 1;
@@ -288,6 +289,17 @@ impl Puzzles {
                 centered(Font::Bold, r, &v.to_string(), Color::TEXT);
             }
         }
+        self.places();
+    }
+
+    /// The cells for the keys, the frame on the chosen one. Their number keys write.
+    fn places(&self) {
+        let l = self.lie();
+        let side = l.n * l.pitch;
+        let gap = (l.pitch - l.cell).max(0); // round the cells, not the signs between them
+        if spots::show(&[Spot::new(l.x - gap / 2, l.y - gap / 2, side, side).grid(l.n as usize, l.n as usize)]) && spots::at().is_some() {
+            let _ = spots::go(0, self.sel);
+        }
     }
 
     // ---- Playing ----
@@ -441,7 +453,7 @@ impl Puzzles {
             Some(_) => format!("Every row, every column and every box has each number from 1 to {} once.", KINDS[self.kind].n()),
             None => format!("Every row and every column has each number from 1 to {} once. A sign between two cells points at the smaller number.", KINDS[self.kind].n()),
         };
-        pda::alert(AlertKind::Info, NAMES[self.kind], &format!("{}\n\nTap a cell, then a number. With Notes on, numbers go in small, to remember what may fit.", t), "OK");
+        pda::alert(AlertKind::Info, NAMES[self.kind], &format!("{}\n\nChoose a cell, then a number. With Notes on, numbers go in small, to remember what may fit.", t), "OK");
         self.paint();
     }
 
@@ -502,6 +514,9 @@ impl Puzzles {
             return self.write(v as u8);
         }
         let l = self.lie();
+        if spots::at().is_some() {
+            return self.set_notes(!self.notes); // OK on the cell chosen already
+        }
         if let Some(c) = (0..n * n).find(|c| inside(l.rect(*c), x, y)) {
             self.sel = c;
             self.draw();
@@ -549,6 +564,10 @@ impl App for Puzzles {
             Event::Redraw => self.paint(),
             Event::Timer => self.save(),
             Event::PenDown { x, y } => self.pen(x, y),
+            Event::Spot(Some((_, c))) if c != self.sel && c < n * n => {
+                self.sel = c;
+                self.draw();
+            }
             Event::Char(c) => match c {
                 '0' | ' ' | '\u{8}' => self.write(0),
                 'n' | 'N' => self.set_notes(!self.notes),

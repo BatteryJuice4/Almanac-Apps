@@ -214,7 +214,7 @@ impl Tides {
         if !has {
             let _ = ctl::set_long_text(
                 INFO,
-                "**No station yet.**\n\nTap Stations, then Find to choose one of NOAA's tide stations by name, or Nearby for the ones nearest you. A station is downloaded once; after that its tides are worked out here, with no network.\n\nA station file (.tide) from a computer works too: copy it to the card's PDA/appdata/tides folder.",
+                "**No station yet.**\n\nChoose Stations, then Find to choose one of NOAA's tide stations by name, or Nearby for the ones nearest you. A station is downloaded once; after that its tides are worked out here, with no network.\n\nA station file (.tide) from a computer works too: copy it to the card's PDA/appdata/tides folder.",
             );
         }
         pda::form_draw();
@@ -339,12 +339,25 @@ impl Tides {
             pda::fill_circle(x, ypos(hs[i]), 3, Color::TEXT);
             pda::fill_circle(x, ypos(hs[i]), 1, Color::BG);
         }
+        pda::spots::show(&[pda::spots::Spot::new(x0, y0, w, h).grid(48, 1)]);
         // where the pen is
         if let Some(t) = self.pen {
             let x = x0 + ((t - from) * w as i64 / 86400) as i32;
             pda::line(x, y0, x, y0 + h - 1, Color::TEXT);
             let i = (x - x0).clamp(0, w) as usize;
             pda::fill_circle(x, ypos(hs[i]), 2, Color::TEXT);
+        }
+    }
+
+    /// The keys' frame moved along the chart, in half hours, or left it.
+    fn key_at(&mut self, at: Option<(usize, usize)>) {
+        match at {
+            Some((_, k)) => {
+                let w = pda::screen().width - 22 - 3;
+                self.pen_at(22 + (2 * k as i32 + 1) * w / 96, CHART_TOP, false);
+            }
+            None if self.pen.take().is_some() => self.draw_chart(),
+            None => {}
         }
     }
 
@@ -362,7 +375,7 @@ impl Tides {
         let h = self.tide.as_mut().map(|tt| tt.height(t)).unwrap_or(0.0);
         let text = format!("{}  {}", self.clock(t), self.height_text(h));
         self.status(&text);
-        if up {
+        if up && pda::spots::at().is_none() {
             self.pen = None;
         }
     }
@@ -653,6 +666,7 @@ impl App for Tides {
             Event::RowMenu { id: S_LIST, row, item, .. } if row >= 0 => self.station_row(row as usize, item),
             Event::Menu(id) => self.menu(id),
             Event::Redraw => self.draw_chart(),
+            Event::Spot(at) => self.key_at(at),
             Event::PenDown { x, y } | Event::PenMove { x, y } => self.pen_at(x, y, false),
             Event::PenUp { x, y } => self.pen_at(x, y, true),
             Event::Net { id, news: News::Done(_) } => self.net_done(id),

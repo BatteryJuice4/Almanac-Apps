@@ -21,7 +21,8 @@ use pda::ctl::{self, flags, style, Kind, Rect};
 use pda::dialog::{self, Input};
 use pda::records::{self, Kind as Rec};
 use pda::time::{format as format_time, Form};
-use pda::{AlertKind, App, Color, Error, Event, Font};
+use pda::spots::{self, Edges, Spot};
+use pda::{AlertKind, App, Color, Error, Event, Font, Key};
 
 // the month
 const B_PREV: u16 = 1;
@@ -288,7 +289,7 @@ impl BudgetApp {
             return self.status("");
         }
         if self.budget.limits.is_empty() {
-            return self.status("Tap Limits to set some");
+            return self.status("Limits sets some");
         }
         let t = total(&self.lines);
         let (td, p) = (today(), self.period);
@@ -335,7 +336,10 @@ impl BudgetApp {
             draw_bar(3, TOTAL_TOP + Font::Bold.height() + 2, s.width - 6, 9, t.budgeted_spent, t.limit, pace);
         }
         pda::line(0, ROWS_TOP - 3, s.width - 1, ROWS_TOP - 3, Color::FRAME);
-        // the categories
+        // the categories, which the keys go through and scroll
+        let rows = fit.min(self.lines.len() - self.top.min(self.lines.len()));
+        let edges = Edges { up: self.top > 0, down: self.top + fit < self.lines.len(), ..Edges::default() };
+        spots::show(&[Spot::new(0, ROWS_TOP, w + 6, rows as i32 * ROW_H).grid(1, rows).edges(edges)]);
         pda::fill_rect(0, ROWS_TOP, w + 6, fit as i32 * ROW_H, Color::BG);
         for (k, l) in self.lines.iter().skip(self.top).take(fit).enumerate() {
             let y = ROWS_TOP + k as i32 * ROW_H;
@@ -869,6 +873,13 @@ impl App for BudgetApp {
             Event::RowMenu { id, row, item, .. } => self.row_menu(id, row, item),
             Event::PenUp { x, y } => self.pen_up(x, y),
             Event::Menu(id) => self.menu(id),
+            Event::KeyDown(k @ (Key::Up | Key::Down)) if self.screen == Screen::Month && spots::at().is_some() => {
+                let last = self.lines.len().saturating_sub(self.rows_fit());
+                self.top = if k == Key::Up { self.top.saturating_sub(1) } else { (self.top + 1).min(last) };
+                let _ = ctl::set_value(SCROLL, self.top as i32);
+                ctl::draw(SCROLL);
+                self.draw_month();
+            }
             Event::Redraw if !self.loaded => {
                 self.loaded = true;
                 self.load();

@@ -1,0 +1,31 @@
+# themes: both
+# device: phone
+# Number Puzzles with the flip phone's keys: numbers by the number keys, OK for notes.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/numberpuzzles /sd/PDA/appdata/numberpuzzles
+copydir @BUILT@/numberpuzzles.pda /sd/PDA/apps/numberpuzzles.pda
+usb connect
+usb eject
+app numberpuzzles
+wait 300
+wait 100
+check flipnumbers_start_$THEME
+key right
+wait 80
+wait 100
+check flipnumbers_moved_$THEME
+key 9
+wait 80
+wait 100
+wait 100
+check flipnumbers_written_$THEME
+key right
+wait 80
+key ok
+wait 80
+key 1
+wait 80
+key 2
+wait 80
+wait 100
+check flipnumbers_notes_$THEME

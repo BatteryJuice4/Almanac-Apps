@@ -884,7 +884,7 @@ impl BibleApp {
             }
         }
         if count == 0 {
-            md.push_str("No bookmarks, highlights or notes yet. Tap a verse number for its menu.");
+            md.push_str("No bookmarks, highlights or notes yet. Choose a verse number for its menu.");
         }
         let _ = ctl::set_long_text(VIEW, &md);
         pda::form_draw();

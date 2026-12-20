@@ -1,0 +1,42 @@
+# themes: both
+# device: phone
+# Mines with the flip phone's keys: a cell opened, a mine marked by holding OK.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/mines/device /sd/PDA/appdata/mines
+copydir @BUILT@/mines.pda /sd/PDA/apps/mines.pda
+usb connect
+usb eject
+app mines
+wait 300
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+wait 100
+check flipmines_moved_$THEME
+key ok
+wait 80
+wait 100
+check flipmines_opened_$THEME
+key up
+wait 80
+key up
+wait 80
+key right
+wait 80
+key ok down
+wait 700
+key ok up
+wait 100
+wait 100
+check flipmines_flag_$THEME

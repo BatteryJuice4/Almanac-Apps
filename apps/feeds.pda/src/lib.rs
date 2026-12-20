@@ -259,7 +259,7 @@ impl Feeds {
             let _ = ctl::set_value(LIST, i as i32);
         }
         if self.feeds.is_empty() {
-            let _ = ctl::add(INFO, Kind::Label, Rect::new(12, 70, s.width - 24, 90), "No feeds yet. Tap Add and type a feed's or a site's address.", 0);
+            let _ = ctl::add(INFO, Kind::Label, Rect::new(12, 70, s.width - 24, 90), "No feeds yet. Choose Add and type a feed's or a site's address.", 0);
             let _ = ctl::set_style(INFO, style::LABEL_WRAP);
         }
         let y = self.bottom();

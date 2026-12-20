@@ -216,7 +216,7 @@ function show_decks(sel)
   pda.button{id = C_NEWDECK, x = 94, y = bottom_y(), text = "New Deck"}
   if #decks == 0 then
     pda.label{id = C_INFO, x = 12, y = 70, w = W - 24, h = 44, style = "wrap",
-              text = "No decks. Tap New Deck, or copy .tsv files to the app's folder."}
+              text = "No decks. Choose New Deck, or copy .tsv files to the app's folder."}
   end
   pda.draw_controls()
 end

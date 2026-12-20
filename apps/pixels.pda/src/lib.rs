@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 use pda::ctl::{self, flags, style, Kind as Ctl, Rect};
 use pda::dialog::{self, Input};
+use pda::spots::{self, Edges, Spot};
 use pda::{AlertKind, App, Color, Event, Font, Key};
 use pixelgrid::{free_file_name, lightness, read_png, shade, title_of, to_png, Art, History, Panel, BLACK, INKS, MAX, MONO_INKS, TRANSPARENT};
 
@@ -592,6 +593,8 @@ struct Pixels {
     title: String,
     changed: bool,
     pen: Pen,
+    /// The second OK of a line or shape drawn with keys.
+    second: bool,
     /// The tool to go back to after Pick.
     before_pick: Tool,
     /// The last picture deleted, for Undo: the message's id, the file, what was in it.
@@ -629,6 +632,7 @@ impl Pixels {
         let _ = ctl::add(B_NEW, Ctl::Button, Rect::new(1, s.height - 16, w, Font::Std.height() + 4), "New", 0);
         self.scroll_to(top);
         pda::form_draw();
+        self.list_places();
     }
 
     fn scroll_to(&mut self, top: i32) {
@@ -642,6 +646,83 @@ impl Pixels {
         drop(a);
         let _ = ctl::set_range(SCROLL, 0, max, page.max(1));
         let _ = ctl::set_value(SCROLL, top);
+    }
+
+    /// The pictures shown, for a device worked with keys: the full rows, then the last one's.
+    fn list_places(&self) {
+        let r = grid_rect();
+        let a = self.album.borrow();
+        let c = Album::cols(r);
+        let page = r.h / CELL_H;
+        let n = (a.items.len() as i32 - a.top * c).clamp(0, page * c);
+        let edges = Edges { up: a.top > 0, down: a.top + page < a.rows(r), ..Edges::default() };
+        let pitch = r.w / c;
+        let mut v: Vec<Spot> = Vec::new();
+        if n >= c {
+            v.push(Spot::new(r.x, r.y, pitch * c, n / c * CELL_H).grid(c as usize, (n / c) as usize).edges(edges));
+        }
+        if n % c > 0 {
+            v.push(Spot::new(r.x, r.y + n / c * CELL_H, pitch * (n % c), CELL_H).grid((n % c) as usize, 1));
+        }
+        spots::show(&v);
+    }
+
+    /// The picture's pixels, the tools and the inks, for the keys.
+    fn places(&self) {
+        let sh = self.sheet.borrow();
+        let (c, _) = sh.canvas();
+        let (pw, ph) = sh.part();
+        let (x, y) = Sheet::button_at(0);
+        let n = sh.inks().len() as i32;
+        let i = inks_rect();
+        spots::show(&[
+            Spot::new(c.x, c.y, c.w, c.h).grid(pw as usize, ph as usize).edges(Edges {
+                up: sh.vy > 0,
+                down: sh.vy + ph < sh.art.h as i32,
+                left: sh.vx > 0,
+                right: sh.vx + pw < sh.art.w as i32,
+            }),
+            Spot::new(x, y, 2 * (BTN + 1), 6 * BTN).grid(2, 6),
+            Spot::new(i.x, i.y, i.w / n * n, i.h).grid(n as usize, 1),
+        ]);
+    }
+
+    /// The keys' frame has moved, or the part under it: a line or shape begun with OK goes with it.
+    fn frame_moved(&mut self, at: Option<(usize, usize)>) {
+        if !matches!(self.pen, Pen::Draw { .. }) {
+            return;
+        }
+        let Some((0, cell)) = at else {
+            self.second = true;
+            return self.pen_done();
+        };
+        let p = {
+            let sh = self.sheet.borrow();
+            let pw = sh.part().0;
+            (sh.vx + cell as i32 % pw, sh.vy + cell as i32 / pw)
+        };
+        self.draw_to(p);
+    }
+
+    /// An arrow at the edge of the part shown.
+    fn slide(&mut self, k: Key) {
+        {
+            let mut sh = self.sheet.borrow_mut();
+            let (dx, dy) = match k {
+                Key::Left => (-1, 0),
+                Key::Right => (1, 0),
+                Key::Up => (0, -1),
+                Key::Down => (0, 1),
+                _ => return,
+            };
+            let (pw, ph) = sh.part();
+            sh.vx = (sh.vx + dx).clamp(0, sh.art.w as i32 - pw);
+            sh.vy = (sh.vy + dy).clamp(0, sh.art.h as i32 - ph);
+        }
+        ctl::draw(CANVAS);
+        self.sheet.borrow().draw_preview();
+        self.places();
+        self.frame_moved(spots::at());
     }
 
     /// A picture's name asked for; `None` when cancelled.
@@ -854,6 +935,7 @@ impl Pixels {
         let sh = self.sheet.clone();
         let _ = ctl::gadget(INKROW, inks_rect(), move |_, r| sh.borrow().draw_inks(r));
         pda::form_draw();
+        self.places();
     }
 
     fn save(&mut self) {
@@ -879,6 +961,7 @@ impl Pixels {
     fn redraw(&self) {
         ctl::draw(CANVAS);
         ctl::draw(TOOLS);
+        self.places();
     }
 
     /// A change to the whole picture, with Undo.
@@ -979,7 +1062,12 @@ impl Pixels {
     // ---- The pen ----
 
     fn pen_down(&mut self, x: i32, y: i32) {
+        if matches!(self.pen, Pen::Draw { .. }) && spots::at().is_some() {
+            self.second = true; // OK again: a line or shape ends here
+            return;
+        }
         self.pen = Pen::None;
+        self.second = false;
         if self.screen == Screen::List {
             let k = self.album.borrow().at(grid_rect(), x, y);
             if let Some(k) = k {
@@ -1117,9 +1205,17 @@ impl Pixels {
     }
 
     fn pen_up(&mut self, x: i32, y: i32) {
+        let shape = matches!(self.sheet.borrow().tool, Tool::Line | Tool::Box | Tool::Oval | Tool::Move);
+        if matches!(self.pen, Pen::Draw { .. }) && shape && !self.second && spots::at().is_some() {
+            return; // the arrows take it on from here
+        }
         if matches!(self.pen, Pen::Draw { .. } | Pen::Pick | Pen::Pan | Pen::Inks) {
             self.pen_move(x, y); // the last stretch of a quick stroke
         }
+        self.pen_done();
+    }
+
+    fn pen_done(&mut self) {
         match core::mem::replace(&mut self.pen, Pen::None) {
             Pen::Item(k, ..) => {
                 pda::set_timer(None);
@@ -1240,7 +1336,7 @@ impl Pixels {
                 pda::alert(
                     AlertKind::Info,
                     "About Pixels",
-                    "Pixels 1.0\nSmall pictures, kept as PNG files in the app's folder. Tap Box or Oval again for filled ones; when zoomed, drag in the small picture to move.",
+                    "Pixels 1.0\nSmall pictures, kept as PNG files in the app's folder. Choose Box or Oval again for filled ones; when zoomed, the small picture (or the arrows at an edge) moves it.",
                     "OK",
                 );
                 pda::form_draw();
@@ -1274,6 +1370,7 @@ impl App for Pixels {
             changed: false,
             pen: Pen::None,
             before_pick: Tool::Pencil,
+            second: false,
             deleted: None,
         };
         p.show_list();
@@ -1287,6 +1384,7 @@ impl App for Pixels {
             Event::Control { id: SCROLL, value, .. } if self.screen == Screen::List => {
                 self.scroll_to(value);
                 ctl::draw(GRID);
+                self.list_places();
             }
             Event::Menu(id) => self.menu(id),
             Event::PenDown { x, y } => self.pen_down(x, y),
@@ -1299,11 +1397,15 @@ impl App for Pixels {
             }
             Event::KeyDown(k @ (Key::Up | Key::Down)) if self.screen == Screen::List => {
                 let top = self.album.borrow().top;
-                let page = (grid_rect().h / CELL_H).max(1);
+                // the keys' frame goes row by row
+                let page = if spots::at().is_some() { 1 } else { (grid_rect().h / CELL_H).max(1) };
                 self.scroll_to(if k == Key::Up { top - page } else { top + page });
                 ctl::draw(SCROLL);
                 ctl::draw(GRID);
+                self.list_places();
             }
+            Event::KeyDown(k) if self.screen == Screen::Edit => self.slide(k),
+            Event::Spot(at) if self.screen == Screen::Edit => self.frame_moved(at),
             Event::Toast { id, used } => {
                 if used {
                     self.undelete(id);

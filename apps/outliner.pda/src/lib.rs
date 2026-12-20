@@ -21,6 +21,7 @@ use core::cell::RefCell;
 use outlinedoc::{free_file_name, name_of, parse_md, parse_opml, split_title, to_opml, with_title, wrap, Outline, Removed};
 use pda::ctl::{self, flags, style, Kind as Ctl, Rect};
 use pda::dialog::{self, Input};
+use pda::spots::{self, Edges, Spot};
 use pda::{AlertKind, App, Color, Event, Font, Key};
 
 // the list of outlines
@@ -511,7 +512,44 @@ impl Outliner {
         self.layout();
         self.load_field();
         pda::form_draw();
-        let _ = ctl::focus(F_EDIT);
+        // with keys the arrows go through the items, OK ticks or edits; Back goes to the buttons
+        if !spots::show(&[Spot::new(r.x, r.y, r.w, r.h).edges(Edges::ALL)]) || self.shown.borrow().rows.is_empty() {
+            let _ = ctl::focus(F_EDIT);
+        } else {
+            let _ = spots::go(0, 0);
+            if self.shown.borrow().sel.is_none() {
+                self.walk(Key::Down); // the first item
+            }
+        }
+    }
+
+    /// An arrow key on the items.
+    fn walk(&mut self, k: Key) {
+        let (at, next, has_kids, folded) = {
+            let sh = self.shown.borrow();
+            let at = sh.sel.and_then(|s| sh.rows.iter().position(|r| r.idx == s));
+            let n = sh.rows.len();
+            if n == 0 {
+                return;
+            }
+            let depth = |r: usize| sh.doc.nodes[sh.rows[r].idx].depth;
+            let next = match (k, at) {
+                (_, None) => 0,
+                (Key::Up, Some(a)) => a.saturating_sub(1),
+                (Key::Down, Some(a)) => (a + 1).min(n - 1),
+                // out to what it is under
+                (Key::Left, Some(a)) => (0..a).rev().find(|&b| depth(b) < depth(a)).unwrap_or(a),
+                (_, Some(a)) => a,
+            };
+            let (kids, folded) = at.map_or((false, false), |a| (sh.doc.has_children(sh.rows[a].idx), sh.doc.nodes[sh.rows[a].idx].folded));
+            (at, sh.rows[next].idx, kids, folded)
+        };
+        let here = at.map(|a| self.shown.borrow().rows[a].idx);
+        match (k, here) {
+            (Key::Left, Some(i)) if has_kids && !folded => self.fold(i),
+            (Key::Right, Some(i)) if has_kids && folded => self.fold(i),
+            _ => self.choose(Some(next)),
+        }
     }
 
     /// Lays out the items shown and sets the scroll bar.
@@ -692,7 +730,7 @@ impl Outliner {
     fn shift(&mut self, id: u16) {
         self.commit();
         let Some(i) = self.sel() else {
-            return dialog::status(Some("Choose an item first: tap its text."), 2000);
+            return dialog::status(Some("Choose an item first."), 2000);
         };
         if Some(i) == self.root {
             return;
@@ -917,7 +955,7 @@ impl Outliner {
     fn show_note(&mut self) {
         self.commit();
         let Some(i) = self.sel() else {
-            return dialog::status(Some("Choose an item first: tap its text."), 2000);
+            return dialog::status(Some("Choose an item first."), 2000);
         };
         self.screen = Screen::Note;
         self.menus();
@@ -988,6 +1026,19 @@ impl Outliner {
         pda::set_timer(None);
         if moved {
             return;
+        }
+        if spots::at().is_some() {
+            // OK: the chosen item's box, else its text
+            let sel = self.sel();
+            return match sel.filter(|&i| self.shown.borrow().doc.nodes[i].task.is_some()) {
+                Some(i) => {
+                    self.commit();
+                    self.toggle_box(i)
+                }
+                None => {
+                    let _ = ctl::focus(F_EDIT);
+                }
+            };
         }
         let Some(i) = self.row_at(y0) else {
             // below the items: nothing chosen, so typing adds at the end
@@ -1147,7 +1198,7 @@ impl Outliner {
                 pda::alert(
                     AlertKind::Info,
                     "About Outliner",
-                    "Outliner 1.0\nOutlines kept as Markdown lists in the app's folder; OPML in and out. Tap an arrow to fold, a box to tick, text to edit; hold an item for more.",
+                    "Outliner 1.0\nOutlines kept as Markdown lists in the app's folder; OPML in and out. Tap an arrow to fold, a box to tick, text to edit; hold an item for more. With keys: up and down, left and right to fold, OK to tick or edit.",
                     "OK",
                 );
             }
@@ -1193,6 +1244,9 @@ impl Outliner {
     fn key(&mut self, k: Key) {
         if self.screen != Screen::Outline {
             return;
+        }
+        if spots::at().is_some() {
+            return self.walk(k);
         }
         let page = view_rect().h / line_h();
         match k {

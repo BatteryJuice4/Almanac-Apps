@@ -733,7 +733,7 @@ impl Sync {
             Err(_) => return self.fail("DAV Sync", "Something went wrong."),
         };
         if status == 401 || status == 403 {
-            return self.fail("DAV Sync", "The server refused the user name or password. Tap Set Up to type them again.");
+            return self.fail("DAV Sync", "The server refused the user name or password. Choose Set Up to type them again.");
         }
         let multi = || if status == 207 { ms::parse(&body) } else { None };
         match wait {

@@ -24,6 +24,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use draw::{centered, disc, inside};
 use pda::ctl::{self, style, Kind, Rect};
+use pda::spots::{self, Spot};
 use pda::{dialog, fs, AlertKind, App, Color, Event, Font};
 use tabletop::Rng;
 
@@ -116,6 +117,8 @@ pub trait Table {
     /// `show`: a person is to move, so where they can.
     fn draw(&self, r: Rect, show: bool);
     fn pen(&mut self, p: Pen, r: Rect, x: i32, y: i32) -> Act;
+    /// The places to tap, for a device worked with keys.
+    fn spots(&self, r: Rect) -> Vec<Spot>;
     /// One step of the device's turn.
     fn think(&mut self, level: Level, rng: &mut Rng) -> Think;
     /// Kept for the next game (Backgammon's score).
@@ -351,6 +354,8 @@ impl Games {
             };
             centered(Font::Small, Rect::new(r.x, y + 14, r.w, 12), &state, Color::TEXT);
         }
+        let all: Vec<Spot> = (0..KINDS.len()).map(|k| tile(k)).map(|r| Spot::new(r.x, r.y, r.w, r.h)).collect();
+        spots::show(&all);
     }
 
     fn menus(&self) {
@@ -416,6 +421,7 @@ impl Games {
         let Some(g) = &self.game else { return self.draw_tiles() };
         let (r, side) = places(g.table.wide());
         g.table.draw(r, !self.thinking && !g.device_turn() && g.table.result().is_none());
+        spots::show(&g.table.spots(r));
         let Some(n) = g.table.counts() else { return };
         // the players beside the board, the person (or the first) at the bottom
         pda::fill_rect(side.x, side.y, side.w, side.h, Color::BG);
@@ -580,9 +586,9 @@ impl Games {
         let Some(g) = &self.game else { return };
         let (title, text) = match g.kind {
             REVERSI => ("Reversi", "Put a disc so that it and another of yours have the other's discs in a straight line between them: they all turn to yours. Who cannot move is passed by. The most discs at the end win."),
-            CHECKERS => ("Checkers", "Tap a piece, then where it goes: one dark square forward. Jump the other's pieces to take them; a jump must be taken, and gone on with. A piece at the far row becomes a king and goes both ways. Who cannot move loses."),
-            GO => ("Go", "Put stones on the crossings. Stones with no empty crossing beside their group are taken. Nobody may bring an earlier position back. Pass when nothing is left to gain: after two passes tap the dead stones, then Done. Stones and the room they surround count."),
-            _ => ("Backgammon", "Bring your men round to the bottom right, then off. Each die moves a man. Two or more of the other's men close a point; one alone is hit and starts again from the bar. Tap a man, then where it goes."),
+            CHECKERS => ("Checkers", "Choose a piece, then where it goes: one dark square forward. Jump the other's pieces to take them; a jump must be taken, and gone on with. A piece at the far row becomes a king and goes both ways. Who cannot move loses."),
+            GO => ("Go", "Put stones on the crossings. Stones with no empty crossing beside their group are taken. Nobody may bring an earlier position back. Pass when nothing is left to gain: after two passes choose the dead stones, then Done. Stones and the room they surround count."),
+            _ => ("Backgammon", "Bring your men round to the bottom right, then off. Each die moves a man. Two or more of the other's men close a point; one alone is hit and starts again from the bar. Choose a man, then where it goes."),
         };
         pda::alert(AlertKind::Info, title, text, "OK");
         self.paint();

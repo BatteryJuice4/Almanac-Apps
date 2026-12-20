@@ -1,0 +1,32 @@
+# themes: both
+# device: phone
+# Budget with the flip phone's keys: the categories gone through, one opened.
+settime 2026-12-18T09:00
+copydir @HERE@/tests/data/budget/card /sd/PDA
+copydir @HERE@/tests/data/budget/app /sd/PDA/appdata/budget
+copydir @BUILT@/budget.pda /sd/PDA/apps/budget.pda
+usb connect
+usb eject
+app budget
+wait 300
+key ok
+wait 80
+wait 300
+wait 100
+check flipbudget_month_$THEME
+key down
+wait 80
+key down
+wait 80
+wait 100
+check flipbudget_two_$THEME
+key ok
+wait 80
+wait 200
+wait 100
+check flipbudget_open_$THEME
+key back
+wait 80
+wait 200
+wait 100
+check flipbudget_back_$THEME

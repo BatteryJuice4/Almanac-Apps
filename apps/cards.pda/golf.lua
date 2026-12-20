@@ -64,6 +64,15 @@ function M.draw(s, w, h)
   pda.text(col_x(5) - 6, by + CH // 2 - 5, note, "small")
 end
 
+-- what the keys can reach: each column's last card and the stock
+function M.places(s, w, h)
+  local out = {{col_x(1), row_y(h), CW, CH}}
+  for i = 1, 7 do
+    if #s.tab[i] > 0 then out[#out + 1] = {col_x(i), TOP + (#s.tab[i] - 1) * DY, CW, CH} end
+  end
+  return out
+end
+
 local function hit(s, x, y, h)
   local i = (x - 2) // STEP + 1
   local by = row_y(h)

@@ -288,3 +288,12 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   `tap` (returns changed, message), `won`, `can_finish`/`finish`, `status`; saves are
   `deck.save` text (read back without running code). A new card game adds a module and an
   entry in `main.lua`'s `GAMES`/`ORDER`.
+
+## Devices worked with keys (2026-12-20)
+
+The OS may run on a phone without a touch screen (`pda-sim --device phone`). Controls work there by
+themselves; **an app that draws what the user taps lists it** with `pda::spots::show` (Lua
+`pda.key_spots`, `pda.h` revision 65), again after anything that moves it: the arrows move a frame, OK is
+a tap. `spots::at()` is `Some` only while the keys are in use: hints then say OK rather than tap. Maps,
+sheets and graphs take the arrows themselves (`Edges::ALL`). Texts say "Choose", not "Tap", where both
+are right. Tests: `tests/flip*.txt`, with a `# device: phone` line.

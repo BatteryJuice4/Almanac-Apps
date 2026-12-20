@@ -6,6 +6,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use tabletop::backgammon::{best_play, Game, Step, BAR, OFF};
+use pda::spots::Spot;
 use tabletop::Rng;
 
 pub struct Gammon {
@@ -286,15 +287,26 @@ impl Table for Gammon {
         }
     }
 
+    fn spots(&self, r: Rect) -> Vec<Spot> {
+        // the points from the top left, so a place keeps its number
+        let l = Lie::of(r);
+        let who = self.g.turn;
+        (13..=24).chain((1..=12).rev()).map(|p| l.column(p).0).chain([l.bar_of(who), l.off_of(who)]).map(|r| Spot::new(r.x, r.y, r.w, r.h)).collect()
+    }
+
     fn pen(&mut self, p: Pen, r: Rect, x: i32, y: i32) -> Act {
         if p != Pen::Down {
             return Act::None;
         }
         if self.g.roll.is_none() {
+            if pda::spots::at().is_some() {
+                self.throw(); // with keys OK rolls, wherever the frame is
+                return Act::Went;
+            }
             return Act::Say("Roll the dice first");
         }
         if self.stuck {
-            return Act::Say("Nothing can move: tap Go On");
+            return Act::Say("Nothing can move: Go On");
         }
         let l = Lie::of(r);
         let who = self.g.turn;

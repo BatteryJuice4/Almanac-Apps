@@ -25,6 +25,7 @@ use alloc::vec::Vec;
 use pda::ctl::{self, Kind, Rect};
 use pda::dialog;
 use pda::fs::{self, DocKind};
+use pda::spots::{self, Edges, Spot};
 use pda::{AlertKind, App, Color, Event, Font, Key, Location};
 
 use omap::canvas::{Canvas, Fill};
@@ -313,6 +314,24 @@ impl Maps {
             }
         }
         pda::line(0, top + h, w - 1, top + h, Color::FRAME);
+        // with keys the arrows move the map, and OK taps its middle; Back goes to the buttons
+        if spots::show(&[Spot::new(0, top, w, h).edges(Edges::ALL)]) {
+            let (x, y) = (w / 2, top + h / 2);
+            for (c, n) in [(Color::BG, 1), (Color::TEXT, 0)] {
+                pda::fill_rect(x - 6 - n, y - n, 13 + 2 * n, 1 + 2 * n, c);
+                pda::fill_rect(x - n, y - 6 - n, 1 + 2 * n, 13 + 2 * n, c);
+            }
+        }
+    }
+
+    /// An arrow key on the map.
+    fn slide(&mut self, dx: i32, dy: i32) {
+        if self.map.is_some() {
+            self.view.pan(dx * self.view.w / 4, dy * self.view.h / 4);
+            self.follow = false;
+            self.draw_map();
+            self.save_state();
+        }
     }
 
     fn no_maps(&mut self, msg: &str) {
@@ -556,13 +575,13 @@ impl Maps {
     /// Route ▸ Directions to Here: the quickest way to the spot tapped.
     fn directions(&mut self) {
         let Some(to) = self.mark else {
-            return dialog::status(Some("Tap where to go first."), 0);
+            return dialog::status(Some("Choose where to go first."), 0);
         };
         let Some(from) = self.route_from.or(self.pos) else {
             pda::alert(
                 AlertKind::Info,
                 "Directions",
-                "Where from? Turn on the GPS, or tap where to start and choose Route, Start From Here.",
+                "Where from? Turn on the GPS, or choose where to start on the map and choose Route, Start From Here.",
                 "OK",
             );
             return;
@@ -665,7 +684,7 @@ impl Maps {
 
     fn places(&mut self) {
         if self.places.is_empty() {
-            return dialog::status(Some("No places yet: tap a spot, then Mark Place."), 0);
+            return dialog::status(Some("No places yet: choose a spot on the map, then Mark Place."), 0);
         }
         let here = geo::unproject(self.view.cx, self.view.cy);
         let mut order: Vec<usize> = (0..self.places.len()).collect();
@@ -699,7 +718,7 @@ impl Maps {
         let _ = ctl::set_text(B_FIND, if on { "Done" } else { "Find" });
         ctl::draw(B_FIND);
         self.draw_map();
-        self.status(if on { "Measure: tap points" } else { "" });
+        self.status(if on { "Measure: choose points" } else { "" });
     }
 
     fn tap(&mut self, x: i32, y: i32) {
@@ -887,6 +906,13 @@ impl App for Maps {
             Event::Redraw => self.show_all(),
             Event::Timer => self.tick(),
             Event::PenDown { .. } | Event::PenMove { .. } | Event::PenUp { .. } => self.pen(e),
+            Event::KeyDown(k) if spots::at().is_some() => match k {
+                Key::Up => self.slide(0, -1),
+                Key::Down => self.slide(0, 1),
+                Key::Left => self.slide(-1, 0),
+                Key::Right => self.slide(1, 0),
+                _ => {}
+            },
             Event::KeyDown(Key::Up) => self.zoom(1),
             Event::KeyDown(Key::Down) => self.zoom(-1),
             Event::Control { id, .. } => match id {

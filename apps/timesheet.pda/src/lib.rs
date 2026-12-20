@@ -266,7 +266,7 @@ impl TimeSheet {
                     rows.push(format!("{}\t{}", p, if n > 0 { hours(n) } else { "-".to_string() }));
                 }
                 if rows.is_empty() {
-                    info = "No projects yet. Tap New.";
+                    info = "No projects yet. Choose New.";
                 }
                 status = "All their hours".to_string();
             }

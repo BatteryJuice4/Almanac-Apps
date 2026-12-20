@@ -1,0 +1,41 @@
+# themes: both
+# device: phone
+# Sheets with the flip phone's keys: cells walked through, one written.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/sheets/device /sd/PDA/appdata/sheets
+copydir @BUILT@/sheets.pda /sd/PDA/apps/sheets.pda
+usb connect
+usb eject
+app sheets
+wait 300
+wait 100
+check flipsheets_list_$THEME
+key ok
+wait 80
+wait 200
+wait 100
+check flipsheets_sheet_$THEME
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key right
+wait 80
+wait 100
+check flipsheets_moved_$THEME
+key ok
+wait 80
+key back
+key hash
+key hash
+key hash
+key 8
+wait 80
+wait 100
+check flipsheets_typing_$THEME
+key ok
+wait 80
+wait 100
+check flipsheets_written_$THEME

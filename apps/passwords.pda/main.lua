@@ -213,7 +213,7 @@ function show_list(filter)
             align = "right", font = "small"}
   if #entries == 0 then
     pda.label{id = C_TEXT, x = 12, y = 70, w = W - 24, h = 40, style = "wrap",
-              text = "No entries yet. Tap New to add one."}
+              text = "No entries yet. Choose New to add one."}
   end
   pda.draw_controls()
 end

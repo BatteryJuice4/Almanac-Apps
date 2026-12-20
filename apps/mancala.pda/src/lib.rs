@@ -10,8 +10,10 @@ extern crate alloc;
 
 use alloc::format;
 use alloc::string::ToString;
+use alloc::vec::Vec;
 use pda::ctl::{self, Kind, Rect};
 use pda::dialog;
+use pda::spots::{self, Spot};
 use pda::fs;
 use pda::{AlertKind, App, Color, Event, Font};
 
@@ -134,6 +136,13 @@ impl Mancala {
         for p in 0..14 {
             self.draw_place(p);
         }
+        // with keys: the pits of whoever's turn it is, from the left
+        let f = first_pit(if self.versus { 0 } else { self.board.turn });
+        let mut pits: Vec<Spot> = (f..f + 6).map(|p| self.place_rect(p)).map(|(x, y, w, h)| Spot::new(x, y, w, h)).collect();
+        if f > 0 {
+            pits.reverse();
+        }
+        spots::show(&pits);
     }
 
     fn status(&self, t: &str) {
@@ -231,7 +240,7 @@ impl Mancala {
         }
         let f = first_pit(me);
         if !(f..f + 6).contains(&p) {
-            return self.status(if p == STORE[0] || p == STORE[1] { "Tap one of your pits" } else if self.versus { "Those are the Almanac's pits" } else { "Not your side" });
+            return self.status(if p == STORE[0] || p == STORE[1] { "Choose one of your pits" } else if self.versus { "Those are the Almanac's pits" } else { "Not your side" });
         }
         if self.board.seeds[p] == 0 {
             return self.status("That pit is empty");
@@ -272,7 +281,7 @@ impl Mancala {
                 pda::alert(
                     AlertKind::Info,
                     "Rules",
-                    "Tap a pit of yours: its seeds are sown one a pit to the right, into your store, along the other side. Last seed in your store: go again. In an empty pit of yours: take it and the seeds opposite. An empty side ends the game.",
+                    "Choose a pit of yours: its seeds are sown one a pit to the right, into your store, along the other side. Last seed in your store: go again. In an empty pit of yours: take it and the seeds opposite. An empty side ends the game.",
                     "OK",
                 );
             }

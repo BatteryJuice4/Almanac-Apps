@@ -7,6 +7,9 @@ use crate::{Act, Color, Level, Pen, Rect, Table, Think};
 use alloc::format;
 use alloc::string::{String, ToString};
 use tabletop::go::{stars, Game, Thinker, PASS};
+use alloc::vec;
+use alloc::vec::Vec;
+use pda::spots::Spot;
 use tabletop::Rng;
 
 pub struct Go {
@@ -158,6 +161,12 @@ impl Table for Go {
             let (x, y) = xy(p);
             disc(x, y, rad, b.turn);
         }
+    }
+
+    fn spots(&self, r: Rect) -> Vec<Spot> {
+        let n = self.g.board.n;
+        let (x, y, c) = self.lie(r);
+        vec![Spot::new(x - c / 2, y - c / 2, c * n as i32, c * n as i32).grid(n, n)]
     }
 
     fn pen(&mut self, pen: Pen, r: Rect, x: i32, y: i32) -> Act {

@@ -16,6 +16,7 @@ use alloc::vec::Vec;
 use pda::ctl::{self, style, Kind, Rect};
 use pda::dialog;
 use pda::fs;
+use pda::spots::{self, Edges, Spot};
 use pda::{AlertKind, App, Color, Event, Font, Key};
 
 use crossgrid::{progress, Bad, Game, Mark, Puzzle, Scope, State};
@@ -376,6 +377,27 @@ impl Crossword {
             }
         }
         self.draw_clue();
+        // with keys the arrows are the grid's own, as a keyboard's are; Back goes to the buttons
+        spots::show(&[Spot::new(x0, y0, nx as i32 * cs + 1, ny as i32 * cs + 1).edges(Edges::ALL)]);
+    }
+
+    /// OK on a device worked with keys, whose number keys write no letters here: the whole word
+    /// asked for.
+    fn ask_word(&mut self) {
+        let Some(o) = &self.open else { return };
+        let Some(w) = o.game.word(&o.puzzle).map(|k| &o.puzzle.words[k]) else { return };
+        let cells = w.cells.clone();
+        let title = format!("{} {}, {} letters", w.label, if w.across { "Across" } else { "Down" }, cells.len());
+        let clue = webtext::doc::fold(if w.clue.is_empty() { "(no clue)" } else { &w.clue });
+        let Some(t) = dialog::prompt(&title, &clue, "", dialog::Input::Text, cells.len() + 8) else { return };
+        let Some(o) = &mut self.open else { return };
+        let mut at = cells.iter();
+        for c in t.chars().filter(|c| c.is_alphanumeric()) {
+            let Some(i) = at.next() else { break };
+            o.game.at = *i;
+            o.game.write(&o.puzzle, c);
+        }
+        self.changed();
     }
 
     fn draw_clue(&self) {
@@ -459,6 +481,9 @@ impl Crossword {
         let Some((x, y, _, dragged)) = self.pen.take() else { return };
         if dragged {
             return;
+        }
+        if spots::at().is_some() {
+            return self.ask_word();
         }
         let Some(o) = &mut self.open else { return };
         let s = pda::screen();
@@ -621,7 +646,7 @@ impl Crossword {
             pda::alert(
                 AlertKind::Info,
                 "About Crossword",
-                "Crossword 1.0\n\nWrite a letter in the square. Tap the square again to go the other way; tap the clue for all of them. Copy .ipuz puzzles to the card's PDA/appdata/crossword.",
+                "Crossword 1.0\n\nWrite a letter in the square. Choose the square again to go the other way, or the clue for all of them. Copy .ipuz puzzles to the card's PDA/appdata/crossword.",
                 "OK",
             );
             return;

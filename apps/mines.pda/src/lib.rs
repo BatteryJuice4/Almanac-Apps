@@ -165,6 +165,8 @@ impl Mines {
         let (ox, oy) = self.origin();
         let c = self.cell();
         pda::rect(ox - 1, oy - 1, c * self.field.w as i32 + 2, c * self.field.h as i32 + 2, Color::FRAME);
+        let (w, h) = (self.field.w, self.field.h);
+        pda::spots::show(&[pda::spots::Spot::new(ox, oy, c * w as i32, c * h as i32).grid(w, h)]);
     }
 
     fn seconds(&self) -> u32 {
@@ -175,7 +177,7 @@ impl Mines {
         let f = &self.field;
         let t = match f.state {
             State::Won => format!("Cleared in {}!", clock(self.seconds())),
-            State::Lost(_) => "A mine! Tap New".to_string(),
+            State::Lost(_) => "A mine! Try New".to_string(),
             _ => format!("{} left   {}", f.mines as i32 - f.flags() as i32, clock(self.seconds())),
         };
         let _ = ctl::set_text(STATUS, &t);

@@ -28,6 +28,7 @@ local place = nil      -- {lat, lon, name}
 local info = {}        -- worked out for the day
 local view = "sun"     -- or "chart"
 local chart_t = 0      -- the chart's moment, UTC seconds
+local keyed = false    -- worked with keys: the stars are places for their frame
 local marks = {}       -- what the chart drew: {x, y, what}, for taps
 local draw_chart       -- below, with the chart's other functions
 
@@ -414,6 +415,14 @@ function draw_chart()
   point("S", cx, cy + R - 7)
   point("E", cx - R + 6, cy)
   point("W", cx + R - 6, cy)
+  if pda.key_spots then -- worked with keys: the planets, then the brightest stars
+    local s = {}
+    for k = #marks, 1, -1 do
+      local m = marks[k]
+      if #s < 64 and (m.body or m.mag <= 2) then s[#s + 1] = {m[1] - 4, m[2] - 4, 9, 9} end
+    end
+    keyed = pda.key_spots(s)
+  end
   if astro.sun_altitude(t, lat, lon) > -0.833 then
     pda.text(2, H - 12, "Daytime", "small")
   end
@@ -456,6 +465,7 @@ end
 
 local function show(z)
   day = z
+  if pda.key_spots then pda.key_spots{} end
   work_out()
   pda.set(C_DATE, day_title(z))
   pda.draw_controls()
@@ -506,6 +516,10 @@ end
 
 function app.key(name)
   if view == "chart" then
+    if keyed then -- the arrows go from star to star, and up from the highest to the time
+      if name == "up" and pda.key_spot() then pda.focus(C_NEXT) end
+      return
+    end
     local step = (name == "left" and -3600) or (name == "right" and 3600) or
                  (name == "up" and -86400) or (name == "down" and 86400)
     if step then show_chart(chart_t + step) end

@@ -202,6 +202,23 @@ function M.draw(s, w, h)
   end
 end
 
+-- what the keys can reach: the stock, the waste's top card, the foundations, each card face up
+-- (as much of it as shows) and empty columns
+function M.places(s, w, h)
+  local out = {{col_x(1), TOP, CW, CH}}
+  local nshow = waste_shown(s)
+  if nshow > 0 then out[2] = {col_x(2) + (nshow - 1) * 8, TOP, CW, CH} end
+  for i = 1, 4 do out[#out + 1] = {col_x(3 + i), TOP, CW, CH} end
+  for i = 1, 7 do
+    local ys = column_ys(s, i, h)
+    if #ys == 0 then out[#out + 1] = {col_x(i), TAB_Y, CW, CH} end
+    for k = 1, #ys do
+      out[#out + 1] = {col_x(i), ys[k], CW, k < #ys and ys[k + 1] - ys[k] or CH}
+    end
+  end
+  return out
+end
+
 -- ---- Taps ---------------------------------------------------------------------------------------
 
 local function hit(s, x, y, h)

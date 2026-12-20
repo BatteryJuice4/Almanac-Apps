@@ -315,7 +315,7 @@ impl Music {
         self.status_label(x);
         if rows.is_empty() {
             match screen {
-                Screen::Shows => self.info("No podcasts yet. Tap Add and type a podcast's address."),
+                Screen::Shows => self.info("No podcasts yet. Choose Add and type a podcast's address."),
                 Screen::Episodes(_) => self.info("No episodes the Almanac can play in this feed."),
                 _ => self.info("No music yet. Copy MP3, Opus or WAV files to PDA/music."),
             }

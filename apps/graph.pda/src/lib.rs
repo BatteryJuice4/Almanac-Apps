@@ -18,6 +18,7 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 use pda::ctl::{self, flags, style, Kind as Ctl, Rect};
 use pda::dialog::{self, Input};
+use pda::spots::{self, Edges, Spot};
 use pda::{AlertKind, App, Color, Event, Font, Key};
 use plotmath::{doc_text, eval, fmt, parse, parse_doc, Angle, Ctx, Doc, Expr, View, FUNCS};
 
@@ -471,6 +472,8 @@ impl Graph {
             }
         }
         self.draw_trace();
+        // with keys the arrows move the window or the trace; Back goes to the buttons
+        spots::show(&[Spot::new(r.x, r.y, r.w, r.h).edges(Edges::ALL)]);
     }
 
     /// The traced point and its numbers along the top.
@@ -491,9 +494,10 @@ impl Graph {
         let t = format!("y{}   x = {}   y = {}", k + 1, fmt(x), fmt(y));
         let sh = Font::Small.height();
         let tw = pda::text_width(Font::Small, &t) + 6;
-        pda::fill_rect(1, r.y + 1, tw, sh + 2, Color::BG);
-        pda::rect(1, r.y + 1, tw, sh + 2, Color::FRAME);
-        pda::text(Font::Small, 4, r.y + 2, &t, Color::TEXT);
+        let d = if spots::at().is_some() { 5 } else { 1 }; // inside the keys' frame
+        pda::fill_rect(d, r.y + d, tw, sh + 2, Color::BG);
+        pda::rect(d, r.y + d, tw, sh + 2, Color::FRAME);
+        pda::text(Font::Small, d + 3, r.y + d + 1, &t, Color::TEXT);
     }
 
     fn set_view(&mut self, v: View) {
@@ -624,6 +628,9 @@ impl Graph {
             if !self.trace_mode {
                 self.save();
             }
+        } else if spots::at().is_some() && self.trace.is_some() {
+            self.trace = None; // OK again: the arrows move the window
+            self.draw_plot();
         } else {
             self.trace_at(x, Some(y)); // a tap reads the nearest curve there
         }
@@ -1010,7 +1017,7 @@ impl Graph {
                 pda::alert(
                     AlertKind::Info,
                     "About Graph",
-                    "Graph 1.0\nSix functions of x, drawn together. Drag to move, - and + to zoom, Fit for the height; tap a curve or Trace to read it. Find: zeros, high and low points, meetings, slopes, areas.",
+                    "Graph 1.0\nSix functions of x, drawn together. Drag or use the arrows to move, - and + to zoom, Fit for the height; choose a curve or Trace to read it. Find: zeros, high and low points, meetings, slopes, areas.",
                     "OK",
                 );
             }

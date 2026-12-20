@@ -210,6 +210,8 @@ impl Tuner {
     }
 
     fn draw_strings(&self) {
+        let all: Vec<_> = (0..self.strings().len()).map(|i| self.string_rect(i)).map(|r| pda::spots::Spot::new(r.x, r.y, r.w, r.h)).collect();
+        pda::spots::show(&all);
         for (i, m) in self.strings().iter().enumerate() {
             let r = self.string_rect(i);
             let on = self.held == Some(i);
@@ -321,7 +323,7 @@ impl App for Tuner {
                 pda::alert(
                     AlertKind::Info,
                     "About Tuner",
-                    "Tuner 1.0\n\nPlay one string at a time. The string nearest to the sound is shown; tap a string to keep to it, for one that is far out. While it hears something the Almanac stays on.",
+                    "Tuner 1.0\n\nPlay one string at a time. The string nearest to the sound is shown; choose a string to keep to it, for one that is far out. While it hears something the Almanac stays on.",
                     "OK",
                 );
             }

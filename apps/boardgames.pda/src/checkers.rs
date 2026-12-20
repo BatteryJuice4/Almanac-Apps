@@ -5,6 +5,8 @@ use crate::{Act, Color, Level, Pen, Rect, Table, Think};
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use tabletop::checkers::{best_move, kind, player, Board, Move, KING};
+use alloc::vec;
+use pda::spots::Spot;
 use tabletop::Rng;
 
 pub struct Checkers {
@@ -113,6 +115,11 @@ impl Table for Checkers {
                 pda::fill_circle(cx, cy, 3, Color::BLACK);
             }
         }
+    }
+
+    fn spots(&self, r: Rect) -> Vec<Spot> {
+        let (x, y, n) = cell(r);
+        vec![Spot::new(x, y, 8 * n, 8 * n).grid(8, 8)]
     }
 
     fn pen(&mut self, p: Pen, r: Rect, x: i32, y: i32) -> Act {

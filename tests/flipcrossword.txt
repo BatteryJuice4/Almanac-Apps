@@ -1,0 +1,36 @@
+# themes: both
+# device: phone
+# Crossword with the flip phone's keys: the arrows move and turn, OK asks for the word.
+settime 2026-12-19T10:00
+copydir @HERE@/tests/data/crossword/device /sd/PDA/appdata/crossword
+copydir @BUILT@/crossword.pda /sd/PDA/apps/crossword.pda
+usb connect
+usb eject
+app crossword
+wait 300
+key ok
+wait 80
+wait 200
+wait 100
+check flipcrossword_grid_$THEME
+key ok
+wait 80
+wait 100
+key 2
+wait 80
+key 4
+wait 80
+key 6
+wait 80
+wait 1200
+wait 100
+check flipcrossword_typed_$THEME
+key ok
+wait 80
+wait 200
+wait 100
+check flipcrossword_in_$THEME
+key down
+wait 80
+wait 100
+check flipcrossword_down_$THEME

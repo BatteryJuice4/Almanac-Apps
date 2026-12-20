@@ -1,0 +1,57 @@
+# themes: both
+# device: phone
+# Tens with the flip phone's keys: a path from OK to OK.
+tz America/New_York
+settime 2026-12-09T09:00
+copydir @APPS@/tens.pda /sd/PDA/apps/tens.pda
+usb connect
+usb eject
+app tens
+wait 300
+key soft1
+wait 80
+key down
+wait 80
+key down
+wait 80
+key down
+wait 80
+key ok
+wait 80
+key back
+wait 80
+key back
+wait 80
+key back
+wait 80
+key back
+wait 80
+key back
+wait 80
+key 1
+wait 80
+key ok
+wait 80
+wait 200
+wait 100
+check fliptens_start_$THEME
+key right
+wait 80
+key down
+wait 80
+key ok
+wait 80
+key down
+wait 80
+wait 100
+check fliptens_path_$THEME
+key down
+wait 80
+key right
+wait 80
+wait 100
+check fliptens_more_$THEME
+key ok
+wait 80
+wait 100
+check fliptens_done_$THEME

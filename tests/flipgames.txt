@@ -1,0 +1,35 @@
+# themes: both
+# device: phone
+# Board Games with the flip phone's keys: the first screen, a move in each game.
+copydir @HERE@/tests/data/boardgames /sd/PDA/appdata/boardgames
+copydir @BUILT@/boardgames.pda /sd/PDA/apps/boardgames.pda
+usb connect
+usb eject
+app boardgames
+wait 300
+wait 100
+check flipgames_tiles_$THEME
+key ok
+wait 80
+wait 200
+wait 100
+check flipgames_reversi_$THEME
+key down
+wait 80
+key down
+wait 80
+key right
+wait 80
+key right
+wait 80
+key right
+wait 80
+wait 100
+check flipgames_reversi_on_$THEME
+key ok
+wait 80
+wait 100
+check flipgames_reversi_moved_$THEME
+wait 2000
+wait 100
+check flipgames_reversi_reply_$THEME

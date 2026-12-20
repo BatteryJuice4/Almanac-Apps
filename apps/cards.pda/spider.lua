@@ -151,6 +151,24 @@ function M.draw(s, w, h)
   if deals == 0 then art.slot(w - CW - 2, by, CW, CH) end
 end
 
+M.first = 2 -- the keys begin at a column, not at the stock, whose deal is a move
+
+-- what the keys can reach: in each column the cards that can move, or the empty column; the stock
+function M.places(s, w, h)
+  local out = {}
+  for i = 1, 10 do
+    local up, ys = s.tab[i].up, column_ys(s, i, h)
+    if #up == 0 then out[#out + 1] = {col_x(i), TOP, CW, CH} end
+    for k = 1, #up do
+      if run_from(up, k) then
+        out[#out + 1] = {col_x(i), ys[k], CW, k < #up and ys[k + 1] - ys[k] or CH}
+      end
+    end
+  end
+  table.insert(out, 1, {w - CW - 2, bottom(h), CW, CH})
+  return out
+end
+
 local function hit(s, x, y, h)
   if y >= bottom(h) and x >= 120 then return "stock" end
   local i = (x - 1) // STEP + 1
