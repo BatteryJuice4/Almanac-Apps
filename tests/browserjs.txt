@@ -22,7 +22,7 @@ wait 200
 check bjs_off_$THEME
 key menu
 wait 50
-tap 60 106                      # JavaScript on This Site...
+tap 60 138                      # JavaScript on This Site...
 wait 50
 check bjs_site_$THEME
 tap 60 179                      # On for www.test

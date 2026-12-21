@@ -1,7 +1,8 @@
 # themes: both
 # Browser (apps/browser.pda, Rust): the start page, a web page made text (headings,
 # lists, a quote, a table, preformatted lines, entities and accents folded to ASCII, a
-# script and styles left out), a link, Back and Forward, a bookmark and the recent pages
+# script and styles left out), a link, Back and Forward (from memory, where the page was
+# read: Browser 1.5), Copy Address and Send Page... in the menu, a bookmark and the recent pages
 # on the start page, a long page in parts, a Gemini capsule asking for input, Save for
 # Reader, and a refused certificate. Pages from tests/data/browser via `web serve`.
 settime 2026-12-09T09:00
@@ -38,8 +39,19 @@ check browser_article3_$THEME
 tap 135 200                     # "Say hello": a plain text page
 wait 100
 check browser_plain_$THEME
-tap 70 230                      # Back: the article again, from its top
+tap 70 230                      # Back: the article again at once, from memory, where it was read
+wait 100
+check browser_backplace_$THEME
 wait 600
+down 120 40                     # drag it back to its top
+move 120 120
+move 120 200
+up 120 200
+down 120 40
+move 120 120
+move 120 200
+up 120 200
+wait 50
 tap 70 43                       # "Next page", a relative link
 wait 100
 check browser_page2_$THEME

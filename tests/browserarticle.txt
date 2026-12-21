@@ -20,18 +20,18 @@ check barticle_whole_$THEME
 key menu
 wait 50
 check barticle_menu_$THEME
-tap 40 122                      # Article View: the story only
+tap 40 154                      # Article View: the story only
 wait 150
 check barticle_story_$THEME
 key menu
 wait 50
-tap 40 122                      # off: the whole page again
+tap 40 154                      # off: the whole page again
 wait 150
 check barticle_off_$THEME
 web serve www.test /short.html @HERE@/tests/data/browser/page2.html
 key menu
 wait 50
-tap 40 122                      # on again; a page with no article is shown whole
+tap 40 154                      # on again; a page with no article is shown whole
 tap 200 24
 type \b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\bwww.test/short.html
 tap 218 24

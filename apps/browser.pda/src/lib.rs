@@ -65,8 +65,13 @@ const M_ABOUT: u16 = 23;
 const M_PREFS: u16 = 24;
 const M_JS_SITE: u16 = 6;
 const M_ARTICLE: u16 = 7;
+const M_COPY_URL: u16 = 8;
+const M_SEND: u16 = 9;
 
 const START: &str = "about:start";
+/// Pages left kept in memory for Back and Forward, and the text they may take together.
+const KEPT_MAX: usize = 8;
+const KEPT_BYTES: usize = 192 * 1024;
 const HISTORY_MAX: usize = 50;
 const BOOKMARKS_MAX: usize = 100;
 const BODY_MAX: u32 = 512 * 1024;
@@ -151,6 +156,17 @@ struct Page {
     part: usize,
 }
 
+/// A page left, kept for Back and Forward: shown again at once and where it was read.
+struct Kept {
+    page: Page,
+    scroll: i32,
+}
+
+/// About what a page's text takes in memory.
+fn doc_bytes(d: &Doc) -> usize {
+    d.title.len() + d.blocks.iter().map(|b| b.len() + 24).sum::<usize>() + d.links.iter().map(|l| l.len() + 24).sum::<usize>()
+}
+
 struct Browser {
     page: Page,
     back: Vec<String>,
@@ -172,6 +188,8 @@ struct Browser {
     article: bool,
     /// What the status line says once the page loading is shown.
     note: Option<&'static str>,
+    /// Pages left, the newest last (not those with scripts: their engine is gone).
+    kept: Vec<Kept>,
 }
 
 /// Page styles: on unless switched off (and on for systems without settings pages).
@@ -331,6 +349,19 @@ impl Browser {
     /// Starts loading `u`; the page shown stays until the new one has come.
     fn go(&mut self, u: &str, nav: Nav) {
         self.stop();
+        if nav == Nav::Back || nav == Nav::Forward {
+            if let Some(i) = self.kept.iter().rposition(|k| k.page.url == u) {
+                let k = self.kept.remove(i);
+                let (part, scroll) = (k.page.part, k.scroll);
+                self.arrive(k.page.url, k.page.doc, nav);
+                if part != 0 {
+                    self.page.part = part;
+                    self.show_page();
+                }
+                let _ = ctl::set_value(VIEW, scroll);
+                return;
+            }
+        }
         if u == START {
             let d = self.start_doc();
             self.arrive(START.to_string(), d, nav);
@@ -457,10 +488,17 @@ impl Browser {
 
     /// A page has come (or failed): it is shown, and Back, Forward and history follow.
     fn arrive(&mut self, u: String, doc: Doc, nav: Nav) {
+        let scripted = self.engine.is_some();
+        let scroll = ctl::value(VIEW).unwrap_or(0);
         self.engine = None;
         self.sheet = None;
         pda::set_timer(None);
-        let old = core::mem::replace(&mut self.page, Page { url: u, doc, part: 0 });
+        let mut old = core::mem::replace(&mut self.page, Page { url: u, doc, part: 0 });
+        if nav != Nav::Reload && !scripted && old.url != START && old.url != self.page.url && old.doc.title != "Not loaded" {
+            let url = old.url.clone();
+            let doc = core::mem::take(&mut old.doc);
+            self.keep(Kept { page: Page { url, doc, part: old.part }, scroll });
+        }
         if old.url != self.page.url || nav != Nav::Reload {
             match nav {
                 Nav::New => {
@@ -493,6 +531,18 @@ impl Browser {
         self.show_page();
         if let Some(n) = self.note.take() {
             self.status(n);
+        }
+    }
+
+    /// Keeps a page left, dropping the oldest ones past KEPT_MAX or KEPT_BYTES.
+    fn keep(&mut self, k: Kept) {
+        self.kept.retain(|o| o.page.url != k.page.url);
+        if doc_bytes(&k.page.doc) > KEPT_BYTES {
+            return;
+        }
+        self.kept.push(k);
+        while self.kept.len() > KEPT_MAX || self.kept.iter().map(|k| doc_bytes(&k.page.doc)).sum::<usize>() > KEPT_BYTES {
+            self.kept.remove(0);
         }
     }
 
@@ -906,6 +956,22 @@ impl Browser {
                 };
                 dialog::status(Some(&msg), 3000);
             }
+            M_COPY_URL | M_SEND => {
+                let p = &self.page;
+                if p.url == START {
+                    return dialog::status(Some("Open a page first."), 0);
+                }
+                if id == M_COPY_URL {
+                    dialog::clipboard_set(&p.url);
+                    return dialog::status(Some("Address copied"), 0);
+                }
+                let text = if p.doc.title.is_empty() { p.url.clone() } else { format!("{}\n{}", p.doc.title, p.url) };
+                match pda::handoff::share(&text) {
+                    Err(pda::Error::NotFound) => dialog::status(Some("No app takes it."), 0),
+                    Err(_) => dialog::status(Some("This system is too old to send it."), 0),
+                    Ok(_) => {} // sent, or the user chose none
+                }
+            }
             M_BOOKMARK => {
                 let p = &self.page;
                 if p.url == START {
@@ -1003,7 +1069,7 @@ impl Browser {
                 pda::alert(
                     AlertKind::Info,
                     "About Browser",
-                    "Browser 1.4 shows web pages as text, their pictures (PNG and JPEG) when you tap them, following their styles where they change the text, filling in their forms, showing only their article if you ask, and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
+                    "Browser 1.5 shows web pages as text, their pictures (PNG and JPEG) when you tap them, following their styles where they change the text, filling in their forms, showing only their article if you ask, and running their scripts if you let it, and reads Gemini capsules and Gopher holes. Scripts run in Duktape (MIT licence, duktape.org).",
                     "OK",
                 );
             }
@@ -1052,6 +1118,8 @@ impl App for Browser {
             ("Page", M_FIND, "Find...", Some('F')),
             ("Page", M_BOOKMARK, "Add Bookmark", Some('D')),
             ("Page", M_SAVE, "Save for Reader", None),
+            ("Page", M_COPY_URL, "Copy Address", None),
+            ("Page", M_SEND, "Send Page...", None),
             ("Page", M_JS_SITE, "JavaScript on This Site...", None),
             ("Page", M_ARTICLE, "Article View", None),
             ("Go", M_HOME, "Home", None),
@@ -1096,6 +1164,7 @@ impl App for Browser {
             pics: picview::Viewer::new(PIC_VIEW, PIC_DONE),
             article: false,
             note: None,
+            kept: Vec::new(),
         };
         b.page.doc = b.start_doc();
         b.show_page();
