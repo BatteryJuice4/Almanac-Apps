@@ -1,7 +1,7 @@
 # themes: both
 # Chat's other parts: links in lines (a channel's name joins it), the channel list, what to do
 # with someone (mention, ignore), away, the reading place kept while lines come, the
-# keepalive and trying again, and SASL on a server with its own certificate.
+# keepalive and trying again, Find in a window, and SASL on a server with its own certificate.
 settime 2026-12-19T18:00
 copydir @HERE@/tests/data/chat /sd/PDA/appdata/chat
 copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
@@ -85,6 +85,15 @@ irc say alice almanac And the end of it.
 wait 100
 check chat_place_$THEME          # the place kept while the new line came
 key down                         # back to the end
+key menu
+wait 100
+tap 40 93                        # Find... (Chat 1.4): the window's lines
+wait 100
+type story
+wait 100
+check chat_find_$THEME
+tap 218 228                      # Done: the find bar closes
+wait 100
 irc reset
 irc mute                         # the server goes quiet: pinged after 90 s
 wait 92000

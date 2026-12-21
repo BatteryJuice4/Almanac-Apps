@@ -61,6 +61,7 @@ const MN_HELP: u16 = 7;
 const MN_ABOUT: u16 = 8;
 const MN_LIST: u16 = 9;
 const MN_AWAY: u16 = 10;
+const MN_FIND: u16 = 11;
 
 /// Waits before trying again after the connection broke, in seconds.
 const RETRY_WAIT: [u32; 6] = [5, 15, 30, 60, 120, 300];
@@ -180,6 +181,7 @@ impl Chat {
             ("Chat", MN_JOIN, "Join Channel...", Some('J')),
             ("Chat", MN_LIST, "Channel List...", Some('L')),
             ("Chat", MN_PEOPLE, "People...", Some('P')),
+            ("Chat", MN_FIND, "Find...", Some('F')),
             ("Chat", MN_CLOSE, "Close Window", Some('W')),
             ("Chat", MN_AWAY, "Away...", None),
             ("Chat", MN_RECONNECT, "Reconnect", None),
@@ -1051,6 +1053,11 @@ impl Chat {
             MN_NETWORKS => self.show_networks(),
             MN_JOIN => self.join(),
             MN_PEOPLE => self.people(),
+            MN_FIND => {
+                if self.screen == Screen::Chat {
+                    let _ = ctl::find_bar(VIEW); // the window's lines, from the newest back
+                }
+            }
             MN_CLOSE => self.close_window(),
             MN_DISCONNECT => {
                 if self.link != Link::Off {
