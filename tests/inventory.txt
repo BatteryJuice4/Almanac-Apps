@@ -47,7 +47,7 @@ filehas /sd/PDA/appdata/inventory/items.csv aa000006,Batteries\sAA,8,4,Office,Ho
 tap 60 81                        # the laptop
 wait 200
 check inventory_edit_$THEME
-tap 150 208                      # the note
+tap 150 188                      # the note
 type Work laptop
 tap 10 235                       # OK
 wait 200
@@ -60,14 +60,14 @@ tap 147 53
 wait 400
 tap 226 53                       # Low at
 type 2
-tap 100 98                       # Kind
+tap 100 88                       # Kind
 type Office supplies
-tap 100 120                      # Worth
+tap 100 108                      # Worth
 type 5.49
-tap 82 164                       # a warranty? (none: shown, then taken back)
+tap 82 148                       # a warranty? (none: shown, then taken back)
 wait 100
 check inventory_new_$THEME
-tap 82 164
+tap 82 148
 wait 100
 tap 10 235                       # OK
 wait 200

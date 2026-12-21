@@ -1,0 +1,50 @@
+# themes: both
+# Inventory's barcodes (1.1) with the simulated camera module: Scan on the list with a
+# barcode no thing has offers a new thing with it; saved in items.csv's barcode column; Scan
+# again opens that thing; the editor's own Scan fills its field and says when another thing
+# has the same barcode; the search finds a barcode.
+settime 2026-12-21T10:00
+copydir @HERE@/tests/data/inventory /sd/PDA/appdata/inventory
+copydir @BUILT@/inventory.pda /sd/PDA/apps/inventory.pda
+usb connect
+usb eject
+camera picture still_life
+exp insert camera                # opens Camera
+wait 100
+app inventory
+wait 200
+check invscan_list_$THEME        # Scan beside New and Report
+tap 108 235                      # Scan
+wait 200
+camera picture parcel
+wait 300
+check invscan_none_$THEME        # no thing has it: a new one?
+tap 30 220                       # New Thing
+wait 200
+check invscan_new_$THEME         # its barcode filled in
+type Parcel tape
+tap 10 235                       # OK
+wait 200
+filehas /sd/PDA/appdata/inventory/items.csv ,serial,note,barcode,shelf\n
+filehas /sd/PDA/appdata/inventory/items.csv ,Parcel\stape,1,,,,,,,,,2001234567893,\n
+camera picture still_life
+tap 108 235                      # Scan again: the parcel tape opens
+wait 200
+camera picture parcel
+wait 300
+check invscan_found_$THEME
+tap 40 235                       # Cancel
+wait 200
+tap 60 49                        # the batteries
+wait 200
+camera picture still_life
+tap 220 208                      # the editor's Scan
+wait 200
+camera picture parcel
+wait 300
+check invscan_field_$THEME       # filled in; the parcel tape has it too
+tap 40 235                       # Cancel
+wait 200
+type 2001234567893
+wait 100
+check invscan_search_$THEME      # the search finds it

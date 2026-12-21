@@ -2,7 +2,8 @@
 //! they are worth, their warranties, and what is running low.
 //!
 //! Screens: the list (a search line and a view: everything, running low, warranties, or one
-//! place; hold a row to use one, add one, edit or delete), an item's editor, and a report
+//! place; hold a row to use one, add one, edit or delete; with a camera, Scan finds a thing by
+//! its barcode, or starts a new one with it), an item's editor, and a report
 //! (worth by place, running low, warranties) whose Shopping List adds the running-low items to
 //! To Do. The list is `items.csv` in the app's folder, kept by `crates/stocklist`; a
 //! spreadsheet opens it, and Almanac Desktop syncs it.
@@ -15,11 +16,14 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use pda::ctl::{self, flags, style, Kind as Ctl, Rect};
 use pda::dialog;
+use pda::{feature, Feature};
 use pda::records::{self, Kind as RecKind};
+use pda::scan::{self, Want};
 use pda::time::{format as format_time, Form};
 use pda::{AlertKind, App, Event, Font};
 use stocklist::{
-    civil, day_of, money, parse_money, parse_quantity, plain_money, warranty_words, Inventory, Item, View, WARRANTY_PAST,
+    barcode_key, civil, day_of, money, parse_money, parse_quantity, plain_money, warranty_words, Inventory, Item, View,
+    WARRANTY_PAST,
 };
 
 // the list
@@ -30,6 +34,7 @@ const B_NEW: u16 = 4;
 const B_REPORT: u16 = 5;
 const STATUS: u16 = 6;
 const INFO: u16 = 7;
+const B_SCAN: u16 = 8;
 // the editor: labels at id + 50
 const F_NAME: u16 = 10;
 const F_QTY: u16 = 11;
@@ -49,6 +54,8 @@ const B_OK: u16 = 24;
 const B_CANCEL: u16 = 25;
 const B_DELETE: u16 = 26;
 const L_EACH: u16 = 27;
+const F_CODE: u16 = 28;
+const B_SCAN_CODE: u16 = 29;
 const LABELS: u16 = 50;
 // the report
 const VIEW: u16 = 40;
@@ -58,6 +65,7 @@ const B_SHOP: u16 = 42;
 const MN_NEW: u16 = 1;
 const MN_REPORT: u16 = 2;
 const MN_ABOUT: u16 = 3;
+const MN_SCAN: u16 = 4;
 
 /// The view popup's first rows; the places follow.
 const VIEWS: [&str; 3] = ["All", "Running low", "Warranties"];
@@ -80,6 +88,10 @@ struct Inv {
     places: Vec<String>,
     /// Whether the list showed nothing when last filled (None: a new form).
     shown_empty: Option<bool>,
+}
+
+fn has_camera() -> bool {
+    feature(Feature::Camera).is_some()
 }
 
 fn today() -> i32 {
@@ -158,7 +170,11 @@ impl Inv {
         let _ = ctl::set_row_menu(LIST, &ROW_MENU);
         let _ = ctl::add(INFO, Ctl::TextView, Rect::new(8, top + 4, s.width - 16, bottom() - top - 8), "", 0);
         let mut x = button(B_NEW, 1, "New") + 5;
-        x += button(B_REPORT, x, "Report");
+        x += button(B_REPORT, x, "Report") + 5;
+        if has_camera() {
+            x += button(B_SCAN, x, "Scan") + 5;
+        }
+        x -= 5;
         let _ = ctl::add(STATUS, Ctl::Label, Rect::new(x + 6, bottom() + 4, s.width - x - 8, Font::Small.height()), "", 0);
         let _ = ctl::set_font(STATUS, Font::Small);
         let _ = ctl::set_style(STATUS, style::LABEL_MIDDLE);
@@ -260,14 +276,46 @@ impl Inv {
         }
     }
 
+    /// A barcode read: the thing with it opened; several shown by a search; none: a new
+    /// thing with it, if the user wants.
+    fn scan_find(&mut self) {
+        let code = match scan::code("Scan Barcode", Want::Product) {
+            Ok(Some(c)) => barcode_key(&c.text),
+            Ok(None) => return,
+            Err(pda::Error::NotFound) => return dialog::status(Some("There is no camera here."), 0),
+            Err(_) => return dialog::status(Some("The camera could not be used."), 0),
+        };
+        let found = self.inv.with_barcode(&code);
+        match found.len() {
+            1 => self.show_edit(Some(found[0])),
+            0 => {
+                let q = format!("No thing has the barcode {}. Add one with it?", code);
+                if pda::alert(AlertKind::Confirm, "Scan", &q, "New Thing|Cancel") == Some(0) {
+                    self.show_edit_with(None, &code);
+                }
+            }
+            _ => {
+                self.query = code;
+                self.view = View::All;
+                self.show_list();
+            }
+        }
+    }
+
     // ---- The editor ----
 
     fn show_edit(&mut self, k: Option<usize>) {
+        self.show_edit_with(k, "");
+    }
+
+    /// The editor for item `k` (None: a new one, with `code` as its barcode).
+    fn show_edit_with(&mut self, k: Option<usize>, code: &str) {
         let item = match k {
             Some(k) => self.inv.items[k].clone(),
             None => Item {
                 quantity: 1,
                 place: if let View::Place(p) = &self.view { p.clone() } else { String::new() },
+                barcode: code.to_string(),
                 ..Item::default()
             },
         };
@@ -276,7 +324,8 @@ impl Inv {
         let s = pda::screen();
         pda::title(if k.is_some() { "Edit" } else { "New Thing" });
         let fh = Font::Std.height() + 2;
-        let step = fh + 4;
+        // ten rows: closer together when the app area is short
+        let step = (fh + 4).min((bottom() - 22) / 10).max(fh + 1);
         let lw = pda::text_width(Font::Bold, "Warranty:") + 4;
         let fx = lw + 6;
         let fw = s.width - fx - 4;
@@ -328,7 +377,16 @@ impl Inv {
         y += step;
         label(F_NOTE, y, "Note:");
         let _ = ctl::field(F_NOTE, Rect::new(fx, y, fw, fh), 120, &item.note, 0);
-        for f in [F_QTY, F_LOW, F_VALUE, F_SERIAL] {
+        y += step;
+        label(F_CODE, y, "Barcode:");
+        let mut cw = fw;
+        if has_camera() {
+            let bw = pda::text_width(Font::Std, "Scan") + 14;
+            cw -= bw + 4;
+            let _ = ctl::add(B_SCAN_CODE, Ctl::Button, Rect::new(fx + cw + 4, y - 1, bw, fh + 1), "Scan", 0);
+        }
+        let _ = ctl::field(F_CODE, Rect::new(fx, y, cw, fh), 14, &item.barcode, flags::NUMBER);
+        for f in [F_QTY, F_LOW, F_VALUE, F_SERIAL, F_CODE] {
             let _ = ctl::set_words(f, false);
         }
         let mut x = button(B_OK, 1, "OK") + 5;
@@ -355,6 +413,28 @@ impl Inv {
         let q = (q + by).clamp(0, 9_999_999);
         let _ = ctl::set_text(F_QTY, &q.to_string());
         ctl::draw(F_QTY);
+    }
+
+    /// Scan in the editor: the barcode read into its field.
+    fn scan_into_field(&mut self) {
+        match scan::code("Scan Barcode", Want::Product) {
+            Ok(Some(c)) => {
+                let code = barcode_key(&c.text);
+                let _ = ctl::set_text(F_CODE, &code);
+                ctl::draw(F_CODE);
+                let me = match self.screen {
+                    Screen::Edit(k) => k,
+                    _ => None,
+                };
+                if let Some(&o) = self.inv.with_barcode(&code).iter().find(|&&o| Some(o) != me) {
+                    let msg = format!("{} has this barcode too.", self.inv.items[o].name);
+                    dialog::status(Some(&msg), 2500);
+                }
+            }
+            Ok(None) => {}
+            Err(pda::Error::NotFound) => dialog::status(Some("There is no camera here."), 0),
+            Err(_) => dialog::status(Some("The camera could not be used."), 0),
+        }
     }
 
     fn finish_edit(&mut self, k: Option<usize>) {
@@ -395,6 +475,7 @@ impl Inv {
         item.warranty = day(C_WARRANTY, D_WARRANTY);
         item.serial = one(F_SERIAL);
         item.note = one(F_NOTE);
+        item.barcode = barcode_key(&one(F_CODE));
         let id = item.id.clone();
         match k {
             Some(k) => self.inv.items[k] = item,
@@ -509,6 +590,8 @@ impl Inv {
             }
             (Screen::List, B_NEW) => self.show_edit(None),
             (Screen::List, B_REPORT) => self.show_report(),
+            (Screen::List, B_SCAN) => self.scan_find(),
+            (Screen::Edit(_), B_SCAN_CODE) => self.scan_into_field(),
             (Screen::Edit(_), B_LESS) => self.step_quantity(-1),
             (Screen::Edit(_), B_MORE) => self.step_quantity(1),
             (Screen::Edit(_), C_BOUGHT) => self.show_date(D_BOUGHT, value != 0),
@@ -539,11 +622,17 @@ impl Inv {
         match id {
             MN_NEW => self.show_edit(None),
             MN_REPORT => self.show_report(),
+            MN_SCAN => {
+                if self.screen != Screen::List {
+                    self.show_list();
+                }
+                self.scan_find();
+            }
             MN_ABOUT => {
                 pda::alert(
                     AlertKind::Info,
                     "About Inventory",
-                    "Inventory 1.0\nThe things you keep: how many, where, their worth and warranties, and what is running low. The list is items.csv in the app's folder.",
+                    "Inventory 1.1\nThe things you keep: how many, where, their worth and warranties, and what is running low. The list is items.csv in the app's folder.",
                     "OK",
                 );
             }
@@ -574,6 +663,7 @@ impl App for Inv {
         for (menu, id, label, key) in [
             ("Inventory", MN_NEW, "New Thing", Some('N')),
             ("Inventory", MN_REPORT, "Report", Some('R')),
+            ("Inventory", MN_SCAN, "Scan Barcode", Some('S')),
             ("Options", MN_ABOUT, "About Inventory", None),
         ] {
             let _ = pda::menu::add(menu, id, label, key);

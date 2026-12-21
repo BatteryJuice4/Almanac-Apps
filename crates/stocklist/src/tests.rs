@@ -84,3 +84,37 @@ fn views() {
     assert_eq!(warranty_words(-3), "ended 3 days ago");
     assert_eq!(fold("Café ÉTÉ"), "cafe ete");
 }
+
+#[test]
+fn barcodes() {
+    // a file from before the column reads the same, and is written the same until an item
+    // has a barcode
+    let old = Inventory::parse(FILE);
+    assert!(old.items.iter().all(|i| i.barcode.is_empty()));
+    assert!(old.to_text().starts_with("id,name,quantity,low,place,category,value,bought,warranty,serial,note\n"));
+    let mut inv = old.clone();
+    inv.items[0].barcode = barcode_key("0 12345 67890 5"); // a UPC-A, spaced
+    inv.items[1].barcode = barcode_key("96385074");
+    assert_eq!(inv.items[0].barcode, "0012345678905");
+    assert!(inv.to_text().starts_with("id,name,quantity,low,place,category,value,bought,warranty,serial,note,barcode\n"));
+    let mut again = Inventory::parse(&inv.to_text());
+    assert!(again.barcode_column);
+    again.barcode_column = false;
+    assert_eq!(again, inv);
+    // the scanner gives the UPC-A as EAN-13; typed as 12 digits it is the same
+    assert_eq!(inv.with_barcode("0012345678905"), vec![0]);
+    assert_eq!(inv.with_barcode("012345678905"), vec![0]);
+    assert_eq!(inv.with_barcode("96385074"), vec![1]);
+    assert!(inv.with_barcode("4006381333931").is_empty());
+    assert!(inv.with_barcode("").is_empty());
+    // a spreadsheet that turned it into a number with a decimal point still finds it
+    let sheet = Inventory::parse("name,barcode\nTea,4006381333931.0\n");
+    assert_eq!(sheet.items[0].barcode, "4006381333931");
+    // the column stays once there, with no barcodes left
+    let mut kept = Inventory::parse("name,barcode\nTea,\n");
+    assert!(kept.to_text().starts_with("name") == false && kept.to_text().contains(",barcode\n"));
+    kept.items.clear();
+    assert!(kept.to_text().ends_with(",note,barcode\n"));
+    // found by a search too
+    assert_eq!(inv.shown(&View::All, "96385074", 0), vec![1]);
+}

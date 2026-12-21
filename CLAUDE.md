@@ -212,7 +212,8 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
 - `crates/stocklist` (no device calls): `items.csv` with a header row (`id,name,quantity,low,place,
   category,value,bought,warranty,serial,note`; columns found by name, other columns kept after
   ours, a file without our header read in our order, a blank quantity is one), running low at or
-  below `low`, views (all, low, warranties, a place), worth, the shopping list. Used by Inventory
+  below `low`, views (all, low, warranties, a place), worth, the shopping list, barcodes (`barcode_key`:
+  digits only, a UPC-A as its EAN-13; the column written only once the file has it or a thing has one). Used by Inventory
   (`apps/inventory.pda`), which asks for records only when Shopping List adds to To Do.
 - A list's row menu opens on a hold inside a row: hold a row's middle in tests, not its top edge.
 - `crates/ircchat` (no device calls): IRC messages (`Message::parse`, `line`, which always puts text after

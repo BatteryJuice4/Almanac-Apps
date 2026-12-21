@@ -4,13 +4,15 @@
 //! The file is `items.csv` in the app's folder, a spreadsheet's CSV with a header row:
 //!
 //! ```text
-//! id,name,quantity,low,place,category,value,bought,warranty,serial,note
-//! 3f2a91c0,Paper towels,3,2,Pantry,Household,1.99,,,,
-//! 77b0e412,Drill,1,,Garage,Tools,89.00,2025-04-12,2027-04-12,DX-55012,Blue case
+//! id,name,quantity,low,place,category,value,bought,warranty,serial,note,barcode
+//! 3f2a91c0,Paper towels,3,2,Pantry,Household,1.99,,,,,0012345678905
+//! 77b0e412,Drill,1,,Garage,Tools,89.00,2025-04-12,2027-04-12,DX-55012,Blue case,
 //! ```
 //!
 //! `value` is one piece's worth; `low` is the quantity at which it is running low (none:
-//! never). Dates are ISO. Columns are found by their names, so a spreadsheet may move them;
+//! never). Dates are ISO. `barcode` (since 1.1) is the product's EAN-13 (a UPC-A with a 0 in front)
+//! or EAN-8, as scanned; files from before it have no such column and read the same, and it is
+//! written only once the file has it or an item has a barcode. Columns are found by their names, so a spreadsheet may move them;
 //! columns of other names are kept as they were, after ours. A file without our header is
 //! read as our columns in our order.
 #![no_std]
@@ -28,7 +30,8 @@ use days::{csv_field, csv_fields};
 mod tests;
 
 /// Our columns, in the order they are written.
-pub const COLUMNS: [&str; 11] = ["id", "name", "quantity", "low", "place", "category", "value", "bought", "warranty", "serial", "note"];
+pub const COLUMNS: [&str; 12] =
+    ["id", "name", "quantity", "low", "place", "category", "value", "bought", "warranty", "serial", "note", "barcode"];
 
 const MONEY_MAX: i64 = 99_999_999_999;
 const QTY_MAX: i32 = 9_999_999;
@@ -49,6 +52,8 @@ pub struct Item {
     pub warranty: Option<i32>,
     pub serial: String,
     pub note: String,
+    /// The product's barcode, digits only ([`barcode_key`]).
+    pub barcode: String,
     /// Other columns' values, in the file's order of those columns.
     pub extra: Vec<String>,
 }
@@ -68,10 +73,13 @@ impl Item {
         self.warranty.map(|w| w - today)
     }
 
-    /// Whether every word of `query` is in its name, place, category, serial or note,
-    /// case ignored (and the accents of Latin letters).
+    /// Whether every word of `query` is in its name, place, category, serial, note or
+    /// barcode, case ignored (and the accents of Latin letters).
     pub fn matches(&self, query: &str) -> bool {
-        let hay = fold(&format!("{}\n{}\n{}\n{}\n{}", self.name, self.place, self.category, self.serial, self.note));
+        let hay = fold(&format!(
+            "{}\n{}\n{}\n{}\n{}\n{}",
+            self.name, self.place, self.category, self.serial, self.note, self.barcode
+        ));
         fold(query).split_whitespace().all(|w| hay.contains(w))
     }
 }
@@ -159,6 +167,8 @@ pub fn parse_quantity(s: &str) -> Option<i32> {
 pub struct Inventory {
     /// The file's other columns, by name, in its order.
     pub extra_columns: Vec<String>,
+    /// The file has the barcode column (else it is written only once an item has one).
+    pub barcode_column: bool,
     pub items: Vec<Item>,
 }
 
@@ -168,10 +178,13 @@ impl Inventory {
         let mut inv = Inventory::default();
         // where each of the file's columns goes: one of ours by index, or an extra one
         let mut map: Vec<Result<usize, usize>> = (0..COLUMNS.len()).map(Ok).collect();
+        let mut bare = true;
         if let Some(first) = lines.peek() {
             let head: Vec<String> = csv_fields(first).iter().map(|h| fold(h.trim())).collect();
             if head.iter().any(|h| h == "name") {
                 lines.next();
+                bare = false;
+                inv.barcode_column = head.iter().any(|h| h == "barcode");
                 map = head
                     .iter()
                     .map(|h| match COLUMNS.iter().position(|c| c == h) {
@@ -199,6 +212,9 @@ impl Inventory {
             }
             inv.items.push(it);
         }
+        if bare {
+            inv.barcode_column = inv.items.iter().any(|i| !i.barcode.is_empty());
+        }
         // every item gets an ID of its own
         for i in 0..inv.items.len() {
             let taken = inv.items[i].id.len() != 8
@@ -213,7 +229,10 @@ impl Inventory {
 
     pub fn to_text(&self) -> String {
         let mut out = String::new();
-        let head: Vec<String> = COLUMNS.iter().map(|c| c.to_string()).chain(self.extra_columns.iter().map(|c| csv_field(c))).collect();
+        let codes = self.barcode_column || self.items.iter().any(|i| !i.barcode.is_empty());
+        let ours = if codes { COLUMNS.len() } else { COLUMNS.len() - 1 };
+        let head: Vec<String> =
+            COLUMNS[..ours].iter().map(|c| c.to_string()).chain(self.extra_columns.iter().map(|c| csv_field(c))).collect();
         out.push_str(&head.join(","));
         out.push('\n');
         let opt = |v: Option<i32>| v.map_or(String::new(), |v| v.to_string());
@@ -232,6 +251,9 @@ impl Inventory {
                 csv_field(&it.serial),
                 csv_field(&it.note),
             ];
+            if codes {
+                f.push(csv_field(&it.barcode));
+            }
             for k in 0..self.extra_columns.len() {
                 f.push(csv_field(it.extra.get(k).map_or("", |s| s.as_str())));
             }
@@ -255,6 +277,15 @@ impl Inventory {
 
     pub fn find(&self, id: &str) -> Option<usize> {
         self.items.iter().position(|i| i.id == id)
+    }
+
+    /// The items with this barcode (a UPC-A and its EAN-13 with a 0 in front are the same).
+    pub fn with_barcode(&self, code: &str) -> Vec<usize> {
+        let key = barcode_key(code);
+        if key.is_empty() {
+            return Vec::new();
+        }
+        (0..self.items.len()).filter(|&k| barcode_key(&self.items[k].barcode) == key).collect()
     }
 
     /// Sorted by name.
@@ -370,7 +401,23 @@ fn set_column(it: &mut Item, i: usize, f: &str) {
         "bought" => it.bought = parse_day(f),
         "warranty" => it.warranty = parse_day(f),
         "serial" => it.serial = f.to_string(),
+        "barcode" => it.barcode = barcode_key(f),
         _ => it.note = f.to_string(),
+    }
+}
+
+/// A barcode as kept and compared: its digits only (a spreadsheet may have spaced them or
+/// turned them into a number), a UPC-A's 12 given the 0 in front that makes its EAN-13.
+pub fn barcode_key(s: &str) -> String {
+    let s = match s.split_once('.') {
+        Some((whole, frac)) if frac.chars().all(|c| c == '0') => whole,
+        _ => s,
+    };
+    let d: String = s.chars().filter(|c| c.is_ascii_digit()).collect();
+    if d.len() == 12 {
+        format!("0{}", d)
+    } else {
+        d
     }
 }
 
