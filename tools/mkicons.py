@@ -893,6 +893,39 @@ def moodsleep():
     return g
 
 
+def home():
+    g = new()
+    # A house (roof, walls, a door) with a light bulb glowing in its window, rays round it.
+    for i in range(0, 15):
+        px(g, 15 - i, 2 + i)
+        px(g, 16 + i, 2 + i)
+        px(g, 15 - i, 3 + i)
+        px(g, 16 + i, 3 + i)
+    vline(g, 4, 14, 30)
+    vline(g, 27, 14, 30)
+    hline(g, 4, 27, 30)
+    hline(g, 4, 27, 31)
+    # the door
+    vline(g, 7, 21, 29)
+    vline(g, 12, 21, 29)
+    hline(g, 7, 12, 21)
+    px(g, 11, 25)
+    # the bulb in the window
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 20.5, y - 17.5)
+            if 2.6 <= d <= 3.7:
+                px(g, x, y)
+    hline(g, 19, 22, 22)
+    hline(g, 19, 22, 24)
+    hline(g, 20, 21, 25)
+    for a in range(8):
+        ang = a * math.pi / 4
+        for r in (5.5, 6.5):
+            px(g, round(20.5 + r * math.cos(ang)), round(17.5 + r * math.sin(ang)))
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -943,4 +976,5 @@ write(os.path.join(apps, "melody.pda", "icon.pbm"), melody(), "Melody")
 write(os.path.join(apps, "boardgames.pda", "icon.pbm"), boardgames(), "Board Games")
 write(os.path.join(apps, "numberpuzzles.pda", "icon.pbm"), numberpuzzles(), "Number Puzzles")
 write(os.path.join(apps, "moodsleep.pda", "icon.pbm"), moodsleep(), "Mood and Sleep")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames, numberpuzzles, moodsleep")
+write(os.path.join(apps, "home.pda", "icon.pbm"), home(), "Home")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames, numberpuzzles, moodsleep, home")

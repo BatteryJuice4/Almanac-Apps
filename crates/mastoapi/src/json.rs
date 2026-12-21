@@ -186,6 +186,16 @@ impl<'a> J<'a> {
         }
     }
 
+    /// A number, or anything else, as it is written ("21.5", "true"); "" for a string or
+    /// null, whose text is [`J::text`].
+    pub fn literal(&self) -> &'a str {
+        match self.0.first() {
+            Some(b'"') | Some(b'{') | Some(b'[') | None => "",
+            _ if self.is_null() => "",
+            _ => str::from_utf8(self.0).unwrap_or(""),
+        }
+    }
+
     pub fn number(&self) -> u32 {
         str::from_utf8(self.0).ok().and_then(|s| s.parse::<u32>().ok()).unwrap_or(0)
     }

@@ -1,0 +1,93 @@
+# themes: both
+# Home (apps/home.pda, Rust; pda.h revision 67's tiles), for Home Assistant: set up with the
+# server's address and a token from the card, checked against a pretended Home Assistant
+# (tests/data/home): the tiles, a light switched by a tap, an area chosen, a light's details
+# by a hold (brightness, favourite, the title row), the heating made warmer, Favourites, and
+# the token sealed in home.txt.
+tz Europe/London
+settime 2026-12-21T08:00
+copydir @HERE@/tests/data/home/device /sd/PDA/appdata/home
+copydir @BUILT@/home.pda /sd/PDA/apps/home.pda
+usb connect
+usb eject
+web pretend http://ha.test:8123/api/ @HERE@/tests/data/home/api.json
+web pretend http://ha.test:8123/api/states @HERE@/tests/data/home/states.json
+web pretend http://ha.test:8123/api/template @HERE@/tests/data/home/areas.txt 200 text/plain
+web pretend http://ha.test:8123/api/services/light/toggle @HERE@/tests/data/home/toggled.json
+web pretend http://ha.test:8123/api/services/light/turn_on @HERE@/tests/data/home/toggled.json
+web pretend http://ha.test:8123/api/services/climate/set_temperature @HERE@/tests/data/home/warmer.json
+wifi join HomeNet secret123
+wait 100
+app home
+wait 100
+check home_setup_$THEME
+tap 100 42                      # the server's address
+type ha.test:8123
+tap 95 230                      # From Card: token.txt read, and removed
+wait 50
+check home_token_$THEME
+tap 30 230                      # Connect
+wait 300
+check home_allow_$THEME
+tap 32 219                      # Allow
+wait 600
+web asked Authorization: Bearer test-token-123
+check home_tiles_$THEME
+filehas /sd/PDA/appdata/home/home.txt token sealed1:
+filelacks /sd/PDA/appdata/home/home.txt test-token-123
+tap 180 205                     # Living room: switched on
+wait 100
+web asked "entity_id": "light.living_room"
+web asked POST /api/services/light/toggle
+check home_tapped_$THEME
+tap 40 25                       # the views
+wait 20
+check home_views_$THEME
+tap 40 45                       # Kitchen (an area)
+wait 20
+check home_area_$THEME
+down 180 48                     # the Kitchen light held: its details
+wait 700
+up 180 48
+wait 20
+check home_details_$THEME
+tap 145 90                      # Brightness: 40%
+wait 50
+web asked POST /api/services/light/turn_on
+web asked "brightness_pct": 40
+tap 10 115                      # Favourite
+tap 10 136                      # In the title row: the system asks once
+wait 20
+check home_askicon_$THEME
+tap 32 219                      # Allow
+wait 20
+check home_pinned_$THEME
+tap 20 230                      # Done
+wait 20
+tap 40 25                       # the views: Favourites first now
+wait 20
+tap 40 33
+wait 20
+check home_favourites_$THEME
+filehas /sd/PDA/appdata/home/home.txt fav light.kitchen
+filehas /sd/PDA/appdata/home/home.txt pin 1 light.kitchen
+key home
+wait 50
+check home_launcher_$THEME
+tap 203 7                       # the Kitchen's icon in the title row: Home opens and switches it
+wait 600
+web asked "entity_id": "light.kitchen"
+web asked POST /api/services/light/toggle
+tap 40 25                       # the views: Climate
+wait 20
+tap 40 156
+wait 20
+down 60 48                      # the heating held
+wait 700
+up 60 48
+wait 20
+check home_heating_$THEME
+tap 190 106                     # Warmer: 21.5
+wait 50
+web asked "temperature": 21.5
+check home_warmer_$THEME

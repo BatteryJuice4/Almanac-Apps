@@ -171,6 +171,11 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   Wiki (`apps/wiki.pda`; wikis are its own files, read with `fs::read_at`, 32-bit offsets, so
   2 GB at most). Test files: `tests/data/wiki/mkhedgely.py`; `ZIM_FILE=... cargo test real_file`
   checks a real one (Kiwix's `wikipedia_en_chemistry_mini` was, 2026-12-18).
+- `crates/homeapi` (Home Assistant's REST API, no device calls): entities from `/api/states`
+  (`Kind`, `Look`, the state in words, what a tap does: `Call`), the areas through `/api/template`
+  (`areas.rs`), the app's file `home.txt` (`file.rs`: server, sealed token, favourites, pins).
+  Used by Home (`apps/home.pda`), tested against a pretended server (`tests/data/home`, `web
+  pretend` on `ha.test:8123`).
 - `crates/tidecalc` (tides from harmonic constants, no device calls): `lib.rs` (NOAA's 37
   constituents with Schureman's arguments and nodal factors; V0 at the year's start and f, u
   at its middle, as NOAA works them out, the two years blended over the 12 hours each side of

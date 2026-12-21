@@ -1,0 +1,1 @@
+[{"entity_id": "climate.heating", "state": "heat", "attributes": {"friendly_name": "Heating", "current_temperature": 19.5, "temperature": 21.5, "min_temp": 7, "max_temp": 30, "target_temp_step": 0.5}, "last_changed": "2026-12-21T05:00:00+00:00"}]

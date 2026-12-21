@@ -1,0 +1,20 @@
+[
+  {"entity_id": "light.kitchen", "state": "on", "attributes": {"friendly_name": "Kitchen", "brightness": 153, "supported_color_modes": ["brightness"], "color_mode": "brightness"}, "last_changed": "2026-12-21T07:12:00+00:00"},
+  {"entity_id": "light.living_room", "state": "off", "attributes": {"friendly_name": "Living room", "supported_color_modes": ["color_temp", "hs"]}, "last_changed": "2026-12-20T23:40:00+00:00"},
+  {"entity_id": "light.hall", "state": "off", "attributes": {"friendly_name": "Hall", "supported_color_modes": ["onoff"]}, "last_changed": "2026-12-20T22:00:00+00:00"},
+  {"entity_id": "switch.kettle", "state": "off", "attributes": {"friendly_name": "Kettle", "device_class": "outlet"}, "last_changed": "2026-12-21T06:50:00+00:00"},
+  {"entity_id": "climate.heating", "state": "heat", "attributes": {"friendly_name": "Heating", "current_temperature": 19.5, "temperature": 21, "min_temp": 7, "max_temp": 30, "target_temp_step": 0.5, "hvac_modes": ["off", "heat"]}, "last_changed": "2026-12-21T05:00:00+00:00"},
+  {"entity_id": "cover.bedroom_blinds", "state": "closed", "attributes": {"friendly_name": "Bedroom blinds", "current_position": 0, "device_class": "blind"}, "last_changed": "2026-12-20T21:30:00+00:00"},
+  {"entity_id": "lock.front_door", "state": "locked", "attributes": {"friendly_name": "Front door"}, "last_changed": "2026-12-20T22:10:00+00:00"},
+  {"entity_id": "fan.study", "state": "off", "attributes": {"friendly_name": "Study fan"}, "last_changed": "2026-12-19T18:00:00+00:00"},
+  {"entity_id": "media_player.radio", "state": "paused", "attributes": {"friendly_name": "Radio", "media_title": "Morning News"}, "last_changed": "2026-12-21T07:30:00+00:00"},
+  {"entity_id": "scene.movie_night", "state": "2026-12-19T20:00:00+00:00", "attributes": {"friendly_name": "Movie night"}, "last_changed": "2026-12-19T20:00:00+00:00"},
+  {"entity_id": "script.good_night", "state": "off", "attributes": {"friendly_name": "Good night"}, "last_changed": "2026-12-20T23:00:00+00:00"},
+  {"entity_id": "sensor.outside_temperature", "state": "3.4567", "attributes": {"friendly_name": "Outside", "unit_of_measurement": "°C", "device_class": "temperature"}, "last_changed": "2026-12-21T07:55:00+00:00"},
+  {"entity_id": "sensor.power", "state": "412", "attributes": {"friendly_name": "House power", "unit_of_measurement": "W", "device_class": "power"}, "last_changed": "2026-12-21T07:59:00+00:00"},
+  {"entity_id": "binary_sensor.back_door", "state": "off", "attributes": {"friendly_name": "Back door", "device_class": "door"}, "last_changed": "2026-12-20T19:00:00+00:00"},
+  {"entity_id": "light.porch", "state": "unavailable", "attributes": {"friendly_name": "Porch", "supported_color_modes": ["onoff"]}, "last_changed": "2026-12-21T01:00:00+00:00"},
+  {"entity_id": "sun.sun", "state": "above_horizon", "attributes": {"friendly_name": "Sun"}, "last_changed": "2026-12-21T07:45:00+00:00"},
+  {"entity_id": "person.sam", "state": "home", "attributes": {"friendly_name": "Sam"}, "last_changed": "2026-12-20T17:00:00+00:00"},
+  {"entity_id": "zone.home", "state": "1", "attributes": {"friendly_name": "Home"}, "last_changed": "2026-12-20T17:00:00+00:00"}
+]
