@@ -436,6 +436,26 @@ impl Masto {
         self.screen != Screen::None
     }
 
+    /// Chat's key is open (after asking for the password, if there is one): for Matrix too.
+    pub(crate) fn unlock_keys(&mut self) -> bool {
+        self.unlock()
+    }
+
+    /// Seals another part's secret (Matrix's tokens) with Chat's key, bound to `tag`.
+    pub(crate) fn seal_token(&mut self, tag: &str, token: &str) -> Option<String> {
+        let a = Account { server: tag.to_string(), token: token.to_string(), ..Account::default() };
+        let (list, whole) = self.keys.seal_all(&[a]);
+        whole.then(|| list[0].token.clone()).filter(|t| !t.is_empty())
+    }
+
+    /// Opens what `seal_token` sealed; None if it can't be opened here.
+    pub(crate) fn open_token(&mut self, tag: &str, sealed: &str) -> Option<String> {
+        let mut list = [Account { server: tag.to_string(), token: sealed.to_string(), ..Account::default() }];
+        self.keys.open_all(&mut list);
+        let t = core::mem::take(&mut list[0].token);
+        (!t.is_empty() && !is_sealed(&t)).then_some(t)
+    }
+
     /// Another part of Chat is shown: what was asked for goes, a post being written is kept.
     pub fn leave(&mut self) {
         self.keep_draft();

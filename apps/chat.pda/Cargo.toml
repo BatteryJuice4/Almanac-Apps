@@ -12,6 +12,7 @@ path = "src/lib.rs"
 pda = { path = "../../rust/pda" }
 ircchat = { path = "../../crates/ircchat" }
 mastoapi = { path = "../../crates/mastoapi" }
+matrixapi = { path = "../../crates/matrixapi" }
 
 # Its own workspace (cargo-pda sets the profiles).
 [workspace]

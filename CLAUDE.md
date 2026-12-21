@@ -267,6 +267,13 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   data: add columns only at the end, and keep lines not understood), averages, `patterns` (the mood with and
   without something). A night belongs to the day of getting up; bed times are averaged from noon, so both sides
   of midnight agree. Used by Mood and Sleep (`apps/moodsleep.pda`).
+- `crates/matrixapi` (no device calls; uses `mastoapi`'s JSON and `ircchat`'s escaping): Matrix's client-server API
+  for Chat (`apps/chat.pda/src/matrix.rs`): the well-known lookup, password or access-token sign-in, `/sync` with a
+  filter (rooms, names, members, lines, invitations, unread counts), older lines, sending, receipts, join and leave;
+  `account` (`matrix.txt`, the token sealed with Chat's `keys.rs` through `Masto::seal_token`). One sync is open only
+  while a Matrix account is shown (long poll, 30 s pause after an idle answer). No end-to-end encryption: encrypted
+  rooms say so and are never sent into. `web pretend` matches the first registered path, so a specific room's
+  answer goes before `rooms/*`. Tests: `tests/data/matrix` (invented people) and `tests/chat_matrix.txt`.
 - `crates/mastoapi` (no device calls; uses `crates/webtext`): Mastodon's API for Chat (`apps/chat.pda/src/mastodon.rs`):
   `json` (JSON read in place, no tree: a page of posts is 100 KB), `Post`/`Notice`/`Talk`/`Profile`/`Relation`,
   `content` (posts' HTML as pieces, then markup), `show` (screens as markup; link targets `post:`, `user:`, `tag:`,

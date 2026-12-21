@@ -1,0 +1,42 @@
+{
+  "next_batch": "s1",
+  "rooms": {
+    "join": {
+      "!garden:matrix.test": {
+        "summary": {"m.joined_member_count": 3},
+        "state": {"events": [
+          {"type": "m.room.name", "state_key": "", "sender": "@robin:matrix.test", "content": {"name": "Allotment"}, "event_id": "$n1"},
+          {"type": "m.room.topic", "state_key": "", "sender": "@robin:matrix.test", "content": {"topic": "Plot 14: who waters what"}, "event_id": "$t1"},
+          {"type": "m.room.member", "state_key": "@robin:matrix.test", "sender": "@robin:matrix.test", "content": {"membership": "join", "displayname": "Robin"}, "event_id": "$m1"},
+          {"type": "m.room.member", "state_key": "@ash:matrix.test", "sender": "@ash:matrix.test", "content": {"membership": "join", "displayname": "Ash"}, "event_id": "$m2"},
+          {"type": "m.room.member", "state_key": "@sam:matrix.test", "sender": "@sam:matrix.test", "content": {"membership": "join", "displayname": "Sam"}, "event_id": "$m3"}
+        ]},
+        "timeline": {"limited": true, "prev_batch": "p-garden-1", "events": [
+          {"type": "m.room.message", "sender": "@robin:matrix.test", "event_id": "$g1", "origin_server_ts": 1797667200000, "content": {"msgtype": "m.text", "body": "The beans are up!"}},
+          {"type": "m.room.message", "sender": "@ash:matrix.test", "event_id": "$g2", "origin_server_ts": 1797667260000, "content": {"msgtype": "m.text", "body": "Sam, can you water on Tuesday? Rota: https://plots.example/rota"}},
+          {"type": "m.room.message", "sender": "@robin:matrix.test", "event_id": "$g3", "origin_server_ts": 1797667320000, "content": {"msgtype": "m.emote", "body": "waves"}},
+          {"type": "m.room.message", "sender": "@ash:matrix.test", "event_id": "$g4", "origin_server_ts": 1797667380000, "content": {"msgtype": "m.image", "body": "beans.jpg", "url": "mxc://matrix.test/abc"}},
+          {"type": "m.reaction", "sender": "@robin:matrix.test", "event_id": "$g5", "origin_server_ts": 1797667390000, "content": {"m.relates_to": {"rel_type": "m.annotation", "event_id": "$g4", "key": "+1"}}}
+        ]},
+        "unread_notifications": {"notification_count": 3, "highlight_count": 1}
+      },
+      "!secret:matrix.test": {
+        "summary": {"m.heroes": ["@robin:matrix.test"]},
+        "state": {"events": [
+          {"type": "m.room.encryption", "state_key": "", "sender": "@robin:matrix.test", "content": {"algorithm": "m.megolm.v1.aes-sha2"}, "event_id": "$e0"},
+          {"type": "m.room.member", "state_key": "@robin:matrix.test", "sender": "@robin:matrix.test", "content": {"membership": "join", "displayname": "Robin"}, "event_id": "$e1"}
+        ]},
+        "timeline": {"events": [
+          {"type": "m.room.encrypted", "sender": "@robin:matrix.test", "event_id": "$s1", "origin_server_ts": 1797661600000, "content": {"algorithm": "m.megolm.v1.aes-sha2", "ciphertext": "AwgAEn..."}}
+        ]},
+        "unread_notifications": {"notification_count": 0, "highlight_count": 0}
+      }
+    },
+    "invite": {
+      "!choir:matrix.test": {"invite_state": {"events": [
+        {"type": "m.room.name", "state_key": "", "sender": "@lee:matrix.test", "content": {"name": "Village choir"}},
+        {"type": "m.room.member", "state_key": "@sam:matrix.test", "sender": "@lee:matrix.test", "content": {"membership": "invite"}}
+      ]}}
+    }
+  }
+}

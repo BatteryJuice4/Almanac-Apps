@@ -1,0 +1,77 @@
+# themes: mono
+# Chat's Matrix: signing in with a password (the server found through its well-known file),
+# the rooms (named, unnamed, encrypted, an invitation), writing, older lines, new lines from
+# the next sync, a mention; signing out.
+settime 2026-12-19T12:00
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://matrix.test/.well-known/matrix/client @HERE@/tests/data/matrix/well-known.json
+web pretend https://matrix.test/_matrix/client/v3/login @HERE@/tests/data/matrix/login.json
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/sync1.json
+web pretend https://matrix.test/_matrix/client/v3/rooms/%21garden%3Amatrix.test/send/* @HERE@/tests/data/matrix/sent.json
+web pretend https://matrix.test/_matrix/client/v3/rooms/%21garden%3Amatrix.test/messages @HERE@/tests/data/matrix/older.json
+web pretend https://matrix.test/_matrix/client/v3/rooms/%21choir%3Amatrix.test/join @HERE@/tests/data/matrix/joined.json
+web pretend https://matrix.test/_matrix/client/v3/rooms/* @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/logout @HERE@/tests/data/matrix/empty.json
+wait 100
+app chat
+wait 200
+tap 147 232                      # Matrix...
+wait 100
+type @sam:matrix.test\n
+wait 100
+check mx_how_$THEME
+tap 40 220                       # Password
+wait 100
+type pw\n
+wait 100
+tap 32 219                       # Allow the network
+wait 800
+check mx_rooms_$THEME
+type /me waters the beans\n
+wait 300
+web asked receipt/m.read/%24sent1      # sent, and marked read
+check mx_said_$THEME
+tap 60 25                        # the rooms
+wait 100
+check mx_list_$THEME
+tap 60 28                        # the invitation
+wait 100
+check mx_invite_$THEME
+tap 40 220                       # Join
+wait 300
+check mx_joined_$THEME
+tap 60 25
+wait 100
+tap 60 44                        # Robin: encrypted
+wait 100
+check mx_sealed_$THEME
+tap 60 25
+wait 100
+tap 60 28                        # Allotment
+wait 100
+key menu
+wait 100
+check mx_menu_$THEME
+tap 60 25                        # Older Messages
+wait 300
+check mx_older_$THEME
+# the next sync: a new line that names Sam
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/sync2.json
+wait 31000
+check mx_mention_$THEME
+tap 218 27                       # Back
+wait 200
+check mx_accounts_$THEME
+filelacks /sd/PDA/appdata/chat/matrix.txt syt_test_token_42
+filehas /sd/PDA/appdata/chat/matrix.txt @sam:matrix.test
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/sync1.json
+key home
+wait 200
+app chat
+wait 200
+tap 60 25                        # the Matrix account
+wait 500
+check mx_again_$THEME

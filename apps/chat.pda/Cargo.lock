@@ -8,6 +8,7 @@ version = "1.3.0"
 dependencies = [
  "ircchat",
  "mastoapi",
+ "matrixapi",
  "pda",
 ]
 
@@ -27,6 +28,14 @@ name = "mastoapi"
 version = "1.0.0"
 dependencies = [
  "webtext",
+]
+
+[[package]]
+name = "matrixapi"
+version = "1.0.0"
+dependencies = [
+ "ircchat",
+ "mastoapi",
 ]
 
 [[package]]

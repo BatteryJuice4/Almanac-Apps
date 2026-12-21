@@ -1,0 +1,14 @@
+[package]
+name = "matrixapi"
+description = "Matrix's client-server API for the Almanac's Chat app: signing in, sync, rooms and their lines, sending"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+mastoapi = { path = "../mastoapi" }
+ircchat = { path = "../ircchat" }
+
+# Its own workspace: the apps use it by path.
+[workspace]

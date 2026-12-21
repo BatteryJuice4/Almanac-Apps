@@ -1,0 +1,4 @@
+{"start": "p-garden-1", "end": "p-garden-0", "chunk": [
+  {"type": "m.room.message", "sender": "@ash:matrix.test", "event_id": "$o2", "origin_server_ts": 1797581600000, "content": {"msgtype": "m.text", "body": "Seeds ordered."}},
+  {"type": "m.room.member", "state_key": "@ash:matrix.test", "sender": "@ash:matrix.test", "event_id": "$o1", "origin_server_ts": 1797571600000, "content": {"membership": "join", "displayname": "Ash"}}
+]}

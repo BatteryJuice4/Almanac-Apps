@@ -130,6 +130,12 @@ impl<'a> J<'a> {
         None
     }
 
+    /// An object's members as (name, value), in order (none for anything else).
+    pub fn members(&self) -> Members<'a> {
+        let b = if self.is_object() { self.0 } else { &[] };
+        Members { b, i: 1 }
+    }
+
     /// A list's values (none for anything else).
     pub fn items(&self) -> Items<'a> {
         let b = if self.is_array() { self.0 } else { &[] };
@@ -217,5 +223,35 @@ impl<'a> Iterator for Items<'a> {
         }
         self.i = n;
         Some(J(&self.b[i..e]))
+    }
+}
+
+pub struct Members<'a> {
+    b: &'a [u8],
+    i: usize,
+}
+
+impl<'a> Iterator for Members<'a> {
+    type Item = (String, J<'a>);
+    fn next(&mut self) -> Option<(String, J<'a>)> {
+        let b = self.b;
+        let i = space(b, self.i);
+        if b.get(i) != Some(&b'"') {
+            return None;
+        }
+        let e = skip_string(b, i)?;
+        let name = J(&b[i..e]).text();
+        let mut k = space(b, e);
+        if b.get(k) != Some(&b':') {
+            return None;
+        }
+        k = space(b, k + 1);
+        let v = skip(b, k)?;
+        let mut n = space(b, v);
+        if b.get(n) == Some(&b',') {
+            n += 1;
+        }
+        self.i = n;
+        Some((name, J(&b[k..v])))
     }
 }

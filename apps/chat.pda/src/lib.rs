@@ -14,6 +14,7 @@ extern crate alloc;
 
 mod keys;
 mod mastodon;
+mod matrix;
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -30,6 +31,7 @@ const B_CONNECT: u16 = 2;
 const B_NEW: u16 = 3;
 const INFO: u16 = 4;
 const B_MASTO: u16 = 5;
+const B_MATRIX: u16 = 6;
 // a network's editor (labels at id + 50)
 const F_NAME: u16 = 10;
 const F_HOST: u16 = 11;
@@ -79,6 +81,7 @@ enum Screen {
     Edit(Option<usize>),
     Chat,
     Mastodon,
+    Matrix,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -121,6 +124,7 @@ struct Chat {
     /// A channel list to offer once drawing is done.
     channels: Option<Vec<(String, u32, String)>>,
     masto: mastodon::Masto,
+    mx: matrix::Matrix,
 }
 
 fn now_minute() -> i32 {
@@ -195,6 +199,7 @@ impl Chat {
 
     fn show_networks(&mut self) {
         self.masto.leave();
+        self.mx.leave();
         self.screen = Screen::Networks;
         self.menus();
         ctl::clear();
@@ -206,11 +211,12 @@ impl Chat {
         let _ = ctl::add(INFO, Ctl::TextView, Rect::new(8, 22, s.width - 16, bottom() - 26), "", 0);
         let label = if self.link != Link::Off { "Chat" } else { "Connect" };
         let mut x = 1;
-        if !self.networks.is_empty() || !self.masto.accounts.is_empty() {
+        if !self.networks.is_empty() || !self.masto.accounts.is_empty() || !self.mx.accounts.is_empty() {
             x += button(B_CONNECT, x, label) + 4;
         }
         x += button(B_NEW, x, "New") + 4;
-        button(B_MASTO, x, "Mastodon...");
+        x += button(B_MASTO, x, "Mastodon...") + 4;
+        button(B_MATRIX, x, "Matrix...");
         // the networks first, then the Mastodon accounts
         let mut items: Vec<String> = self
             .networks
@@ -219,6 +225,7 @@ impl Chat {
             .map(|(i, n)| format!("{}\t{}", n.name, if self.connected_to(i) { "connected" } else { n.host.as_str() }))
             .collect();
         items.extend(self.masto.accounts.iter().map(|a| format!("{}\t{}", a.title(), if a.token.is_empty() { "to sign in" } else { "Mastodon" })));
+        items.extend(self.mx.accounts.iter().map(|a| format!("{}\t{}", a.title(), if a.token.is_empty() { "to sign in" } else { "Matrix" })));
         let empty = items.is_empty();
         let _ = ctl::set_items(N_LIST, &items);
         let _ = ctl::set_value(N_LIST, self.net.unwrap_or(0) as i32);
@@ -226,7 +233,7 @@ impl Chat {
         let _ = ctl::show(INFO, empty);
         let _ = ctl::set_long_text(
             INFO,
-            "**Nothing here yet.**\n\n**For IRC,** tap New and give an IRC network's server, such as irc.libera.chat (port 6697, secure), the nickname to use and the channels to join. Chat stays connected while it is open.\n\n**Or Mastodon:** tap Mastodon and give your account's server.",
+            "**Nothing here yet.**\n\n**For IRC,** tap New and give an IRC network's server, such as irc.libera.chat (port 6697, secure), the nickname to use and the channels to join. Chat stays connected while it is open.\n\n**Or Mastodon:** tap Mastodon and give your account's server. **Or Matrix:** tap Matrix and give your Matrix ID.",
         );
         pda::form_draw();
     }
@@ -238,6 +245,22 @@ impl Chat {
     /// The Mastodon account on a row of the list.
     fn account_at(&self, row: i32) -> Option<usize> {
         usize::try_from(row).ok()?.checked_sub(self.networks.len()).filter(|&k| k < self.masto.accounts.len())
+    }
+
+    /// The Matrix account on a row of the list (after the networks and Mastodon's).
+    fn matrix_at(&self, row: i32) -> Option<usize> {
+        usize::try_from(row)
+            .ok()?
+            .checked_sub(self.networks.len() + self.masto.accounts.len())
+            .filter(|&k| k < self.mx.accounts.len())
+    }
+
+    fn open_matrix(&mut self, k: usize) {
+        self.masto.leave();
+        if self.mx.open(k, &mut self.masto) {
+            self.screen = Screen::Matrix;
+        }
+        self.arm();
     }
 
     fn open_account(&mut self, k: usize) {
@@ -252,6 +275,7 @@ impl Chat {
     fn show_edit(&mut self, k: Option<usize>) {
         let n = k.and_then(|k| self.networks.get(k)).cloned().unwrap_or_default();
         self.masto.leave();
+        self.mx.leave();
         self.screen = Screen::Edit(k);
         ctl::clear();
         let s = pda::screen();
@@ -612,11 +636,15 @@ impl Chat {
         if let Some(d) = self.masto.due() {
             next = Some(next.map_or(d, |n: u32| n.min(d)));
         }
+        if let Some(d) = self.mx.due() {
+            next = Some(next.map_or(d, |n: u32| n.min(d)));
+        }
         pda::set_timer(next);
     }
 
     fn timer(&mut self) {
         self.masto.timer();
+        self.mx.timer();
         let now = pda::time::millis();
         if let Some(at) = self.retry_at {
             if (now.wrapping_sub(at) as i32) >= 0 {
@@ -781,6 +809,7 @@ impl Chat {
             return self.show_networks();
         }
         self.masto.leave();
+        self.mx.leave();
         self.screen = Screen::Chat;
         self.menus();
         self.drawn = None;
@@ -993,9 +1022,21 @@ impl Chat {
                 }
                 self.arm();
             }
+            (Screen::Matrix, _) => {
+                if self.mx.control(id, value) {
+                    self.show_networks();
+                }
+                self.arm();
+            }
             (Screen::Networks, B_MASTO) => self.masto.new_account(),
+            (Screen::Networks, B_MATRIX) => {
+                self.mx.new_account(&mut self.masto);
+                self.arm();
+            }
             (Screen::Networks, B_CONNECT) => {
-                if let Some(k) = self.account_at(ctl::value(N_LIST).unwrap_or(-1)) {
+                if let Some(k) = self.matrix_at(ctl::value(N_LIST).unwrap_or(-1)) {
+                    self.open_matrix(k);
+                } else if let Some(k) = self.account_at(ctl::value(N_LIST).unwrap_or(-1)) {
                     self.open_account(k);
                 } else if self.link != Link::Off {
                     self.show_chat();
@@ -1004,6 +1045,9 @@ impl Chat {
                 }
             }
             (Screen::Networks, N_LIST) => {
+                if let Some(k) = self.matrix_at(value) {
+                    return self.open_matrix(k);
+                }
                 if let Some(k) = self.account_at(value) {
                     return self.open_account(k);
                 }
@@ -1043,6 +1087,12 @@ impl Chat {
     }
 
     fn menu(&mut self, id: u16) {
+        if self.screen == Screen::Matrix {
+            if self.mx.menu(id) {
+                self.show_networks();
+            }
+            return self.arm();
+        }
         if self.screen == Screen::Mastodon {
             if self.masto.menu(id) {
                 self.show_networks();
@@ -1103,7 +1153,7 @@ impl Chat {
                 pda::alert(
                     AlertKind::Info,
                     "About Chat",
-                    "Chat 1.4\nIRC: channels, private talks and /commands, connected while Chat is open and again by itself when the connection breaks. Mastodon: reading, writing, editing and private talks. Times, sounds, logs and staying on are in Settings > App Settings.",
+                    "Chat 1.5\nIRC: channels, private talks and /commands, connected while Chat is open and again by itself when the connection breaks. Mastodon: reading, writing, editing and private talks. Times, sounds, logs and staying on are in Settings > App Settings.",
                     "OK",
                 );
             }
@@ -1136,6 +1186,7 @@ impl App for Chat {
             view_max: 0,
             channels: None,
             masto: mastodon::Masto::load(),
+            mx: matrix::Matrix::load(),
         };
         c.show_networks();
         c
@@ -1150,13 +1201,31 @@ impl App for Chat {
                     }
                     self.arm();
                 }
-                None => self.net_news(id, news),
+                None => match self.mx.net(id, news, &mut self.masto) {
+                    Some(()) => {
+                        if self.mx.shown() && self.screen != Screen::Matrix {
+                            self.screen = Screen::Matrix; // signed in: its rooms
+                        }
+                        self.arm();
+                    }
+                    None => self.net_news(id, news),
+                },
             },
             Event::Timer => self.timer(),
             Event::Redraw => pda::form_draw(), // a status line went away
             Event::Control { id, value, .. } => self.control(id, value),
             Event::RowMenu { id: N_LIST, row, item, .. } if self.screen == Screen::Networks => {
-                if let Some(k) = self.account_at(row) {
+                if let Some(k) = self.matrix_at(row) {
+                    match item {
+                        0 => self.open_matrix(k),
+                        1 => dialog::status(Some("Nothing to change: Delete signs out."), 2500),
+                        _ => {
+                            if self.mx.sign_out(k) {
+                                self.show_networks();
+                            }
+                        }
+                    }
+                } else if let Some(k) = self.account_at(row) {
                     match item {
                         0 => self.open_account(k),
                         1 => dialog::status(Some("Nothing to change: Delete signs out."), 2500),
@@ -1181,6 +1250,7 @@ impl App for Chat {
 
     fn stop(&mut self) {
         self.masto.leave();
+        self.mx.leave();
         self.disconnect("Almanac Chat closed");
     }
 }
