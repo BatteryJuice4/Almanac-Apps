@@ -72,6 +72,8 @@ files = {
     "local": [post(900 - k, mara if k % 2 else ines, f"<p>Local post number {k + 1}.</p>", "2026-12-19T06:00:00.000Z") for k in range(20)],
     "older": [old],
     "post1010": old,
+    "source1010": {"id": "1010", "text": "Trying this from a pocket organizer.", "spoiler_text": ""},
+    "edited1010": {**old, "content": "<p>Trying this from a pocket organizer. It works!</p>", "edited_at": "2026-12-19T12:05:00.000Z"},
     "post1101": heron, "post1105": ask, "post1090": book, "post1100": home[1], "post1099": rain,
     "context": {"ancestors": [], "descendants": [r1, r2, r3]},
     "thread1105": {"ancestors": [], "descendants": []},

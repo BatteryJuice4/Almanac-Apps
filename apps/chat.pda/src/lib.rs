@@ -1096,7 +1096,7 @@ impl Chat {
                 pda::alert(
                     AlertKind::Info,
                     "About Chat",
-                    "Chat 1.2\nIRC: channels, private talks and /commands, connected while Chat is open and again by itself when the connection breaks. Mastodon: reading, writing and private talks. Times, sounds, logs and staying on are in Settings > App Settings.",
+                    "Chat 1.4\nIRC: channels, private talks and /commands, connected while Chat is open and again by itself when the connection breaks. Mastodon: reading, writing, editing and private talks. Times, sounds, logs and staying on are in Settings > App Settings.",
                     "OK",
                 );
             }

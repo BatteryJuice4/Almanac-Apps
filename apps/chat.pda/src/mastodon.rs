@@ -206,6 +206,9 @@ enum Want {
     Vote,
     Delete(String),
     Sent,
+    /// A post of one's own as it was written, to edit it.
+    Source(String),
+    Edited,
     Mentions,
     Nothing,
 }
@@ -230,6 +233,8 @@ enum Screen {
 #[derive(Clone, Default)]
 struct Draft {
     reply_to: String,
+    /// The post of one's own being edited (its audience stays); empty for a new one.
+    edit: String,
     audience: usize,
     warning: String,
     text: String,
@@ -499,7 +504,7 @@ impl Masto {
             // only to this server: a redirect is refused rather than followed
             r = r.header("Authorization", &bearer).no_redirects();
         }
-        if method == "POST" {
+        if method == "POST" || method == "PUT" {
             r = r.header("Content-Type", "application/x-www-form-urlencoded").body(body.as_bytes());
         }
         if want == Want::Sent {
@@ -548,9 +553,9 @@ impl Masto {
                 }
                 self.draw_view(false);
             }
-            Want::Sent => {
+            Want::Sent | Want::Edited => {
                 self.sending = false;
-                pda::alert(AlertKind::Warning, "Not Posted", why, "OK");
+                pda::alert(AlertKind::Warning, if *want == Want::Sent { "Not Posted" } else { "Not Saved" }, why, "OK");
                 arrived();
                 pda::form_draw();
             }
@@ -841,6 +846,28 @@ impl Masto {
                 if matches!(self.views.last().map(|v| &v.place), Some(Place::Home | Place::Thread(_) | Place::Talks)) {
                     self.refresh();
                 }
+            }
+            Want::Source(ref id) => {
+                let id = id.clone();
+                let j = J::new(body);
+                if !j.is_object() || j.get("text").is_null() {
+                    return self.failed(&want, "The server's answer made no sense.");
+                }
+                let audience = self.views.last().and_then(|v| v.post()).filter(|p| p.id == id).and_then(|p| AUDIENCE.iter().position(|a| a.0 == p.visibility)).unwrap_or(0);
+                let d = Draft { edit: id, audience, warning: j.get("spoiler_text").text(), text: j.get("text").text(), ..Draft::default() };
+                arrived();
+                self.write(d);
+            }
+            Want::Edited => {
+                self.sending = false;
+                self.draft = Draft::default();
+                let _ = pda::fs::remove(DRAFT);
+                if let Some(p) = Post::read(J::new(body)) {
+                    self.replace(&p);
+                }
+                self.screen = Screen::Read;
+                self.show_view();
+                say("Saved.");
             }
             Want::Mentions => {
                 let list = mastoapi::notices(body);
@@ -1357,6 +1384,7 @@ impl Masto {
             items.push("Vote...");
         }
         if mine {
+            items.push("Edit...");
             items.push("Delete...");
         }
         let Some(k) = dialog::choose("Post", &items, None) else { return };
@@ -1378,6 +1406,11 @@ impl Masto {
                 let names: Vec<&str> = q.options.iter().map(|o| o.0.as_str()).collect();
                 if let Some(k) = dialog::choose("Vote", &names, None) {
                     self.ask(Want::Vote, "POST", &format!("/api/v1/polls/{}/votes", encode(&q.id)), &[("choices[]", &k.to_string())]);
+                }
+            }
+            "Edit..." => {
+                if self.get(Want::Source(p.id.clone()), &format!("/api/v1/statuses/{}/source", encode(&p.id))) {
+                    busy("Loading...");
                 }
             }
             "Delete..." => {
@@ -1439,7 +1472,7 @@ impl Masto {
         let me = self.account().map_or(String::new(), |a| a.user.clone());
         // no wider than the post answered
         let audience = AUDIENCE.iter().position(|a| a.0 == p.visibility).unwrap_or(0);
-        let d = Draft { reply_to: p.id.clone(), audience, warning: p.warning.clone(), text: show::reply_names(&p, &me), key: String::new() };
+        let d = Draft { reply_to: p.id.clone(), audience, warning: p.warning.clone(), text: show::reply_names(&p, &me), ..Draft::default() };
         self.write(d);
     }
 
@@ -1453,23 +1486,35 @@ impl Masto {
         self.screen = Screen::Write;
         ctl::clear();
         let s = pda::screen();
-        pda::title(if self.draft.reply_to.is_empty() { "New Post" } else { "Reply" });
+        let editing = !self.draft.edit.is_empty();
+        pda::title(if editing {
+            "Edit Post"
+        } else if self.draft.reply_to.is_empty() {
+            "New Post"
+        } else {
+            "Reply"
+        });
         let fh = Font::Std.height() + 2;
         let lw = pda::text_width(Font::Bold, "Warning:") + 4;
         for (id, y, t) in [(L_WHO, 20, "Seen by:"), (L_WARN, 22 + fh, "Warning:")] {
             let _ = ctl::add(id, Ctl::Label, Rect::new(2, y, lw, fh), t, flags::RIGHT);
             let _ = ctl::set_font(id, Font::Bold);
         }
-        let _ = ctl::add(P_WHO, Ctl::Popup, Rect::new(lw + 6, 20, s.width - lw - 8, fh), "", 0);
         let names: Vec<&str> = AUDIENCE.iter().map(|a| a.1).collect();
-        let _ = ctl::set_items(P_WHO, &names);
-        let _ = ctl::set_value(P_WHO, self.draft.audience as i32);
-        let _ = ctl::set_text(P_WHO, names[self.draft.audience]);
+        if editing {
+            // Mastodon keeps a post's audience: shown, not changed
+            let _ = ctl::add(P_WHO, Ctl::Label, Rect::new(lw + 6, 20, s.width - lw - 8, fh), names[self.draft.audience], 0);
+        } else {
+            let _ = ctl::add(P_WHO, Ctl::Popup, Rect::new(lw + 6, 20, s.width - lw - 8, fh), "", 0);
+            let _ = ctl::set_items(P_WHO, &names);
+            let _ = ctl::set_value(P_WHO, self.draft.audience as i32);
+            let _ = ctl::set_text(P_WHO, names[self.draft.audience]);
+        }
         let _ = ctl::field(F_WARN, Rect::new(lw + 6, 22 + fh, s.width - lw - 10, fh), 200, &self.draft.warning, 0);
         let _ = ctl::set_hint(F_WARN, "none");
         let top = 28 + 2 * fh;
         let _ = ctl::field(F_TEXT, Rect::new(4, top, s.width - 8, bottom() - top - 4), self.cap(), &self.draft.text, flags::MULTILINE);
-        let x = button(B_SEND, 1, "Post") + 4;
+        let x = button(B_SEND, 1, if editing { "Save" } else { "Post" }) + 4;
         let x = x + button(B_CANCEL, x, "Cancel") + 4;
         let _ = ctl::add(L_COUNT, Ctl::Label, Rect::new(x, bottom() + 4, s.width - x - 4, fh), "", flags::RIGHT);
         self.count();
@@ -1495,6 +1540,9 @@ impl Masto {
     fn take_draft(&mut self) {
         self.draft.text = ctl::field_text(F_TEXT);
         self.draft.warning = ctl::field_text(F_WARN).trim().to_string();
+        if !self.draft.edit.is_empty() {
+            return; // its audience stays
+        }
         self.draft.audience = ctl::value(P_WHO).ok().and_then(|v| usize::try_from(v).ok()).filter(|&v| v < AUDIENCE.len()).unwrap_or(0);
     }
 
@@ -1510,6 +1558,15 @@ impl Masto {
         }
         if mastoapi::length(text) + d.warning.chars().count() > self.max() {
             return say(&format!("This server takes {} characters.", self.max()));
+        }
+        if !d.edit.is_empty() {
+            // the warning is sent even when empty: that takes it away
+            let f = [("status", text), ("spoiler_text", d.warning.as_str())];
+            if self.ask(Want::Edited, "PUT", &format!("/api/v1/statuses/{}", encode(&d.edit)), &f) {
+                self.sending = true;
+                busy("Saving...");
+            }
+            return;
         }
         let named = text.split_whitespace().any(|w| w.trim_start_matches(['(', '"']).starts_with('@') && w.len() > 1);
         if d.audience == 3 && !named && pda::alert(AlertKind::Confirm, "Post", "It names nobody (@name), so only you will see it. Post it?", "Post|Cancel") != Some(0) {
@@ -1534,7 +1591,7 @@ impl Masto {
         if !names_only && pda::alert(AlertKind::Confirm, "Cancel", "Throw away what you wrote?", "Throw Away|Keep Writing") != Some(0) {
             return;
         }
-        if let Some(k) = self.asked.iter().position(|(_, w)| *w == Want::Sent) {
+        if let Some(k) = self.asked.iter().position(|(_, w)| matches!(w, Want::Sent | Want::Edited)) {
             net::close(self.asked.remove(k).0);
         }
         self.sending = false;
@@ -1555,7 +1612,8 @@ impl Masto {
             return;
         }
         let who = self.account().map_or(String::new(), |a| a.title());
-        let t = format!("{}\n{}\n{}\n{}\n{}\n{}", who, d.reply_to, AUDIENCE[d.audience].0, d.key, d.warning.replace('\n', " "), d.text);
+        let to = if d.edit.is_empty() { d.reply_to.clone() } else { format!("edit:{}", d.edit) };
+        let t = format!("{}\n{}\n{}\n{}\n{}\n{}", who, to, AUDIENCE[d.audience].0, d.key, d.warning.replace('\n', " "), d.text);
         let _ = pda::fs::write(DRAFT, t);
     }
 
@@ -1566,10 +1624,15 @@ impl Masto {
         if l.next()? != self.account()?.title() {
             return None;
         }
-        let reply_to = l.next()?.to_string();
+        let to = l.next()?;
+        let (reply_to, edit) = match to.strip_prefix("edit:") {
+            Some(id) => (String::new(), id.to_string()),
+            None => (to.to_string(), String::new()),
+        };
         let who = l.next()?;
         Some(Draft {
             reply_to,
+            edit,
             audience: AUDIENCE.iter().position(|a| a.0 == who)?,
             key: l.next()?.to_string(),
             warning: l.next()?.to_string(),
