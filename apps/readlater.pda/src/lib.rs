@@ -797,7 +797,7 @@ impl ReadLater {
                 pda::alert(
                     AlertKind::Info,
                     "About Read Later",
-                    "Read Later 1.0\nFor wallabag servers: articles kept on the card to read without a network. Sync sends what you changed and brings what is new. Other apps send links with Send To.",
+                    "Read Later 1.0\nFor wallabag servers: articles kept on the card to read without a network. Sync sends what you changed and brings what is new. Other apps send links with Send To. Not made or endorsed by wallabag's authors.",
                     "OK",
                 );
             }
