@@ -926,6 +926,34 @@ def home():
     return g
 
 
+def readlater():
+    g = new()
+    # An open book seen from above, lines of text on both pages, a bookmark ribbon
+    # hanging from its top into the right page.
+    for x in range(2, 30):
+        d = min(abs(x - 15), abs(x - 16))  # 0 at the spine
+        sag = 2 if d == 0 else 1 if d < 5 else 0  # the pages dip toward the spine
+        px(g, x, 6 + sag)
+        px(g, x, 26 + sag)
+    vline(g, 2, 6, 26)
+    vline(g, 29, 6, 26)
+    vline(g, 15, 8, 28)
+    vline(g, 16, 8, 28)
+    # the text
+    for y in range(11, 24, 3):
+        hline(g, 5, 12, y)
+        if y < 20:
+            hline(g, 19, 21, y)
+        else:
+            hline(g, 19, 26, y)
+    # the ribbon, cut in a V at its end, clear of the text under it
+    for y in range(3, 18):
+        hline(g, 23, 26, y)
+    g[17][24] = g[17][25] = 0  # the V
+    g[16][24] = g[16][25] = 0
+    return g
+
+
 def write(path, g, comment):
     with open(path, "w") as f:
         f.write("P1\n# %s\n%d %d\n" % (comment, W, H))
@@ -977,4 +1005,5 @@ write(os.path.join(apps, "boardgames.pda", "icon.pbm"), boardgames(), "Board Gam
 write(os.path.join(apps, "numberpuzzles.pda", "icon.pbm"), numberpuzzles(), "Number Puzzles")
 write(os.path.join(apps, "moodsleep.pda", "icon.pbm"), moodsleep(), "Mood and Sleep")
 write(os.path.join(apps, "home.pda", "icon.pbm"), home(), "Home")
-print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames, numberpuzzles, moodsleep, home")
+write(os.path.join(apps, "readlater.pda", "icon.pbm"), readlater(), "Read Later")
+print("mkicons: today, powerlog, passwords, journal, flashcards, sky, cards, tens, browser, feeds, davsync, maps, dictionary, habits, sheets, recipes, chess, mines, mancala, bible, trips, crossword, timesheet, metronome, tuner, transit, authenticator, wiki, tides, medicines, budget, workouts, inventory, chat, graph, outliner, pixels, melody, boardgames, numberpuzzles, moodsleep, home, readlater")

@@ -176,6 +176,12 @@ github.com/BatteryJuice4/Almanac; read its CLAUDE.md for the project's rules: or
   (`areas.rs`), the app's file `home.txt` (`file.rs`: server, sealed token, favourites, pins).
   Used by Home (`apps/home.pda`), tested against a pretended server (`tests/data/home`, `web
   pretend` on `ha.test:8123`).
+- `crates/laterapi` (wallabag's REST API, no device calls; `mastoapi`'s JSON): the OAuth password and refresh
+  grants, entry pages (`Shelf`: unread and starred with their text, archived without), and `library.txt`
+  (`Library`: settings, the entries kept, the queue of changes made offline; `merge` keeps reading places and
+  queued changes over the server's lists and says which texts to delete). Used by Read Later
+  (`apps/readlater.pda`: texts in `a<id>.html`, shown through `webtext::html`; the client secret and refresh
+  token sealed with the app key, the password never kept). Tests: `tests/data/later`, `tests/readlater.txt`.
 - `crates/tidecalc` (tides from harmonic constants, no device calls): `lib.rs` (NOAA's 37
   constituents with Schureman's arguments and nodal factors; V0 at the year's start and f, u
   at its middle, as NOAA works them out, the two years blended over the 12 hours each side of

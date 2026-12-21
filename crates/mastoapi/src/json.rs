@@ -94,6 +94,9 @@ impl<'a> J<'a> {
     pub fn is_array(&self) -> bool {
         self.0.first() == Some(&b'[')
     }
+    pub fn is_string(&self) -> bool {
+        self.0.first() == Some(&b'"')
+    }
     pub fn truth(&self) -> bool {
         self.0 == b"true"
     }

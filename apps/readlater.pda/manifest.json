@@ -1,0 +1,11 @@
+{
+  "name": "Read Later",
+  "version": "1.0",
+  "api": 1,
+  "author": "Almanac Apps",
+  "categories": ["Reading"],
+  "receives": ["text"],
+  "screen": "any",
+  "net": true,
+  "native": "app.bin"
+}

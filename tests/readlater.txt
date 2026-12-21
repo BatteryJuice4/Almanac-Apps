@@ -1,0 +1,90 @@
+# themes: both
+# Read Later: signing in to a pretended wallabag server, the first sync (unread with their
+# text, starred, archived), reading an article, starring and archiving it (queued, then sent
+# by the next sync), a link added, reading on without a network.
+settime 2026-12-19T12:00
+copydir @BUILT@/readlater.pda /sd/PDA/apps/readlater.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://wb.test/oauth/v2/token @HERE@/tests/data/later/token.json
+web pretend https://wb.test/api/entries.json?archive=0* @HERE@/tests/data/later/unread.json
+web pretend https://wb.test/api/entries.json?starred=1* @HERE@/tests/data/later/starred.json
+web pretend https://wb.test/api/entries.json?archive=1* @HERE@/tests/data/later/archive.json
+web pretend https://wb.test/api/entries/* @HERE@/tests/data/later/patched.json
+wait 100
+app readlater
+wait 200
+check later_setup_$THEME
+type wb.test
+tap 150 53
+type 1_client
+tap 150 77
+type s3cret
+tap 150 101
+type sam
+tap 150 126
+type pw
+tap 30 232                       # Connect
+wait 100
+tap 32 219                       # Allow the network
+wait 800
+check later_unread_$THEME
+filelacks /sd/PDA/appdata/readlater/library.txt ref-1
+filelacks /sd/PDA/appdata/readlater/library.txt s3cret
+filehas /sd/PDA/appdata/readlater/a41.html Beans like
+tap 60 50                        # Growing beans
+wait 200
+check later_article_$THEME
+tap 120 232                      # Unstar
+wait 100
+tap 70 232                       # Archive
+wait 200
+check later_archived_$THEME
+# the next sync: the changes go, the server's lists come back with them
+web pretend https://wb.test/api/entries.json?archive=0* @HERE@/tests/data/later/unread2.json
+web pretend https://wb.test/api/entries.json?starred=1* @HERE@/tests/data/later/starred2.json
+web pretend https://wb.test/api/entries.json?archive=1* @HERE@/tests/data/later/archive2.json
+web pretend https://wb.test/api/entries.json @HERE@/tests/data/later/added.json
+tap 218 27                       # Sync
+wait 500
+filelacks /sd/PDA/appdata/readlater/library.txt change
+filelacks /sd/PDA/appdata/readlater/a41.html Beans
+tap 60 25                        # the shelves
+wait 100
+check later_shelves_$THEME
+tap 60 60                        # Archive
+wait 100
+check later_archive_$THEME
+# a link added from the menu: sent at once
+key menu
+wait 100
+check later_menu_$THEME
+web pretend https://wb.test/api/entries.json?archive=0* @HERE@/tests/data/later/unread3.json
+tap 40 41                        # Add Link...
+wait 100
+type https://outdoors.example/knots\n
+wait 500
+filehas /sd/PDA/appdata/readlater/a42.html bowline
+# no network: what is kept still reads, with the place it was left at
+wifi away
+wait 200
+tap 60 25
+wait 100
+tap 60 28                        # Unread
+wait 100
+check later_offline_$THEME
+tap 60 50                        # Knots for campers, added from the menu
+wait 200
+check later_offline_article_$THEME
+# a link sent from another app (Send To), while away from the network: queued
+key home
+wait 200
+share https://kitchen.example/soup
+wait 300
+check later_sendto_$THEME
+tap 60 195                       # Read Later
+tap 30 220                       # OK
+wait 400
+check later_shared_$THEME
+filehas /sd/PDA/appdata/readlater/library.txt change\tadd\thttps://kitchen.example/soup
