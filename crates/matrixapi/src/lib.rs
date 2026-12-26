@@ -26,6 +26,7 @@ extern crate std;
 
 pub mod account;
 pub mod e2ee;
+pub mod keys;
 pub mod ssss;
 pub mod verify;
 pub mod xsign;
@@ -208,6 +209,8 @@ pub struct Line {
     pub mention: bool,
     /// Encrypted, from a device its trusted sender has not verified (or not theirs at all).
     pub unsure: bool,
+    /// Read with a key from the server's backup: who wrote it can't be shown.
+    pub backup: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -390,14 +393,15 @@ fn line_of(room: &Room, e: &J, me: &str, my_name: &str) -> Option<Line> {
         _ => return None,
     };
     if e.get("unsigned").get("redacted_because").is_object() {
-        return Some(Line { id, sender, ts, what: What::Info, text: "(deleted)".into(), mention: false, unsure: false });
+        return Some(Line { id, sender, ts, what: What::Info, text: "(deleted)".into(), mention: false, unsure: false, backup: false });
     }
     let low = text.to_lowercase();
     let mention = sender != me
         && matches!(what, What::Said | What::Did)
         && ((!my_name.is_empty() && low.contains(&my_name.to_lowercase())) || (!me.is_empty() && low.contains(&me.to_lowercase())));
     let unsure = e.get("almanac_unsure").truth();
-    Some(Line { id, sender, ts, what, text, mention, unsure })
+    let backup = e.get("almanac_backup").truth();
+    Some(Line { id, sender, ts, what, text, mention, unsure, backup })
 }
 
 /// The account's rooms and where the sync is.
@@ -545,6 +549,14 @@ impl State {
         Some(news)
     }
 
+    /// Lines that waited for their key, read now (a key came outside a sync: from the backup
+    /// or another device): the rooms changed.
+    pub fn read_waiting_now(&mut self, c: &mut e2ee::Crypto) -> Vec<String> {
+        let mut news = News::default();
+        self.read_waiting(c, &mut news);
+        news.changed
+    }
+
     /// Lines that waited for their key, read now that it came.
     fn read_waiting(&mut self, c: &mut e2ee::Crypto, news: &mut News) {
         for (room_id, ev) in c.retry() {
@@ -572,7 +584,7 @@ impl State {
             Some(t) => (What::Did, t.to_string()),
             None => (What::Said, text.to_string()),
         };
-        room.add(alloc::vec![Line { id: event_id.to_string(), sender: me, ts, what, text, mention: false, unsure: false }], false);
+        room.add(alloc::vec![Line { id: event_id.to_string(), sender: me, ts, what, text, mention: false, unsure: false, backup: false }], false);
     }
 
     /// Takes in older lines (`messages?dir=b`).
@@ -647,6 +659,8 @@ pub fn render(room: &Room, times: bool, minute_of: impl Fn(u64) -> i32) -> Strin
         }
         if l.unsure {
             s.push_str(" {s|(unverified device)}");
+        } else if l.backup {
+            s.push_str(" {s|(key from backup)}");
         }
         if !times && (s.starts_with(['#', '>', '-', '+', ':']) || s.starts_with(|c: char| c.is_ascii_digit())) {
             s.insert(0, '\\');

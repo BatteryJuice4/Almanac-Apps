@@ -291,6 +291,8 @@ impl Crypto {
             self.verif_event(kind, &sender, &c, None, 0);
         } else if kind == "m.secret.request" {
             self.secret_asked(&sender, &c);
+        } else if kind == "m.room_key_request" {
+            self.key_asked(&sender, &c);
         }
     }
 
@@ -298,6 +300,8 @@ impl Crypto {
     pub(crate) fn olm_to_device(&mut self, kind: &str, sender: &str, curve: &str, p: &J) {
         if kind == "m.secret.send" {
             self.secret_came(sender, curve, p);
+        } else if kind == "m.forwarded_room_key" {
+            self.forwarded_key(sender, curve, p);
         } else if kind.starts_with("m.key.verification.") {
             self.verif_event(kind, sender, &p.get("content"), None, 0);
         }

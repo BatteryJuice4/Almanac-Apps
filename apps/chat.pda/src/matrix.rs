@@ -82,6 +82,8 @@ enum Want {
     Share(String),
     /// A room event of the crypto's (a verification step) sent: its local request name.
     RoomSent(Option<String>),
+    /// A request of the crypto's (the key backup): its answer goes back to it.
+    Crypto(matrixapi::keys::Ask),
     /// Setting cross-signing up: first without the password, then with it.
     Setup(String),
     SetupAuth,
@@ -119,7 +121,7 @@ pub struct Matrix {
     /// a line's text for showing it once sent.
     outbox: Vec<(String, String, String, Option<String>, String)>,
     /// Secrets taken from secret storage in this go.
-    ss_taken: u32,
+    ss_left: u32,
     /// The server was asked whether this device has keys already (before the first upload).
     own_checked: bool,
 }
@@ -183,7 +185,7 @@ impl Matrix {
             crypto: None,
             crypto_key: [0; 32],
             outbox: Vec::new(),
-            ss_taken: 0,
+            ss_left: 0,
             own_checked: false,
         }
     }
@@ -315,6 +317,9 @@ impl Matrix {
     /// Sends what the crypto queued (verification steps, secrets, signatures), asks about
     /// people a verification needs, and shows what a verification asks of the user.
     fn crypto_tick(&mut self) {
+        if let Some(c) = self.crypto.as_mut() {
+            c.keys_tick(); // keys for waiting lines asked for; the backup kept up to date
+        }
         self.crypto_sends();
         let query = self.crypto.as_ref().and_then(|c| c.users_query_body());
         if let Some(q) = query {
@@ -348,6 +353,9 @@ impl Matrix {
                 }
                 Out::Signatures(body) => {
                     self.ask("POST", xsign::SIGNATURES_PATH, &body, Want::Nothing);
+                }
+                Out::Http { method, path, body, what } => {
+                    self.ask(method, &path, &body, Want::Crypto(what));
                 }
             }
         }
@@ -821,7 +829,7 @@ or the numbers {} {} {}",
             MN_LEAVE => self.leave_room(),
             MN_ACCOUNTS => return true,
             MN_ABOUT => {
-                pda::alert(AlertKind::Info, "About Chat", "Chat 1.7\nMatrix: rooms, invitations, older lines and writing, encrypted rooms too (with vodozemac, Apache-2.0), cross-signing and verifying by emoji. Chat asks the server only while a Matrix account is shown.", "OK");
+                pda::alert(AlertKind::Info, "About Chat", "Chat 1.8\nMatrix: rooms, invitations, older lines and writing, encrypted rooms too (with vodozemac, Apache-2.0), cross-signing, verifying by emoji and the key backup. Chat asks the server only while a Matrix account is shown.", "OK");
             }
             MN_KEYS => self.keys_info(),
             MN_VERIFY => self.verify_person(),
@@ -864,7 +872,6 @@ or the numbers {} {} {}",
                     say("Accept on your other device, then compare the emoji.");
                 }
                 Some(1) => {
-                    self.ss_taken = 0;
                     let me = self.crypto.as_ref().map(|c| c.user().to_string()).unwrap_or_default();
                     self.ask("GET", &ssss::account_data_path(&me, ssss::DEFAULT_KEY), "", Want::SsDefault);
                 }
@@ -924,7 +931,10 @@ or the numbers {} {} {}",
             return say("That is not this account's recovery key.");
         };
         let me = self.crypto.as_ref().map(|c| c.user().to_string()).unwrap_or_default();
-        for name in [ssss::MASTER, ssss::SELF_SIGNING, ssss::USER_SIGNING] {
+        // The backup's key too, if the account has a backup (Chat then reads older lines from it).
+        let names = [ssss::MASTER, ssss::SELF_SIGNING, ssss::USER_SIGNING, matrixapi::keys::BACKUP_SECRET];
+        self.ss_left = names.len() as u32;
+        for name in names {
             self.ask("GET", &ssss::account_data_path(&me, name), "", Want::SsSecret { name: name.into(), kid: info.id.clone(), key });
         }
     }
@@ -972,17 +982,38 @@ or the numbers {} {} {}",
 
     /// News for one of Matrix's requests (None: not one of them).
     pub fn net(&mut self, id: i32, news: News, masto: &mut Masto) -> Option<()> {
+        let r = self.answer(id, news, masto);
+        if r.is_some() {
+            self.send_later();
+        }
+        r
+    }
+
+    /// Requests that waited for a place, sent while there are places (after each answer: the
+    /// answer's own place, and what its handling asked for).
+    fn send_later(&mut self) {
+        while !self.later.is_empty() {
+            let waiting = self.later.len();
+            let (m, p, b, w) = self.later.remove(0);
+            self.ask(&m, &p, &b, w);
+            if self.later.len() == waiting {
+                // No place: it went back at the end; put it first again.
+                let last = self.later.pop().expect("just put back");
+                self.later.insert(0, last);
+                break;
+            }
+        }
+    }
+
+    fn answer(&mut self, id: i32, news: News, masto: &mut Masto) -> Option<()> {
         let k = self.asked.iter().position(|(i, _)| *i == id)?;
         let News::Done(result) = news else { return Some(()) };
         let (_, want) = self.asked.remove(k);
         let a = net::answer(id);
         net::close(id);
-        if !self.later.is_empty() {
-            let (m, p, b, w) = self.later.remove(0);
-            self.ask(&m, &p, &b, w);
-        }
+        self.send_later();
         // A key upload that fails on the way goes again after the next sync.
-        let quiet = matches!(want, Want::Nothing | Want::Upload | Want::OwnKeys | Want::RoomSent(_));
+        let quiet = matches!(want, Want::Nothing | Want::Upload | Want::OwnKeys | Want::RoomSent(_) | Want::Crypto(_));
         let a = match (result, a) {
             (Ok(_), Ok(a)) => a,
             (Err(e), _) => {
@@ -1000,6 +1031,7 @@ or the numbers {} {} {}",
                 return Some(());
             }
             (_, Err(_)) => {
+                self.step_failed(&want);
                 say("There was no memory for the answer.");
                 return Some(());
             }
@@ -1031,6 +1063,32 @@ or the numbers {} {} {}",
         }
         if want == Want::SsDefault && a.status == 404 {
             say("This account has no recovery key: verify with another device instead.");
+            return Some(());
+        }
+        if let Want::SsSecret { name, kid, key } = &want {
+            // Each answered, found or not (an account may have no backup).
+            let secret = if good { ssss::parse_secret(&a.body, kid).and_then(|s| ssss::decrypt(key, name, &s)) } else { None };
+            if let (Some(s), Some(c)) = (secret, self.crypto.as_mut()) {
+                c.take_secret(name, &String::from_utf8_lossy(&s));
+            }
+            self.crypto_tick();
+            self.ss_left = self.ss_left.saturating_sub(1);
+            if self.ss_left == 0 {
+                let ok = self.crypto.as_ref().is_some_and(|c| c.own_trusted());
+                say(if ok { "Verified: this device is signed as yours." } else { "The keys in secret storage don't match this account's: verify with another device instead." });
+            }
+            return Some(());
+        }
+        if let Want::Crypto(what) = want {
+            if let Some(c) = self.crypto.as_mut() {
+                c.answered(what, a.status as u16, &a.body);
+                // A key from the backup: its lines are read at once.
+                let changed = self.state.as_mut().map(|s| s.read_waiting_now(c)).unwrap_or_default();
+                if changed.contains(&self.room) {
+                    self.refresh(false);
+                }
+            }
+            self.crypto_tick(); // the backup known now: keys for waiting lines asked for
             return Some(());
         }
         if !good {
@@ -1185,22 +1243,7 @@ or the numbers {} {} {}",
                 Some(info) => self.recovery(info),
                 None => say("This account's recovery key is of a kind Chat does not know."),
             },
-            Want::SsSecret { name, kid, key } => {
-                let secret = ssss::parse_secret(&a.body, &kid).and_then(|s| ssss::decrypt(&key, &name, &s));
-                let ok = match (secret, self.crypto.as_mut()) {
-                    (Some(s), Some(c)) => c.take_secret(&name, &String::from_utf8_lossy(&s)),
-                    _ => false,
-                };
-                if ok {
-                    self.ss_taken += 1;
-                }
-                self.crypto_sends();
-                if self.ss_taken == 3 || (ok && name == ssss::USER_SIGNING && self.ss_taken >= 2) {
-                    self.ss_taken = 0;
-                    say("Verified: this device is signed as yours.");
-                }
-            }
-            Want::WellKnown { .. } | Want::Nothing => {}
+            Want::WellKnown { .. } | Want::Nothing | Want::Crypto(_) | Want::SsSecret { .. } => {} // handled above
         }
         Some(())
     }
@@ -1217,6 +1260,10 @@ or the numbers {} {} {}",
     /// A step of an encrypted line failed: the line is dropped (and the room key made again,
     /// as some devices may not have it).
     fn step_failed(&mut self, want: &Want) {
+        if let (Want::Crypto(what), Some(c)) = (want, self.crypto.as_mut()) {
+            c.answered(what.clone(), 0, b""); // no answer: it tries again later
+            return;
+        }
         let room = match want {
             Want::Members(r) | Want::Query(r) | Want::Claim(r) | Want::Share(r) => r.clone(),
             _ => return,

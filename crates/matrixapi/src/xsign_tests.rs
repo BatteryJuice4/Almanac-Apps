@@ -3,6 +3,7 @@
 //! uploaded device keys, one-time keys, cross-signing keys, signatures and account data,
 //! answers keys/query and keys/claim, and passes to-device and room events along.
 use super::e2ee::*;
+use super::keys;
 use super::ssss;
 use super::verify::{Prompt, Step, EMOJI};
 use super::xsign::{parse_uia, password_auth, Trust};
@@ -63,6 +64,9 @@ struct Server {
     serial: u32,
     /// Room events so far: (room, event JSON).
     timeline: Vec<(String, String)>,
+    /// The key backup's public key, if there is one, and its keys by (room, session).
+    backup_public: Option<String>,
+    room_keys: BTreeMap<(String, String), String>,
 }
 
 impl Server {
@@ -134,6 +138,32 @@ impl Server {
         )
     }
 
+    /// The key backup's calls (one backup, version "1", made with `backup_public`).
+    fn room_keys_call(&mut self, method: &str, path: &str, body: &str) -> (u16, String) {
+        let Some(public) = self.backup_public.clone() else { return (404, "{\"errcode\":\"M_NOT_FOUND\"}".into()) };
+        if path == keys::BACKUP_VERSION_PATH {
+            return (200, format!("{{\"algorithm\":\"{}\",\"auth_data\":{{\"public_key\":\"{}\"}},\"count\":0,\"etag\":\"1\",\"version\":\"1\"}}", keys::BACKUP_ALGORITHM, public));
+        }
+        assert!(path.ends_with("?version=1"), "{path}");
+        if method == "PUT" {
+            let j = J::new(body.as_bytes());
+            for (room, r) in j.get("rooms").members() {
+                for (sid, d) in r.get("sessions").members() {
+                    self.room_keys.insert((room.clone(), sid), String::from_utf8_lossy(d.bytes()).into_owned());
+                }
+            }
+            return (200, "{\"etag\":\"2\",\"count\":1}".into());
+        }
+        let rest = path.trim_start_matches("/_matrix/client/v3/room_keys/keys/").trim_end_matches("?version=1");
+        let (room, sid) = rest.split_once('/').unwrap();
+        let room = room.replace("%21", "!").replace("%3A", ":");
+        let sid = sid.replace("%2B", "+").replace("%2F", "/");
+        match self.room_keys.get(&(room, sid)) {
+            Some(d) => (200, d.clone()),
+            None => (404, "{\"errcode\":\"M_NOT_FOUND\"}".into()),
+        }
+    }
+
     /// Asks about `users` for `c` (and whatever its verifications need).
     fn ask(&self, c: &mut Crypto, users: &[&str]) {
         let me = c.user().to_string();
@@ -195,6 +225,10 @@ impl Server {
                             }
                         }
                         Out::Signatures(body) => self.signatures(&body),
+                        Out::Http { method, path, body, what } => {
+                            let (status, answer) = self.room_keys_call(method, &path, &body);
+                            cs[i].answered(what, status, answer.as_bytes());
+                        }
                     }
                 }
             }
@@ -497,4 +531,183 @@ fn kept_across_a_restart() {
     assert!(back.devices_of(BOB)[0].verified);
     assert_eq!(back.device_trust(&back.devices_of(BOB)[0].clone()), Trust::Verified);
     assert!(!text.contains(&a1.identity(ALICE).unwrap().master_json), "the master object is stored encoded");
+}
+
+#[test]
+fn backup_encryption_matches_python() {
+    // tests made with Python's cryptography (the spec's steps; the MAC of an empty string).
+    let key: [u8; 32] = core::array::from_fn(|i| i as u8);
+    let eph: [u8; 32] = core::array::from_fn(|i| 100 + i as u8);
+    let public = keys::backup_public(&key);
+    assert_eq!(public, "j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8");
+    let plain = r#"{"algorithm":"m.megolm.v1.aes-sha2","session_key":"abc"}"#;
+    let sealed = keys::seal_for_backup(&public, plain, &eph).unwrap();
+    let j = J::new(sealed.as_bytes());
+    assert_eq!(j.get("ephemeral").text(), "fZwkMWU5glwYluV/KBl3Rnk85gy+461H2p0HuF+lXio");
+    assert_eq!(j.get("ciphertext").text(), "G4o/OXDiK8phpGXPgZg9L31+30y58F6rMlNkHTKIv4OyF/yzrESlHaEUGIgNpsQSdHrWTgMp6B/8tPqMQhoRtA");
+    assert_eq!(j.get("mac").text(), "eGhltHhPINU");
+    assert_eq!(keys::open_from_backup(&key, &j).as_deref(), Some(plain));
+    assert_eq!(keys::open_from_backup(&[9u8; 32], &j), None, "another key fails the MAC");
+}
+
+/// Alice's first device writes a line in an encrypted room before her second exists; then the
+/// second is verified with the recovery key. Returns (A1, A2, the line's event).
+fn line_from_before(s: &mut Server) -> (Crypto, Crypto, String) {
+    let mut a1 = alice_with_identity(s);
+    let key = [42u8; 32];
+    for (kind, content) in a1.secret_storage_bodies(&key) {
+        s.account_data.insert((ALICE.into(), kind), content);
+    }
+    a1.set_members(ROOM, vec![ALICE.into()]);
+    a1.share_body(ROOM, NOW);
+    let content = a1.encrypt(ROOM, "m.room.message", &message_body("Seeds are in the shed")).unwrap();
+    let ev = format!("{{\"type\":\"m.room.encrypted\",\"sender\":\"{ALICE}\",\"event_id\":\"$old\",\"origin_server_ts\":{NOW},\"content\":{content}}}");
+
+    let mut a2 = device(s, ALICE, "A2");
+    s.ask(&mut a2, &[ALICE]);
+    let kid = ssss::parse_default_key(s.account_data[&(ALICE.into(), ssss::DEFAULT_KEY.into())].as_bytes());
+    for name in [ssss::MASTER, ssss::SELF_SIGNING, ssss::USER_SIGNING] {
+        let sealed = ssss::parse_secret(s.account_data[&(ALICE.into(), name.into())].as_bytes(), &kid).unwrap();
+        assert!(a2.take_secret(name, core::str::from_utf8(&ssss::decrypt(&key, name, &sealed).unwrap()).unwrap()));
+    }
+    s.pump(&mut [&mut a2]);
+    s.ask(&mut a2, &[ALICE]);
+    s.ask(&mut a1, &[ALICE]);
+    assert!(a2.own_trusted());
+    let j = J::new(ev.as_bytes());
+    assert_eq!(a2.decrypt(ROOM, &j), Err(Unread::NoKey));
+    a2.wait(ROOM, &j);
+    (a1, a2, ev)
+}
+
+#[test]
+fn an_older_key_from_another_device() {
+    let mut s = Server::default();
+    let (mut a1, mut a2, ev) = line_from_before(&mut s);
+    // A1 has an Olm session with A2 (as after any shared room key).
+    let claim = a1.claim_body(ROOM).unwrap();
+    let answer = s.claim(&claim);
+    a1.take_claim(ROOM, answer.as_bytes());
+
+    a2.keys_tick();
+    let asked = a2.take_out();
+    assert!(matches!(&asked[..], [Out::ToDevice { kind, .. }] if kind == "m.room_key_request"));
+    for o in asked {
+        a2.out.push(o);
+    }
+    s.pump(&mut [&mut a2, &mut a1]);
+    let read = a2.retry();
+    assert_eq!(read.len(), 1);
+    assert!(read[0].1.contains("Seeds are in the shed"));
+    assert!(read[0].1.contains("\"almanac_backup\":false"));
+    assert_eq!(a2.waiting(), 0);
+    // Asked once only.
+    a2.wait(ROOM, &J::new(ev.as_bytes()));
+    a2.keys_tick();
+    assert!(a2.take_out().is_empty());
+
+    // An unverified device of ours asking gets nothing.
+    let mut a9 = device(&mut s, ALICE, "A9");
+    s.ask(&mut a9, &[ALICE]);
+    s.ask(&mut a1, &[ALICE]);
+    let j = J::new(ev.as_bytes());
+    a9.wait(ROOM, &j);
+    a9.keys_tick();
+    assert!(a9.take_out().is_empty(), "an unverified device does not ask");
+}
+
+#[test]
+fn keys_through_the_backup() {
+    let mut s = Server::default();
+    let (mut a1, mut a2, _) = line_from_before(&mut s);
+    // A backup, its key in secret storage (as another app would make it).
+    let bkey = [7u8; 32];
+    s.backup_public = Some(keys::backup_public(&bkey));
+    // A1 learns the backup key and uploads what it has.
+    assert!(a1.take_secret(keys::BACKUP_SECRET, &vodozemac::base64_encode(bkey)));
+    s.pump(&mut [&mut a1]);
+    assert!(a1.has_backup());
+    a1.keys_tick();
+    s.pump(&mut [&mut a1]);
+    assert_eq!(s.room_keys.len(), 1);
+    a1.keys_tick();
+    assert!(a1.take_out().is_empty(), "nothing sent twice");
+
+    // A2 gets the backup key (as from secret storage) and reads the old line from the backup.
+    assert!(!a2.take_secret(keys::BACKUP_SECRET, "short"));
+    assert!(a2.take_secret(keys::BACKUP_SECRET, &vodozemac::base64_encode(bkey)));
+    s.pump(&mut [&mut a2]);
+    a2.keys_tick();
+    s.pump(&mut [&mut a2]);
+    let read = a2.retry();
+    assert_eq!(read.len(), 1);
+    assert!(read[0].1.contains("Seeds are in the shed"));
+    assert!(read[0].1.contains("\"almanac_backup\":true"), "marked: a backup can't show who made a key");
+
+    // A backup key that is not the current backup's is dropped.
+    let mut a3 = device(&mut s, ALICE, "A3");
+    a3.take_secret(keys::BACKUP_SECRET, &vodozemac::base64_encode([8u8; 32]));
+    s.pump(&mut [&mut a3]);
+    assert!(!a3.has_backup());
+
+    // Kept across a restart.
+    let saved = a2.save(&[1u8; 32]);
+    let back = Crypto::load(&saved, &[1u8; 32]).unwrap();
+    assert!(back.has_backup());
+}
+
+/// Makes the Chat simulator test's data (tests/chat_matrix_backup.txt): Sam's identity, secret
+/// storage (recovery key from bytes 0..31), a backup (key 7s) holding the key of a line Sam's
+/// "ELEMENT" device wrote. Run by hand: PDA_FIXTURE_DIR=<dir> cargo test -- --ignored make_chat_backup
+#[test]
+#[ignore]
+fn make_chat_backup_fixture() {
+    const SAM: &str = "@sam:matrix.test";
+    const GARDEN: &str = "!garden:matrix.test";
+    let dir = std::env::var("PDA_FIXTURE_DIR").expect("PDA_FIXTURE_DIR");
+    let w = |name: &str, text: &str| std::fs::write(format!("{dir}/{name}"), text).unwrap();
+    let mut s = Server::default();
+    let mut e = device(&mut s, SAM, "ELEMENT");
+    s.ask(&mut e, &[SAM]);
+    let body = e.setup_body(None);
+    s.device_signing(SAM, &body);
+    e.setup_done();
+    s.pump(&mut [&mut e]);
+    s.ask(&mut e, &[SAM]);
+    assert!(e.this_device_signed());
+    let key: [u8; 32] = core::array::from_fn(|i| i as u8);
+    let mut kid = String::new();
+    for (kind, content) in e.secret_storage_bodies(&key) {
+        let name = match kind.as_str() {
+            ssss::DEFAULT_KEY => {
+                kid = ssss::parse_default_key(content.as_bytes());
+                "ss_default.json"
+            }
+            ssss::MASTER => "ss_master.json",
+            ssss::SELF_SIGNING => "ss_ssk.json",
+            ssss::USER_SIGNING => "ss_usk.json",
+            _ => "ss_key.json",
+        };
+        w(name, &content);
+    }
+    let bkey = [7u8; 32];
+    w("ss_backup.json", &ssss::secret_content(&kid, &key, keys::BACKUP_SECRET, &vodozemac::base64_encode(bkey), [3u8; 16]));
+    s.backup_public = Some(keys::backup_public(&bkey));
+    assert!(e.take_secret(keys::BACKUP_SECRET, &vodozemac::base64_encode(bkey)));
+    s.pump(&mut [&mut e]);
+    e.set_members(GARDEN, vec![SAM.into()]);
+    e.share_body(GARDEN, NOW);
+    let content = e.encrypt(GARDEN, "m.room.message", &message_body("Plant the garlic before the frost")).unwrap();
+    e.keys_tick();
+    s.pump(&mut [&mut e]);
+    assert_eq!(s.room_keys.len(), 1);
+    let ((_, sid), data) = s.room_keys.iter().next().map(|(k, v)| (k.clone(), v.clone())).unwrap();
+    w("backup_session.json", &data);
+    w("backup_version.json", &s.room_keys_call("GET", keys::BACKUP_VERSION_PATH, "").1);
+    w("backup_query.json", &s.query(SAM, &[SAM]));
+    let counts = "\"device_one_time_keys_count\":{\"signed_curve25519\":25},\"device_unused_fallback_key_types\":[\"signed_curve25519\"]";
+    let ev = format!("{{\"type\":\"m.room.encrypted\",\"sender\":\"{SAM}\",\"event_id\":\"$old1\",\"origin_server_ts\":1797681600000,\"content\":{content}}}");
+    let state = "{\"type\":\"m.room.name\",\"state_key\":\"\",\"sender\":\"@sam:matrix.test\",\"content\":{\"name\":\"Allotment\"}},{\"type\":\"m.room.encryption\",\"state_key\":\"\",\"sender\":\"@sam:matrix.test\",\"content\":{\"algorithm\":\"m.megolm.v1.aes-sha2\"}}";
+    w("backup_sync.json", &format!("{{\"next_batch\":\"w1\",{counts},\"rooms\":{{\"join\":{{\"{GARDEN}\":{{\"state\":{{\"events\":[{state}]}},\"timeline\":{{\"events\":[{ev}]}}}}}}}}}}"));
+    std::println!("key id {kid}\nsession {sid}\nrecovery key {}", ssss::recovery_key(&key));
 }

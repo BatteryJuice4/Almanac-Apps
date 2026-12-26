@@ -315,6 +315,9 @@ impl Crypto {
     /// A private key from secret storage or another device: kept if it matches our identity
     /// (then this device is signed, if it can be now). False if it does not match.
     pub fn take_secret(&mut self, name: &str, text: &str) -> bool {
+        if name == crate::keys::BACKUP_SECRET {
+            return self.take_backup_key(text);
+        }
         let Some(k) = seed_of(text) else { return false };
         let Some(id) = self.ids.get(&self.me).cloned() else { return false };
         let p = public_of(&k);
@@ -335,7 +338,8 @@ impl Crypto {
     /// The secrets we lack, asked of our other devices (each answers only if it verified us).
     pub fn request_secrets(&mut self) {
         let (m, s, u) = self.holds();
-        for (name, have) in [(MASTER, m), (SELF_SIGNING, s), (USER_SIGNING, u)] {
+        let b = self.backup.is_some();
+        for (name, have) in [(MASTER, m), (SELF_SIGNING, s), (USER_SIGNING, u), (crate::keys::BACKUP_SECRET, b)] {
             if have || self.asked_secrets.iter().any(|(_, n)| n == name) {
                 continue;
             }
@@ -385,6 +389,7 @@ impl Crypto {
             MASTER => self.xs.master.as_ref().map(seed_text),
             SELF_SIGNING => self.xs.ssk.as_ref().map(seed_text),
             USER_SIGNING => self.xs.usk.as_ref().map(seed_text),
+            crate::keys::BACKUP_SECRET => self.backup_secret(),
             _ => None,
         };
         let Some(secret) = secret else { return };

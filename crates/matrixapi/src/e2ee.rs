@@ -30,6 +30,7 @@ use vodozemac::megolm::{
 use vodozemac::olm::{Account, AccountPickle, OlmMessage, Session, SessionConfig as OlmConfig, SessionPickle};
 use vodozemac::{base64_decode, base64_encode, Curve25519PublicKey, Ed25519PublicKey, Ed25519Signature};
 
+use crate::keys::{Ask, Backup};
 use crate::verify::Verif;
 use crate::xsign::{Ident, Xs};
 use crate::{encode, quote};
@@ -105,6 +106,8 @@ pub enum Out {
     Room { room: String, kind: String, content: String, local: Option<String> },
     /// `POST /keys/signatures/upload` with this body.
     Signatures(String),
+    /// Any other request; its answer goes to [`Crypto::answered`] with `what`.
+    Http { method: &'static str, path: String, body: String, what: Ask },
 }
 
 pub(crate) struct OlmS {
@@ -112,12 +115,16 @@ pub(crate) struct OlmS {
     pub(crate) s: Session,
 }
 
-struct InS {
-    room: String,
-    id: String,
+pub(crate) struct InS {
+    pub(crate) room: String,
+    pub(crate) id: String,
     /// The Curve25519 key of the device that sent the key.
-    sender_key: String,
-    s: InboundGroupSession,
+    pub(crate) sender_key: String,
+    pub(crate) s: InboundGroupSession,
+    /// In the server's key backup.
+    pub(crate) backed: bool,
+    /// Taken from the backup: who made it can't be shown.
+    pub(crate) from_backup: bool,
 }
 
 struct OutS {
@@ -139,7 +146,7 @@ pub struct Crypto {
     /// The server has no unused fallback key of ours.
     need_fallback: bool,
     pub(crate) olm: Vec<OlmS>,
-    inbound: Vec<InS>,
+    pub(crate) inbound: Vec<InS>,
     outbound: Vec<OutS>,
     /// Known devices by user.
     pub(crate) devices: BTreeMap<String, Vec<Device>>,
@@ -166,11 +173,21 @@ pub struct Crypto {
     /// Members by room.
     members: BTreeMap<String, Vec<String>>,
     /// Lines waiting for their key: (room, event as JSON).
-    waiting: Vec<(String, String)>,
+    pub(crate) waiting: Vec<(String, String)>,
+    /// The server's key backup, once its key is known.
+    pub(crate) backup: Option<Backup>,
+    /// A backup upload is out.
+    pub(crate) backup_busy: bool,
+    /// Which backup is current is being asked.
+    pub(crate) backup_asking: bool,
+    /// Room keys asked of our other devices: (session id, request id).
+    pub(crate) asked_keys: Vec<(String, String)>,
+    /// Sessions looked for in the backup (each once a version).
+    pub(crate) tried_backup: Vec<String>,
     /// (session id, message index, event id) seen, to refuse a replay.
     seen: Vec<(String, u32, String)>,
     /// Room keys that came in the last to-device events.
-    new_keys: u32,
+    pub(crate) new_keys: u32,
     /// Changed since [`Crypto::take_dirty`]: to be saved.
     pub(crate) dirty: bool,
     /// Devices (Curve25519 keys) a claim gave no one-time key for: not asked again until their
@@ -215,6 +232,11 @@ impl Crypto {
             new_keys: 0,
             dirty: true,
             tried: Vec::new(),
+            backup: None,
+            backup_busy: false,
+            backup_asking: false,
+            asked_keys: Vec::new(),
+            tried_backup: Vec::new(),
         }
     }
 
@@ -456,7 +478,7 @@ impl Crypto {
         if self.inbound.iter().any(|x| x.room == room && x.id == id) {
             return Some(0);
         }
-        self.add_inbound(InS { room, id, sender_key: their_curve, s });
+        self.add_inbound(InS { room, id, sender_key: their_curve, s, backed: false, from_backup: false });
         Some(1)
     }
 
@@ -473,7 +495,7 @@ impl Crypto {
         });
     }
 
-    fn add_inbound(&mut self, s: InS) {
+    pub(crate) fn add_inbound(&mut self, s: InS) {
         self.dirty = true;
         self.inbound.push(s);
         if self.inbound.len() > INBOUND_MAX {
@@ -512,11 +534,12 @@ impl Crypto {
         }
         let content = p.get("content");
         let content = if content.is_object() { core::str::from_utf8(raw(&content)).unwrap_or("{}") } else { "{}" };
-        let sender_key = self.inbound.iter().find(|s| s.room == room && s.id == id).map(|s| s.sender_key.clone()).unwrap_or_default();
+        let (sender_key, from_backup) = self.inbound.iter().find(|s| s.room == room && s.id == id).map(|s| (s.sender_key.clone(), s.from_backup)).unwrap_or_default();
         let unsure = self.unsure(&e.get("sender").text(), &sender_key);
         let mut out = format!(
-            "{{\"almanac_unsure\":{},\"type\":{},\"content\":{},\"sender\":{},\"event_id\":{},\"origin_server_ts\":{}",
+            "{{\"almanac_unsure\":{},\"almanac_backup\":{},\"type\":{},\"content\":{},\"sender\":{},\"event_id\":{},\"origin_server_ts\":{}",
             unsure,
+            from_backup,
             quote(&p.get("type").text()),
             content,
             quote(&e.get("sender").text()),
@@ -722,7 +745,7 @@ impl Crypto {
             let s = GroupSession::new(MegolmConfig::version_1());
             // Our own copy, to read our lines when they come back.
             let ins = InboundGroupSession::new(&s.session_key(), MegolmConfig::version_1());
-            self.add_inbound(InS { room: room.to_string(), id: ins.session_id(), sender_key: self.curve_key(), s: ins });
+            self.add_inbound(InS { room: room.to_string(), id: ins.session_id(), sender_key: self.curve_key(), s: ins, backed: false, from_backup: false });
             self.outbound.push(OutS { room: room.to_string(), s, made_ms: now_ms, shared: Vec::new() });
         }
         let devices = self.room_devices(room);
@@ -823,7 +846,13 @@ impl Crypto {
             line(&mut out, &["olm", &o.curve, &o.s.pickle().encrypt(key)]);
         }
         for s in &self.inbound {
-            line(&mut out, &["in", &s.room, &s.id, &s.sender_key, &s.s.pickle().encrypt(key)]);
+            let flags = match (s.backed, s.from_backup) {
+                (false, false) => "-",
+                (true, false) => "b",
+                (false, true) => "i",
+                (true, true) => "bi",
+            };
+            line(&mut out, &["in", &s.room, &s.id, &s.sender_key, &s.s.pickle().encrypt(key), flags]);
         }
         for o in &self.outbound {
             line(&mut out, &["out", &o.room, &o.made_ms.to_string(), &o.s.pickle().encrypt(key)]);
@@ -837,6 +866,7 @@ impl Crypto {
             line(&mut out, &["dev", &d.user, &d.id, &d.curve, &d.ed, if d.signed { "1" } else { "0" }, if d.verified { "1" } else { "0" }, if json.is_empty() { "-" } else { &json }]);
         }
         self.save_xsign(&mut out, key);
+        self.save_keys(&mut out, key);
         for (room, ev) in &self.waiting {
             line(&mut out, &["wait", room, &base64_encode(ev)]);
         }
@@ -873,10 +903,18 @@ impl Crypto {
                         c.add_olm(p[1].to_string(), Session::from_pickle(s));
                     }
                 }
-                ("in", 5) => {
+                ("in", 5) | ("in", 6) => {
                     if let Ok(s) = InboundGroupSessionPickle::from_encrypted(p[4], key) {
                         let c = c.as_mut()?;
-                        c.inbound.push(InS { room: p[1].into(), id: p[2].into(), sender_key: p[3].into(), s: InboundGroupSession::from_pickle(s) });
+                        let flags = p.get(5).copied().unwrap_or("-");
+                        c.inbound.push(InS {
+                            room: p[1].into(),
+                            id: p[2].into(),
+                            sender_key: p[3].into(),
+                            s: InboundGroupSession::from_pickle(s),
+                            backed: flags.contains('b'),
+                            from_backup: flags.contains('i'),
+                        });
                     }
                 }
                 ("out", 4) => {
@@ -911,6 +949,10 @@ impl Crypto {
                 ("id", _) | ("xs", _) | ("selfsigned", _) => {
                     let c = c.as_mut()?;
                     c.load_xsign(&p, key);
+                }
+                ("backup", _) => {
+                    let c = c.as_mut()?;
+                    c.load_keys(&p, key);
                 }
                 ("wait", 3) => {
                     let c = c.as_mut()?;

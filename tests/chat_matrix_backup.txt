@@ -1,0 +1,55 @@
+# themes: mono
+# random: repeat
+# Chat's Matrix key backup: a line Sam's other device wrote before Chat signed in waits for its
+# key; Options > Encryption... > Recovery Key takes the recovery key, which opens the
+# cross-signing keys and the backup's key in secret storage; the line's key then comes from
+# the backup and the line is read, marked "(key from backup)". The data is made by matrixapi's
+# test make_chat_backup_fixture (recovery key from the bytes 0..31).
+settime 2026-12-19T12:00
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://matrix.test/.well-known/matrix/client @HERE@/tests/data/matrix/well-known.json
+web pretend https://matrix.test/_matrix/client/v3/login @HERE@/tests/data/matrix/login.json
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/backup/backup_sync.json
+web pretend https://matrix.test/_matrix/client/v3/keys/upload @HERE@/tests/data/matrix/keys_upload.json
+web pretend https://matrix.test/_matrix/client/v3/keys/query @HERE@/tests/data/matrix/backup/backup_query.json
+web pretend https://matrix.test/_matrix/client/v3/keys/signatures/upload @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/user/%40sam%3Amatrix.test/account_data/m.secret_storage.default_key @HERE@/tests/data/matrix/backup/ss_default.json
+web pretend https://matrix.test/_matrix/client/v3/user/%40sam%3Amatrix.test/account_data/m.secret_storage.key.iGWkxpTIru7zgQnL4AlDF166 @HERE@/tests/data/matrix/backup/ss_key.json
+web pretend https://matrix.test/_matrix/client/v3/user/%40sam%3Amatrix.test/account_data/m.cross_signing.master @HERE@/tests/data/matrix/backup/ss_master.json
+web pretend https://matrix.test/_matrix/client/v3/user/%40sam%3Amatrix.test/account_data/m.cross_signing.self_signing @HERE@/tests/data/matrix/backup/ss_ssk.json
+web pretend https://matrix.test/_matrix/client/v3/user/%40sam%3Amatrix.test/account_data/m.cross_signing.user_signing @HERE@/tests/data/matrix/backup/ss_usk.json
+web pretend https://matrix.test/_matrix/client/v3/user/%40sam%3Amatrix.test/account_data/m.megolm_backup.v1 @HERE@/tests/data/matrix/backup/ss_backup.json
+web pretend https://matrix.test/_matrix/client/v3/room_keys/version @HERE@/tests/data/matrix/backup/backup_version.json
+web pretend https://matrix.test/_matrix/client/v3/room_keys/keys* @HERE@/tests/data/matrix/backup/backup_session.json
+web pretend https://matrix.test/_matrix/client/v3/sendToDevice/* @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/rooms/* @HERE@/tests/data/matrix/empty.json
+wait 100
+app chat
+wait 200
+tap 147 232                      # Matrix...
+wait 100
+type @sam:matrix.test\n
+wait 100
+tap 40 220                       # Password
+wait 100
+type pw\n
+wait 100
+tap 32 219                       # Allow the network
+wait 800
+check mxb_waiting_$THEME
+key menu
+wait 100
+tap 110 6                        # Options
+wait 100
+tap 120 25                       # Encryption...
+wait 200
+check mxb_info_$THEME
+tap 110 220                      # Recovery Key
+wait 300
+type EsSz ykH7 LCZx 7Cae cmKD wcmY JRXi Ybtu 8iQ3 t8Ez nRwK pUY1\n
+wait 600
+wait 300
+check mxb_read_$THEME                # "Verified" below; the line read
