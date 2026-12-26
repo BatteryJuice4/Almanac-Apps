@@ -10,6 +10,11 @@ publish = false
 mastoapi = { path = "../mastoapi" }
 ircchat = { path = "../ircchat" }
 vodozemac = { path = "vodozemac" }
+# Secret storage (ssss.rs): the same versions vodozemac uses, so nothing more is built.
+aes = { version = "0.9.4", default-features = false }
+hkdf = { version = "0.13.0", default-features = false }
+hmac = { version = "0.13.0", default-features = false }
+sha2 = { version = "0.11.2", default-features = false }
 
 # Its own workspace: the apps use it by path. Inside: copies of vodozemac and matrix-pickle
 # (vodozemac/ALMANAC.md).

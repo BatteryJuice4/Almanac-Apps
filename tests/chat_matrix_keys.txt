@@ -1,0 +1,63 @@
+# themes: mono
+# random: repeat
+# Chat's Matrix cross-signing and verification: Options > Encryption... on an account without
+# cross-signing, setting it up (the recovery key shown); then another device of the user's
+# asks to verify this one: accepted, its start accepted, keys swapped, the emoji compared
+# (the emoji show only once the keys were swapped: "web asked" checks only the last request,
+# and the sync goes after each step).
+settime 2026-12-19T12:00
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://matrix.test/.well-known/matrix/client @HERE@/tests/data/matrix/well-known.json
+web pretend https://matrix.test/_matrix/client/v3/login @HERE@/tests/data/matrix/login.json
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/verify0.json
+web pretend https://matrix.test/_matrix/client/v3/keys/upload @HERE@/tests/data/matrix/keys_upload.json
+web pretend https://matrix.test/_matrix/client/v3/keys/query @HERE@/tests/data/matrix/keys_query.json
+web pretend https://matrix.test/_matrix/client/v3/keys/device_signing/upload @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/keys/signatures/upload @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/user/* @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/sendToDevice/* @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/rooms/* @HERE@/tests/data/matrix/empty.json
+wait 100
+app chat
+wait 200
+tap 147 232                      # Matrix...
+wait 100
+type @sam:matrix.test\n
+wait 100
+tap 40 220                       # Password
+wait 100
+type pw\n
+wait 100
+tap 32 219                       # Allow the network
+wait 800
+key menu
+wait 100
+tap 110 6                        # Options
+wait 100
+tap 120 25                       # Encryption...
+wait 200
+check mxk_info_$THEME
+tap 40 220                       # Set Up
+wait 100
+check mxk_password_$THEME
+type pw\n
+wait 400
+check mxk_recovery_$THEME
+tap 40 220                       # Done
+wait 100
+# Another of Sam's devices asks to verify this one.
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/verify1.json
+wait 31000
+check mxk_asked_$THEME
+tap 40 220                       # Verify
+wait 300
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/verify2.json
+wait 31000
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/verify3.json
+wait 31000
+check mxk_compare_$THEME
+tap 40 220                       # They Match
+wait 300

@@ -17,6 +17,7 @@ device, which has no operating system (`no_std` with `alloc`); every changed fil
   OS), it uses a source the app gives once with `vodozemac::set_random_source()` (Chat passes the device's
   `pda_random_bytes`). On a PC with no source given, getrandom asks the PC's OS. With no source on the
   device it stops rather than make a weak key. The dehydrated-device nonce comes from the same source.
+  `vodozemac::random_bytes()` hands the same source to the app (Chat's secret storage).
 - **HashMap became BTreeMap** (no HashMap without std): `Account::one_time_keys()` and `fallback_key()`
   return `BTreeMap`; `Curve25519PublicKey` is ordered by its bytes for that.
 - **The HPKE channel was left out** (signing in by QR code, MSC4108: Chat does not do it, and it made keys

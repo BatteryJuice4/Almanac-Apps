@@ -32,6 +32,11 @@ fn source() -> Option<fn(&mut [u8]) -> bool> {
     Some(f)
 }
 
+/// Random bytes from the same source, for the app's own keys and IVs (secret storage).
+pub fn random_bytes(dst: &mut [u8]) {
+    fill(dst);
+}
+
 #[allow(clippy::panic, reason = "keys made without randomness would be worse than stopping")]
 fn fill(dst: &mut [u8]) {
     let ok = match source() {

@@ -232,7 +232,7 @@ mod alloc_prelude {
 mod rng;
 // The Almanac's copy leaves the HPKE channel out and keeps its check code, which ECIES uses.
 mod check_code;
-pub use rng::set_random_source;
+pub use rng::{random_bytes, set_random_source};
 mod cipher;
 mod types;
 mod utilities;

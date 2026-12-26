@@ -6,7 +6,8 @@
 # its first lines say "# themes: both", also in color on the 8-color 2.7" panel (jdi027:
 # the ls044 is black and white), comparing each `check` with
 # tests/ref/. "# device: phone" runs it on the flip phone instead (its keys, no pen;
-# os/docs/phone.md). In the scripts @APPS@ is this repo's apps/ folder, @OS@ the os/ submodule
+# os/docs/phone.md). "# random: repeat" makes the simulator's random numbers the same each run
+# (keys, and what is drawn from them, such as emoji to compare). In the scripts @APPS@ is this repo's apps/ folder, @OS@ the os/ submodule
 # (whose test data some scripts share) and @BUILT@ the folder of built native apps:
 # each apps/NAME.pda with a Cargo.toml is built for the simulator with the Rust SDK
 # (rust/, its cargo-pda) into build/pkg/NAME.pda, with its manifest and icon. --update-refs writes the pictures instead: look
@@ -82,6 +83,7 @@ for name in $names; do
     [ -n "$panel" ] || panel=ls044
     device=$(head -3 "$s" | sed -n 's/^# device: \([a-z0-9]*\).*/\1/p')
     themes="mono"; head -3 "$s" | grep -q "^# themes: both" && themes="mono color"
+    random=""; head -3 "$s" | grep -q "^# random: repeat" && random="--repeat-random"  # keys the same each run
     sed "s#@APPS@#$here/apps#g; s#@OS@#$here/os#g; s#@HERE@#$here#g; s#@BUILT@#$pkg#g" "$s" \
         > "$out/$name.txt"
     for t in $themes; do
@@ -91,7 +93,7 @@ for name in $names; do
             [ "$panel" = ls044 ] && p=jdi027
         fi
         screen="--panel $p"; [ -z "$device" ] || screen="--device $device"  # phone: its keys only
-        if "$sim/pda-sim" --headless --script "$out/$name.txt" $flag $screen \
+        if "$sim/pda-sim" --headless --script "$out/$name.txt" $flag $screen $random \
             --ref-dir "$here/tests/ref" --out-dir "$out" $update \
             --data-dir "$out/data-$name-$t" --clean-data > "$out/$name-$t.log" 2>&1; then
             echo "tests: $name ($t) ok"

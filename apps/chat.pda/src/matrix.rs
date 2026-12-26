@@ -14,11 +14,19 @@
 //! when the last is answered: the members, their devices, Olm sessions with new devices, the
 //! room's key to each, then the line. A sign-in by token from another app shares that app's
 //! device, whose keys Chat does not have: there encrypted rooms stay unreadable.
+//!
+//! Cross-signing and verification (`matrixapi::xsign`, `verify`, `ssss`): Options ▸
+//! Encryption... sets cross-signing up (the password, asked by the server; then a recovery key
+//! to write down), or verifies this device with another of the user's (emoji compared; that
+//! device sends the keys), or with the recovery key. Matrix ▸ Verify Person... compares emoji
+//! with someone in the room shown. A request from elsewhere is asked about as it comes.
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use matrixapi::account::{self, Account};
-use matrixapi::e2ee::{self, Crypto};
+use matrixapi::e2ee::{self, Crypto, Out};
+use matrixapi::verify::{Prompt, EMOJI};
+use matrixapi::{ssss, xsign};
 use matrixapi::{self as mx, State};
 use pda::ctl::{self, style, Kind as Ctl, Rect};
 use pda::dialog::{self, Input};
@@ -41,6 +49,7 @@ const MN_LEAVE: u16 = 102;
 const MN_ACCOUNTS: u16 = 103;
 const MN_ABOUT: u16 = 104;
 const MN_KEYS: u16 = 105;
+const MN_VERIFY: u16 = 106;
 
 const FILE: &str = "matrix.txt";
 /// After a sync that brought nothing (or failed), the next waits this long (ms).
@@ -71,6 +80,15 @@ enum Want {
     Query(String),
     Claim(String),
     Share(String),
+    /// A room event of the crypto's (a verification step) sent: its local request name.
+    RoomSent(Option<String>),
+    /// Setting cross-signing up: first without the password, then with it.
+    Setup(String),
+    SetupAuth,
+    /// Secret storage: the default key, its description, then each secret.
+    SsDefault,
+    SsKey(String),
+    SsSecret { name: String, kid: String, key: [u8; 32] },
     Nothing,
 }
 
@@ -87,6 +105,9 @@ pub struct Matrix {
     /// The rooms in the popup's order (indices into the state's rooms).
     order: Vec<usize>,
     asked: Vec<(i32, Want)>,
+    /// Requests waiting for a free place (an app has four at a time, the sync holding one):
+    /// (method, path, body, what for).
+    later: Vec<(String, String, String, Want)>,
     /// When the next sync may go (millis), after an idle or failed one.
     sync_at: Option<u32>,
     txn: u32,
@@ -94,8 +115,11 @@ pub struct Matrix {
     crypto: Option<Crypto>,
     /// Its own key, for the saved file.
     crypto_key: [u8; 32],
-    /// Encrypted lines waiting for their steps: (room, text).
-    outbox: Vec<(String, String)>,
+    /// Encrypted events waiting for their steps: (room, type, content, local request name);
+    /// a line's text for showing it once sent.
+    outbox: Vec<(String, String, String, Option<String>, String)>,
+    /// Secrets taken from secret storage in this go.
+    ss_taken: u32,
     /// The server was asked whether this device has keys already (before the first upload).
     own_checked: bool,
 }
@@ -153,11 +177,13 @@ impl Matrix {
             room: String::new(),
             order: Vec::new(),
             asked: Vec::new(),
+            later: Vec::new(),
             sync_at: None,
             txn: 0,
             crypto: None,
             crypto_key: [0; 32],
             outbox: Vec::new(),
+            ss_taken: 0,
             own_checked: false,
         }
     }
@@ -226,7 +252,7 @@ impl Matrix {
 
     /// Sends this device's keys if the server is short of them.
     fn upload_keys(&mut self) {
-        if self.asked.iter().any(|a| matches!(a.1, Want::Upload | Want::OwnKeys)) {
+        if self.wants().any(|w| matches!(w, Want::Upload | Want::OwnKeys)) {
             return;
         }
         let Some(c) = self.crypto.as_ref() else { return };
@@ -235,6 +261,11 @@ impl Matrix {
             self.ask("POST", e2ee::QUERY_PATH, &b, Want::OwnKeys);
             return;
         }
+        if c.published() && c.has_identity().is_none() && !self.wants().any(|w| *w == Want::Query(String::new())) {
+            // Our cross-signing identity, once per start (it says whether this device is signed).
+            let b = c.own_query_body();
+            self.ask("POST", e2ee::QUERY_PATH, &b, Want::Query(String::new()));
+        }
         let Some(body) = self.crypto.as_mut().and_then(|c| c.upload_body()) else { return };
         self.save_crypto(); // the new keys, before the server has them
         self.ask("POST", e2ee::UPLOAD_PATH, &body, Want::Upload);
@@ -242,10 +273,10 @@ impl Matrix {
 
     /// The next step for the first encrypted line waiting, or the line itself.
     fn send_step(&mut self) {
-        if self.asked.iter().any(|a| matches!(a.1, Want::Members(_) | Want::Query(_) | Want::Claim(_) | Want::Share(_))) {
+        if self.wants().any(|w| matches!(w, Want::Members(_) | Want::Query(_) | Want::Claim(_) | Want::Share(_))) {
             return;
         }
-        let Some((room, text)) = self.outbox.first().cloned() else { return };
+        let Some((room, kind, content, local, text)) = self.outbox.first().cloned() else { return };
         let Some(c) = self.crypto.as_mut() else {
             self.outbox.clear();
             return;
@@ -270,14 +301,113 @@ impl Matrix {
             return;
         }
         self.outbox.remove(0);
-        let Some(content) = c.encrypt(&room, "m.room.message", &mx::message_body(&text)) else {
+        let Some(content) = c.encrypt(&room, &kind, &content) else {
             return say("The line could not be encrypted.");
         };
         self.save_crypto(); // before it goes: the room key's count must not go back
         self.txn += 1;
         let path = e2ee::send_encrypted_path(&room, &format!("almanac{}-{}", pda::time::millis(), self.txn));
-        self.ask("PUT", &path, &content, Want::Sent { room, text });
+        let want = if kind == "m.room.message" && local.is_none() { Want::Sent { room, text } } else { Want::RoomSent(local) };
+        self.ask("PUT", &path, &content, want);
         self.send_step();
+    }
+
+    /// Sends what the crypto queued (verification steps, secrets, signatures), asks about
+    /// people a verification needs, and shows what a verification asks of the user.
+    fn crypto_tick(&mut self) {
+        self.crypto_sends();
+        let query = self.crypto.as_ref().and_then(|c| c.users_query_body());
+        if let Some(q) = query {
+            if !self.wants().any(|w| *w == Want::Query(String::new())) {
+                self.ask("POST", e2ee::QUERY_PATH, &q, Want::Query(String::new()));
+            }
+        }
+        while let Some(p) = self.crypto.as_mut().and_then(|c| c.next_prompt()) {
+            self.prompt(p);
+        }
+    }
+
+    /// Sends what the crypto queued.
+    fn crypto_sends(&mut self) {
+        let outs = self.crypto.as_mut().map(|c| c.take_out()).unwrap_or_default();
+        for o in outs {
+            self.txn += 1;
+            let txn = format!("almanac{}-{}", pda::time::millis(), self.txn);
+            match o {
+                Out::ToDevice { kind, body } => {
+                    self.ask("PUT", &format!("/_matrix/client/v3/sendToDevice/{}/{}", mx::encode(&kind), mx::encode(&txn)), &body, Want::Nothing);
+                }
+                Out::Room { room, kind, content, local } => {
+                    let encrypted = self.state.as_ref().and_then(|s| s.room(&room)).is_some_and(|r| r.encrypted);
+                    if encrypted {
+                        self.outbox.push((room, kind, content, local, String::new()));
+                        self.send_step();
+                    } else {
+                        self.ask("PUT", &mx::send_event_path(&room, &kind, &txn), &content, Want::RoomSent(local));
+                    }
+                }
+                Out::Signatures(body) => {
+                    self.ask("POST", xsign::SIGNATURES_PATH, &body, Want::Nothing);
+                }
+            }
+        }
+        self.save_crypto();
+    }
+
+    /// What a verification asks of the user.
+    fn prompt(&mut self, p: Prompt) {
+        let name = |who: &str| self.state.as_ref().map_or(who.to_string(), |s| s.rooms.iter().find_map(|r| r.names.get(who).filter(|n| !n.is_empty()).cloned()).unwrap_or_else(|| who.to_string()));
+        match p {
+            Prompt::Asked { id, who, device, own } => {
+                let q = if own {
+                    format!("Another of your devices ({}) asks to verify this one. Did you start this there?", device)
+                } else {
+                    format!("{} asks to verify you, comparing emoji.", name(&who))
+                };
+                let yes = pda::alert(AlertKind::Confirm, "Verification", &q, "Verify|Not Now") == Some(0);
+                if let Some(c) = self.crypto.as_mut() {
+                    if yes {
+                        c.accept(&id);
+                    } else {
+                        c.cancel(&id, false);
+                    }
+                }
+            }
+            Prompt::Compare { id, who, emoji, numbers } => {
+                let words: Vec<&str> = emoji.iter().map(|&i| EMOJI[i as usize]).collect();
+                let other = if who == self.crypto.as_ref().map_or("", |c| c.user()) { "your other device".to_string() } else { name(&who) };
+                let q = format!(
+                    "Does {} show these?
+
+{}
+
+or the numbers {} {} {}",
+                    other,
+                    words.join(", "),
+                    numbers.0,
+                    numbers.1,
+                    numbers.2
+                );
+                let a = pda::alert(AlertKind::Confirm, "Compare", &q, "They Match|They Differ|Stop");
+                if let Some(c) = self.crypto.as_mut() {
+                    match a {
+                        Some(0) => c.confirm(&id),
+                        Some(1) => c.cancel(&id, true),
+                        _ => c.cancel(&id, false),
+                    }
+                }
+            }
+            Prompt::Finished { who, ok, why, .. } => {
+                let own = who == self.crypto.as_ref().map_or("", |c| c.user());
+                if ok {
+                    say(if own { "Verified: this device and your other one trust each other." } else { "Verified." });
+                } else {
+                    say(&format!("Verification stopped: {}", why));
+                }
+                self.refresh(false);
+            }
+        }
+        self.crypto_sends();
     }
 
     fn save(&self) {
@@ -295,6 +425,7 @@ impl Matrix {
         for (id, _) in self.asked.drain(..) {
             net::close(id);
         }
+        self.later.clear();
         self.shown = false;
         self.sync_at = None;
     }
@@ -315,6 +446,11 @@ impl Matrix {
 
     fn server(&self) -> String {
         self.accounts.get(self.cur).map(|a| a.server.clone()).unwrap_or_default()
+    }
+
+    /// What is asked or waiting to be asked.
+    fn wants(&self) -> impl Iterator<Item = &Want> {
+        self.asked.iter().map(|a| &a.1).chain(self.later.iter().map(|l| &l.3))
     }
 
     /// A request to the homeserver (or to `server` with `token` while signing in).
@@ -342,6 +478,11 @@ impl Matrix {
                 self.asked.push((id, want));
                 true
             }
+            Err(pda::Error::Limit) => {
+                // All places taken: it goes when one is free.
+                self.later.push((method.to_string(), path.to_string(), body.to_string(), want));
+                true
+            }
             Err(pda::Error::Denied) => {
                 pda::alert(AlertKind::Error, "Matrix", "Chat is not allowed to use the network. Allow it from the launcher: hold its icon, then Info.", "OK");
                 false
@@ -354,7 +495,7 @@ impl Matrix {
     }
 
     fn sync(&mut self) {
-        if !self.shown || self.asked.iter().any(|a| a.1 == Want::Sync) {
+        if !self.shown || self.wants().any(|w| *w == Want::Sync) {
             return;
         }
         let since = self.state.as_ref().map(|s| s.next_batch.clone()).filter(|b| !b.is_empty());
@@ -494,6 +635,7 @@ impl Matrix {
             ("Matrix", MN_OLDER, "Older Messages", Some('O')),
             ("Matrix", MN_JOIN, "Join a Room...", Some('J')),
             ("Matrix", MN_LEAVE, "Leave Room...", None),
+            ("Matrix", MN_VERIFY, "Verify Person...", None),
             ("Matrix", MN_ACCOUNTS, "Accounts", None),
             ("Options", MN_KEYS, "Encryption...", None),
             ("Options", MN_ABOUT, "About Chat", None),
@@ -625,7 +767,7 @@ impl Matrix {
             if self.crypto.is_none() {
                 return say("This room is encrypted, and this sign-in has no keys of Chat's own: it can't send here.");
             }
-            self.outbox.push((self.room.clone(), text.to_string()));
+            self.outbox.push((self.room.clone(), "m.room.message".into(), mx::message_body(text), None, text.to_string()));
             let _ = ctl::set_text(F_SAY, "");
             ctl::draw(F_SAY);
             return self.send_step();
@@ -679,9 +821,10 @@ impl Matrix {
             MN_LEAVE => self.leave_room(),
             MN_ACCOUNTS => return true,
             MN_ABOUT => {
-                pda::alert(AlertKind::Info, "About Chat", "Chat 1.6\nMatrix: rooms, invitations, older lines and writing, encrypted rooms too (with vodozemac, Apache-2.0). Chat asks the server only while a Matrix account is shown.", "OK");
+                pda::alert(AlertKind::Info, "About Chat", "Chat 1.7\nMatrix: rooms, invitations, older lines and writing, encrypted rooms too (with vodozemac, Apache-2.0), cross-signing and verifying by emoji. Chat asks the server only while a Matrix account is shown.", "OK");
             }
             MN_KEYS => self.keys_info(),
+            MN_VERIFY => self.verify_person(),
             _ => {}
         }
         false
@@ -694,13 +837,117 @@ impl Matrix {
             pda::alert(AlertKind::Info, "Encryption", t, "OK");
             return;
         };
+        let state = match (c.has_identity(), c.own_trusted(), c.this_device_signed()) {
+            (None, _, _) => "Cross-signing: not known yet (try again in a moment).",
+            (Some(false), _, _) => "Cross-signing is not set up: other apps can't tell this device is yours. Set Up asks for your password and gives you a recovery key.",
+            (Some(true), true, true) => "Verified: this device is signed as yours.",
+            (Some(true), true, false) => "Your identity is trusted here; this device is being signed.",
+            (Some(true), false, _) => "Not verified yet: verify this device with another of yours, or with your recovery key.",
+        };
+        let mut t = format!("{}\n\nThis device: {}\nIts key: {}", state, c.device(), c.fingerprint());
+        if c.waiting() > 0 {
+            t.push_str(&format!("\nLines waiting for their key: {}.", c.waiting()));
+        }
+        match (c.has_identity(), c.own_trusted()) {
+            (Some(false), _) => {
+                if pda::alert(AlertKind::Info, "Encryption", &t, "Set Up|Close") == Some(0) {
+                    self.setup_cross_signing();
+                }
+            }
+            (Some(true), false) => match pda::alert(AlertKind::Info, "Encryption", &t, "Verify|Recovery Key|Close") {
+                Some(0) => {
+                    if let Some(c) = self.crypto.as_mut() {
+                        c.set_now(utc_ms());
+                        c.verify_own();
+                    }
+                    self.crypto_tick();
+                    say("Accept on your other device, then compare the emoji.");
+                }
+                Some(1) => {
+                    self.ss_taken = 0;
+                    let me = self.crypto.as_ref().map(|c| c.user().to_string()).unwrap_or_default();
+                    self.ask("GET", &ssss::account_data_path(&me, ssss::DEFAULT_KEY), "", Want::SsDefault);
+                }
+                _ => {}
+            },
+            _ => {
+                pda::alert(AlertKind::Info, "Encryption", &t, "OK");
+            }
+        }
+    }
+
+    /// Sets cross-signing up: the server asks for the password (user-interactive auth).
+    fn setup_cross_signing(&mut self) {
+        let Some(pw) = dialog::prompt("Set Up", "Your password:", "", Input::Password, 200) else { return };
+        let Some(body) = self.crypto.as_mut().map(|c| c.setup_body(None)) else { return };
+        dialog::status(Some("Setting up..."), 0); // before: the answer may come at once
+        if !self.ask("POST", xsign::DEVICE_SIGNING_PATH, &body, Want::Setup(pw)) {
+            dialog::status(None, 0);
+        }
+    }
+
+    /// Cross-signing set up: this device signed, then secret storage with a new recovery key.
+    fn set_up(&mut self) {
+        dialog::status(None, 0);
+        let Some(c) = self.crypto.as_mut() else { return };
+        c.setup_done();
+        let mut key = [0u8; 32];
+        if !fill_random(&mut key) {
+            return say("No random numbers for the recovery key.");
+        }
+        let bodies = c.secret_storage_bodies(&key);
+        let me = c.user().to_string();
+        for (kind, content) in bodies {
+            self.ask("PUT", &ssss::account_data_path(&me, &kind), &content, Want::Nothing);
+        }
+        self.crypto_sends();
         let t = format!(
-            "This device: {}\nIts key: {}\n\nOther apps list it under your sessions; the key should match. Lines waiting for their key: {}.\n\nNot checked yet: other people's devices are trusted as first seen.",
-            c.device(),
-            c.fingerprint(),
-            c.waiting()
+            "Cross-signing is set up. Write down this recovery key and keep it safe: with it any new device of yours can be verified.\n\n{}",
+            ssss::recovery_key(&key)
         );
-        pda::alert(AlertKind::Info, "Encryption", &t, "OK");
+        pda::alert(AlertKind::Info, "Recovery Key", &t, "Done");
+    }
+
+    /// The recovery key (or passphrase) typed in, for secret storage's key `info`.
+    fn recovery(&mut self, info: ssss::KeyInfo) {
+        let Some(t) = dialog::prompt("Recovery Key", "Your recovery key (or its passphrase):", "", Input::Password, 200) else { return };
+        let key = match ssss::parse_recovery_key(&t) {
+            Some(k) => Some(k),
+            None => info.passphrase.as_ref().map(|(salt, rounds, _)| {
+                dialog::status(Some("Working it out: this can take a minute..."), 0);
+                let k = ssss::passphrase_key(&t, salt, *rounds);
+                dialog::status(None, 0);
+                k
+            }),
+        };
+        let Some(key) = key.filter(|k| info.check(k)) else {
+            return say("That is not this account's recovery key.");
+        };
+        let me = self.crypto.as_ref().map(|c| c.user().to_string()).unwrap_or_default();
+        for name in [ssss::MASTER, ssss::SELF_SIGNING, ssss::USER_SIGNING] {
+            self.ask("GET", &ssss::account_data_path(&me, name), "", Want::SsSecret { name: name.into(), kid: info.id.clone(), key });
+        }
+    }
+
+    /// Verifies someone in the room shown.
+    fn verify_person(&mut self) {
+        let Some(r) = self.state.as_ref().and_then(|s| s.room(&self.room)).cloned() else { return };
+        if self.crypto.is_none() {
+            return say("This sign-in has no encryption keys of Chat's own: it can't verify.");
+        }
+        let me = self.crypto.as_ref().map(|c| c.user().to_string()).unwrap_or_default();
+        let guess = if r.heroes.len() == 1 { r.heroes[0].clone() } else { String::new() };
+        let Some(who) = dialog::prompt("Verify Person", "Matrix ID of someone in this room:", &guess, Input::Text, 120) else { return };
+        let who = who.trim().to_string();
+        if mx::split_id(&who).is_none() || who == me {
+            return say("Give someone else's Matrix ID, such as @sam:matrix.org.");
+        }
+        if let Some(c) = self.crypto.as_mut() {
+            c.set_now(utc_ms());
+            c.verify_user(&r.id, &who);
+        }
+        self.crypto_tick();
+        say("Asked: they accept in their app, then you both compare emoji.");
     }
 
     /// A control while Matrix is shown; true: back to the accounts.
@@ -730,8 +977,12 @@ impl Matrix {
         let (_, want) = self.asked.remove(k);
         let a = net::answer(id);
         net::close(id);
+        if !self.later.is_empty() {
+            let (m, p, b, w) = self.later.remove(0);
+            self.ask(&m, &p, &b, w);
+        }
         // A key upload that fails on the way goes again after the next sync.
-        let quiet = matches!(want, Want::Nothing | Want::Upload | Want::OwnKeys);
+        let quiet = matches!(want, Want::Nothing | Want::Upload | Want::OwnKeys | Want::RoomSent(_));
         let a = match (result, a) {
             (Ok(_), Ok(a)) => a,
             (Err(e), _) => {
@@ -758,6 +1009,28 @@ impl Matrix {
             let found = if good { mx::base_from_well_known(&a.body) } else { None };
             let server = found.unwrap_or_else(|| format!("https://{}", mx::split_id(&user).map_or("", |(_, s)| s)));
             self.sign_in(user, server, login);
+            return Some(());
+        }
+        if let Want::Setup(pw) = &want {
+            if a.status == 401 {
+                let me = self.crypto.as_ref().map(|c| c.user().to_string()).unwrap_or_default();
+                let Some(session) = xsign::parse_uia(&a.body) else {
+                    dialog::status(None, 0);
+                    say("This server wants another way of signing in for this: set cross-signing up in another Matrix app.");
+                    return Some(());
+                };
+                let body = self.crypto.as_mut().map(|c| c.setup_body(Some(&xsign::password_auth(&me, pw, &session)))).unwrap_or_default();
+                self.ask("POST", xsign::DEVICE_SIGNING_PATH, &body, Want::SetupAuth);
+                return Some(());
+            }
+        }
+        if want == Want::SetupAuth && a.status == 401 {
+            dialog::status(None, 0);
+            say("The server did not take the password.");
+            return Some(());
+        }
+        if want == Want::SsDefault && a.status == 404 {
+            say("This account has no recovery key: verify with another device instead.");
             return Some(());
         }
         if !good {
@@ -859,6 +1132,9 @@ impl Matrix {
                 self.upload_keys(); // more, if the server can hold more
             }
             Want::OwnKeys => {
+                if let Some(c) = self.crypto.as_mut() {
+                    c.take_query(&a.body); // our identity too
+                }
                 if self.crypto.as_ref().is_some_and(|c| c.device_taken(&a.body)) {
                     self.no_crypto("This sign-in shares another app's device, which has its own encryption keys: encrypted rooms can't be read here. Sign in with a password to have them.");
                 } else {
@@ -878,6 +1154,7 @@ impl Matrix {
                 }
                 self.save_crypto();
                 self.send_step();
+                self.crypto_tick();
             }
             Want::Claim(room) => {
                 // Devices with no one-time key to be had go without this line's key.
@@ -888,6 +1165,41 @@ impl Matrix {
                 self.send_step();
             }
             Want::Share(_) => self.send_step(),
+            Want::RoomSent(local) => {
+                let event = mastoapi::json::J::new(&a.body).get("event_id").text();
+                if let (Some(l), Some(c)) = (local, self.crypto.as_mut()) {
+                    c.room_request_sent(&l, &event);
+                }
+            }
+            Want::Setup(_) | Want::SetupAuth => self.set_up(),
+            Want::SsDefault => {
+                let id = ssss::parse_default_key(&a.body);
+                let me = self.crypto.as_ref().map(|c| c.user().to_string()).unwrap_or_default();
+                if id.is_empty() {
+                    say("This account has no recovery key: verify with another device instead.");
+                } else {
+                    self.ask("GET", &ssss::account_data_path(&me, &ssss::key_type(&id)), "", Want::SsKey(id));
+                }
+            }
+            Want::SsKey(id) => match ssss::KeyInfo::parse(&id, &a.body) {
+                Some(info) => self.recovery(info),
+                None => say("This account's recovery key is of a kind Chat does not know."),
+            },
+            Want::SsSecret { name, kid, key } => {
+                let secret = ssss::parse_secret(&a.body, &kid).and_then(|s| ssss::decrypt(&key, &name, &s));
+                let ok = match (secret, self.crypto.as_mut()) {
+                    (Some(s), Some(c)) => c.take_secret(&name, &String::from_utf8_lossy(&s)),
+                    _ => false,
+                };
+                if ok {
+                    self.ss_taken += 1;
+                }
+                self.crypto_sends();
+                if self.ss_taken == 3 || (ok && name == ssss::USER_SIGNING && self.ss_taken >= 2) {
+                    self.ss_taken = 0;
+                    say("Verified: this device is signed as yours.");
+                }
+            }
             Want::WellKnown { .. } | Want::Nothing => {}
         }
         Some(())
@@ -912,12 +1224,15 @@ impl Matrix {
         if let Some(c) = self.crypto.as_mut() {
             c.new_room_key(&room);
         }
-        self.outbox.retain(|(r, _)| *r != room);
+        self.outbox.retain(|o| o.0 != room);
         say("The encrypted line could not be sent.");
     }
 
     fn synced(&mut self, body: &[u8]) {
         let first = self.state.as_ref().is_some_and(|s| s.next_batch.is_empty());
+        if let Some(c) = self.crypto.as_mut() {
+            c.set_now(utc_ms());
+        }
         let crypto = self.crypto.as_mut();
         let Some(news) = self.state.as_mut().and_then(|s| s.apply_sync_with(body, crypto)) else {
             self.sync_at = Some(pda::time::millis().wrapping_add(IDLE_WAIT));
@@ -928,6 +1243,7 @@ impl Matrix {
         }
         self.save_crypto();
         self.upload_keys();
+        self.crypto_tick();
         if (news.mentions > 0 || news.invites > 0) && pda::settings::int("sound") == 0 {
             pda::sound(Sound::Message);
         }

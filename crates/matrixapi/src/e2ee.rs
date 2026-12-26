@@ -13,9 +13,11 @@
 //!   sessions to those without one (`POST /keys/claim`), the room's key to each
 //!   (`PUT /sendToDevice/m.room.encrypted/<txn>`), then the line itself, Megolm-encrypted
 //!
-//! Trust: no verification yet (no cross-signing, no emoji check). A device's keys are taken
-//! the first time they are seen, its signature checked, and a later change refused (the
-//! device is left out). Room keys are sent to every device of every member.
+//! Trust (`xsign.rs`, `verify.rs`): a device's keys are taken the first time they are seen, its
+//! signature checked, and a later change refused (the device is left out). Cross-signing says
+//! which devices their owners signed; a person is trusted once verified here (emoji or
+//! numbers compared) or signed by our user-signing key. Room keys still go to every device of
+//! every member; lines from a trusted person's unverified device are marked.
 use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -28,6 +30,8 @@ use vodozemac::megolm::{
 use vodozemac::olm::{Account, AccountPickle, OlmMessage, Session, SessionConfig as OlmConfig, SessionPickle};
 use vodozemac::{base64_decode, base64_encode, Curve25519PublicKey, Ed25519PublicKey, Ed25519Signature};
 
+use crate::verify::Verif;
+use crate::xsign::{Ident, Xs};
 use crate::{encode, quote};
 
 pub use vodozemac::set_random_source;
@@ -77,17 +81,35 @@ pub enum Unread {
 }
 
 /// Another device, from `keys/query`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Device {
     pub user: String,
     pub id: String,
     pub curve: String,
     pub ed: String,
+    /// Signed by its owner's self-signing key (a cross-signed device).
+    pub signed: bool,
+    /// Verified here (emoji or numbers compared with it).
+    pub verified: bool,
+    /// Its keys as canonical JSON without signatures (to sign it).
+    pub json: String,
 }
 
-struct OlmS {
-    curve: String,
-    s: Session,
+/// What Chat must send for the crypto (verification, secrets, signatures).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Out {
+    /// `PUT /sendToDevice/<kind>/<txn>` with this body.
+    ToDevice { kind: String, body: String },
+    /// A room event (encrypted first if the room is). `local` names a verification request
+    /// whose event id Chat reports back ([`Crypto::room_request_sent`]).
+    Room { room: String, kind: String, content: String, local: Option<String> },
+    /// `POST /keys/signatures/upload` with this body.
+    Signatures(String),
+}
+
+pub(crate) struct OlmS {
+    pub(crate) curve: String,
+    pub(crate) s: Session,
 }
 
 struct InS {
@@ -107,22 +129,40 @@ struct OutS {
 }
 
 pub struct Crypto {
-    me: String,
-    device: String,
-    account: Account,
+    pub(crate) me: String,
+    pub(crate) device: String,
+    pub(crate) account: Account,
     /// The device keys are on the server.
     published: bool,
     /// The server's count of our unused one-time keys (None: not told yet).
     otk_count: Option<u32>,
     /// The server has no unused fallback key of ours.
     need_fallback: bool,
-    olm: Vec<OlmS>,
+    pub(crate) olm: Vec<OlmS>,
     inbound: Vec<InS>,
     outbound: Vec<OutS>,
     /// Known devices by user.
-    devices: BTreeMap<String, Vec<Device>>,
+    pub(crate) devices: BTreeMap<String, Vec<Device>>,
     /// Users whose device lists must be asked for again.
-    stale: Vec<String>,
+    pub(crate) stale: Vec<String>,
+    /// Users to ask about now (a verification with someone not known yet).
+    pub(crate) need_users: Vec<String>,
+    /// Cross-signing identities by user (one with an empty master: the user has none).
+    pub(crate) ids: BTreeMap<String, Ident>,
+    /// Our own cross-signing private keys, those we have.
+    pub(crate) xs: Xs,
+    /// Our device is signed by our self-signing key (as the server has it).
+    pub(crate) self_signed: bool,
+    /// Verifications under way.
+    pub(crate) verifs: Vec<Verif>,
+    /// Secrets asked of our other devices: (request id, name).
+    pub(crate) asked_secrets: Vec<(String, String)>,
+    /// What to send.
+    pub(crate) out: Vec<Out>,
+    /// The time (ms since 1970), for verification requests' age.
+    pub(crate) now_ms: u64,
+    /// A counter for ids made here.
+    pub(crate) serial: u32,
     /// Members by room.
     members: BTreeMap<String, Vec<String>>,
     /// Lines waiting for their key: (room, event as JSON).
@@ -132,7 +172,7 @@ pub struct Crypto {
     /// Room keys that came in the last to-device events.
     new_keys: u32,
     /// Changed since [`Crypto::take_dirty`]: to be saved.
-    dirty: bool,
+    pub(crate) dirty: bool,
     /// Devices (Curve25519 keys) a claim gave no one-time key for: not asked again until their
     /// user's devices are asked for again.
     tried: Vec<String>,
@@ -160,6 +200,15 @@ impl Crypto {
             outbound: Vec::new(),
             devices: BTreeMap::new(),
             stale: Vec::new(),
+            need_users: Vec::new(),
+            ids: BTreeMap::new(),
+            xs: Xs::default(),
+            self_signed: false,
+            verifs: Vec::new(),
+            asked_secrets: Vec::new(),
+            out: Vec::new(),
+            now_ms: 0,
+            serial: 0,
             members: BTreeMap::new(),
             waiting: Vec::new(),
             seen: Vec::new(),
@@ -210,8 +259,9 @@ impl Crypto {
         )
     }
 
-    fn device_keys_json(&self) -> String {
-        let unsigned = format!(
+    /// Our device's keys as canonical JSON, unsigned (what each signature is over).
+    pub(crate) fn device_keys_unsigned(&self) -> String {
+        format!(
             "{{\"algorithms\":[{},{}],\"device_id\":{},\"keys\":{{{}:{},{}:{}}},\"user_id\":{}}}",
             quote(OLM),
             quote(MEGOLM),
@@ -221,7 +271,11 @@ impl Crypto {
             quote(&format!("ed25519:{}", self.device)),
             quote(&self.ed_key()),
             quote(&self.me)
-        );
+        )
+    }
+
+    fn device_keys_json(&self) -> String {
+        let unsigned = self.device_keys_unsigned();
         let sig = self.signed(&unsigned);
         format!("{},\"signatures\":{}}}", &unsigned[..unsigned.len() - 1], sig)
     }
@@ -333,7 +387,9 @@ impl Crypto {
         }
         let mut took = Took::default();
         for e in j.get("to_device").get("events").items() {
-            if e.get("type").text() != "m.room.encrypted" {
+            let kind = e.get("type").text();
+            if kind != "m.room.encrypted" {
+                self.plain_to_device(&kind, &e);
                 continue;
             }
             match self.olm_decrypt(&e) {
@@ -381,7 +437,9 @@ impl Crypto {
         if p.get("recipient").text() != self.me || p.get("recipient_keys").get("ed25519").text() != self.ed_key() || p.get("sender").text() != sender {
             return None;
         }
-        if p.get("type").text() != "m.room_key" {
+        let kind = p.get("type").text();
+        if kind != "m.room_key" {
+            self.olm_to_device(&kind, &sender, &their_curve, &p);
             return Some(0);
         }
         let k = p.get("content");
@@ -443,7 +501,7 @@ impl Crypto {
                 return Err(Unread::Bad);
             }
         } else {
-            self.seen.push((id, d.message_index, event_id));
+            self.seen.push((id.clone(), d.message_index, event_id));
             if self.seen.len() > 2000 {
                 self.seen.drain(..500);
             }
@@ -454,8 +512,11 @@ impl Crypto {
         }
         let content = p.get("content");
         let content = if content.is_object() { core::str::from_utf8(raw(&content)).unwrap_or("{}") } else { "{}" };
+        let sender_key = self.inbound.iter().find(|s| s.room == room && s.id == id).map(|s| s.sender_key.clone()).unwrap_or_default();
+        let unsure = self.unsure(&e.get("sender").text(), &sender_key);
         let mut out = format!(
-            "{{\"type\":{},\"content\":{},\"sender\":{},\"event_id\":{},\"origin_server_ts\":{}",
+            "{{\"almanac_unsure\":{},\"type\":{},\"content\":{},\"sender\":{},\"event_id\":{},\"origin_server_ts\":{}",
+            unsure,
             quote(&p.get("type").text()),
             content,
             quote(&e.get("sender").text()),
@@ -545,12 +606,16 @@ impl Crypto {
         Some(format!("{{\"device_keys\":{{{}}}}}", v.join(",")))
     }
 
-    /// Takes in `keys/query`'s answer: each device's keys, signed by itself. A device seen
+    /// Takes in `keys/query`'s answer: each device's keys, signed by itself (and by its owner's
+    /// self-signing key, when cross-signed), and the users' cross-signing keys. A device seen
     /// before whose keys changed is left out.
     pub fn take_query(&mut self, body: &[u8]) {
         self.dirty = true;
         let j = J::new(body);
+        self.take_identities(&j);
         for (user, devs) in j.get("device_keys").members() {
+            self.need_users.retain(|u| *u != user);
+            let ssk = self.ids.get(&user).map(|i| i.ssk.clone()).unwrap_or_default();
             let old = self.devices.remove(&user).unwrap_or_default();
             let mut list = Vec::new();
             for (id, d) in devs.members() {
@@ -566,10 +631,15 @@ impl Crypto {
                 if old.iter().any(|o| o.id == id && (o.curve != curve || o.ed != ed)) {
                     continue;
                 }
+                let json = canonical(&d, &["signatures", "unsigned"]);
+                let ssk_sig = d.get("signatures").get(&user).get(&format!("ed25519:{}", ssk)).text();
+                let signed = !ssk.is_empty() && verify(&ssk, &json, &ssk_sig);
                 if user == self.me && id == self.device {
+                    self.self_signed = signed && ed == self.ed_key();
                     continue;
                 }
-                list.push(Device { user: user.clone(), id, curve, ed });
+                let verified = old.iter().any(|o| o.id == id && o.verified);
+                list.push(Device { user: user.clone(), id, curve, ed, signed, verified, json });
             }
             self.stale.retain(|x| *x != user);
             self.tried.retain(|t| !list.iter().any(|d| d.curve == *t));
@@ -581,7 +651,7 @@ impl Crypto {
         self.devices.get(user).map_or(&[], |v| v.as_slice())
     }
 
-    fn room_devices(&self, room: &str) -> Vec<Device> {
+    pub(crate) fn room_devices(&self, room: &str) -> Vec<Device> {
         self.people(room).iter().flat_map(|u| self.devices_of(u).iter().cloned()).collect()
     }
 
@@ -688,7 +758,7 @@ impl Crypto {
     }
 
     /// A to-device event's content, Olm-encrypted for one device (None without a session).
-    fn olm_encrypt(&mut self, d: &Device, kind: &str, content: &str) -> Option<String> {
+    pub(crate) fn olm_encrypt(&mut self, d: &Device, kind: &str, content: &str) -> Option<String> {
         let plain = format!(
             "{{\"type\":{},\"content\":{},\"sender\":{},\"sender_device\":{},\"keys\":{{\"ed25519\":{}}},\"recipient\":{},\"recipient_keys\":{{\"ed25519\":{}}}}}",
             quote(kind),
@@ -763,8 +833,10 @@ impl Crypto {
             }
         }
         for d in self.devices.values().flatten() {
-            line(&mut out, &["dev", &d.user, &d.id, &d.curve, &d.ed]);
+            let json = base64_encode(&d.json);
+            line(&mut out, &["dev", &d.user, &d.id, &d.curve, &d.ed, if d.signed { "1" } else { "0" }, if d.verified { "1" } else { "0" }, if json.is_empty() { "-" } else { &json }]);
         }
+        self.save_xsign(&mut out, key);
         for (room, ev) in &self.waiting {
             line(&mut out, &["wait", room, &base64_encode(ev)]);
         }
@@ -821,7 +893,24 @@ impl Crypto {
                 }
                 ("dev", 5) => {
                     let c = c.as_mut()?;
-                    c.devices.entry(p[1].to_string()).or_default().push(Device { user: p[1].into(), id: p[2].into(), curve: p[3].into(), ed: p[4].into() });
+                    c.devices.entry(p[1].to_string()).or_default().push(Device { user: p[1].into(), id: p[2].into(), curve: p[3].into(), ed: p[4].into(), ..Default::default() });
+                }
+                ("dev", 8) => {
+                    let c = c.as_mut()?;
+                    let json = base64_decode(p[7]).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+                    c.devices.entry(p[1].to_string()).or_default().push(Device {
+                        user: p[1].into(),
+                        id: p[2].into(),
+                        curve: p[3].into(),
+                        ed: p[4].into(),
+                        signed: p[5] == "1",
+                        verified: p[6] == "1",
+                        json,
+                    });
+                }
+                ("id", _) | ("xs", _) | ("selfsigned", _) => {
+                    let c = c.as_mut()?;
+                    c.load_xsign(&p, key);
                 }
                 ("wait", 3) => {
                     let c = c.as_mut()?;

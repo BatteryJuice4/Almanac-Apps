@@ -26,10 +26,17 @@ extern crate std;
 
 pub mod account;
 pub mod e2ee;
+pub mod ssss;
+pub mod verify;
+pub mod xsign;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod e2ee_tests;
+#[cfg(test)]
+mod ssss_tests;
+#[cfg(test)]
+mod xsign_tests;
 
 use alloc::collections::BTreeMap;
 use alloc::format;
@@ -134,6 +141,11 @@ pub fn send_path(room: &str, txn: &str) -> String {
     format!("/_matrix/client/v3/rooms/{}/send/m.room.message/{}", encode(room), encode(txn))
 }
 
+/// Any room event of type `kind`.
+pub fn send_event_path(room: &str, kind: &str, txn: &str) -> String {
+    format!("/_matrix/client/v3/rooms/{}/send/{}/{}", encode(room), encode(kind), encode(txn))
+}
+
 pub fn messages_path(room: &str, from: &str) -> String {
     format!("/_matrix/client/v3/rooms/{}/messages?dir=b&limit=30&from={}", encode(room), encode(from))
 }
@@ -194,6 +206,8 @@ pub struct Line {
     pub text: String,
     /// Names the user (their name or ID in the text).
     pub mention: bool,
+    /// Encrypted, from a device its trusted sender has not verified (or not theirs at all).
+    pub unsure: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -301,11 +315,17 @@ fn read_all(room: &str, events: &[J], mut crypto: Option<&mut e2ee::Crypto>) -> 
         .iter()
         .map(|e| {
             if e.get("type").text() != "m.room.encrypted" {
+                if let Some(c) = crypto.as_deref_mut() {
+                    c.room_event(room, e);
+                }
                 return Read::Plain;
             }
             let Some(c) = crypto.as_deref_mut() else { return Read::Sealed };
             match c.decrypt(room, e) {
-                Ok(s) => Read::Read(s),
+                Ok(s) => {
+                    c.room_event(room, &J::new(s.as_bytes()));
+                    Read::Read(s)
+                }
                 Err(e2ee::Unread::NoKey) => {
                     c.wait(room, e);
                     Read::Waiting
@@ -332,6 +352,9 @@ fn line_of(room: &Room, e: &J, me: &str, my_name: &str) -> Option<Line> {
     let ts = e.get("origin_server_ts").literal().parse::<u64>().unwrap_or(0);
     let id = e.get("event_id").text();
     let (what, text) = match kind.as_str() {
+        "m.room.message" if c.get("msgtype").text() == "m.key.verification.request" => {
+            (What::Info, format!("{} asked {} to verify", room.who(&sender), room.who(&c.get("to").text())))
+        }
         "m.room.message" => {
             if !c.get("m.relates_to").get("rel_type").text().is_empty() && c.get("m.new_content").is_object() {
                 return None; // an edit: the original is shown
@@ -367,13 +390,14 @@ fn line_of(room: &Room, e: &J, me: &str, my_name: &str) -> Option<Line> {
         _ => return None,
     };
     if e.get("unsigned").get("redacted_because").is_object() {
-        return Some(Line { id, sender, ts, what: What::Info, text: "(deleted)".into(), mention: false });
+        return Some(Line { id, sender, ts, what: What::Info, text: "(deleted)".into(), mention: false, unsure: false });
     }
     let low = text.to_lowercase();
     let mention = sender != me
         && matches!(what, What::Said | What::Did)
         && ((!my_name.is_empty() && low.contains(&my_name.to_lowercase())) || (!me.is_empty() && low.contains(&me.to_lowercase())));
-    Some(Line { id, sender, ts, what, text, mention })
+    let unsure = e.get("almanac_unsure").truth();
+    Some(Line { id, sender, ts, what, text, mention, unsure })
 }
 
 /// The account's rooms and where the sync is.
@@ -548,7 +572,7 @@ impl State {
             Some(t) => (What::Did, t.to_string()),
             None => (What::Said, text.to_string()),
         };
-        room.add(alloc::vec![Line { id: event_id.to_string(), sender: me, ts, what, text, mention: false }], false);
+        room.add(alloc::vec![Line { id: event_id.to_string(), sender: me, ts, what, text, mention: false, unsure: false }], false);
     }
 
     /// Takes in older lines (`messages?dir=b`).
@@ -620,6 +644,9 @@ pub fn render(room: &Room, times: bool, minute_of: impl Fn(u64) -> i32) -> Strin
             What::Sealed => s.push_str(&format!("**{}:** {{s|(encrypted)}}", who)),
             What::Waiting => s.push_str(&format!("**{}:** {{s|(encrypted: waiting for its key)}}", who)),
             What::Info => s.push_str(&format!("{{s|{}}}", escape(&l.text))),
+        }
+        if l.unsure {
+            s.push_str(" {s|(unverified device)}");
         }
         if !times && (s.starts_with(['#', '>', '-', '+', ':']) || s.starts_with(|c: char| c.is_ascii_digit())) {
             s.insert(0, '\\');

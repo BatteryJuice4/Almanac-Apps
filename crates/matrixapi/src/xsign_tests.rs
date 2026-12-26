@@ -1,0 +1,500 @@
+//! Cross-signing, secret storage and verification, end to end between several Crypto
+//! instances (Alice's devices, Bob's) through a small pretend homeserver: it keeps the
+//! uploaded device keys, one-time keys, cross-signing keys, signatures and account data,
+//! answers keys/query and keys/claim, and passes to-device and room events along.
+use super::e2ee::*;
+use super::ssss;
+use super::verify::{Prompt, Step, EMOJI};
+use super::xsign::{parse_uia, password_auth, Trust};
+use super::*;
+use alloc::collections::BTreeMap;
+use alloc::vec;
+use std::string::String;
+
+const ALICE: &str = "@alice:matrix.test";
+const BOB: &str = "@bob:matrix.test";
+const ROOM: &str = "!dm:matrix.test";
+const NOW: u64 = 1_766_000_000_000;
+
+/// A signed object: its canonical JSON without signatures, and the signatures.
+#[derive(Clone, Default)]
+struct Obj {
+    json: String,
+    sigs: Vec<(String, String, String)>,
+}
+
+impl Obj {
+    fn read(j: &J) -> Obj {
+        let mut sigs = Vec::new();
+        for (u, s) in j.get("signatures").members() {
+            for (k, v) in s.members() {
+                sigs.push((u.clone(), k, v.text()));
+            }
+        }
+        Obj { json: canonical(j, &["signatures", "unsigned"]), sigs }
+    }
+    fn add(&mut self, j: &J) {
+        for s in Obj::read(j).sigs {
+            if !self.sigs.contains(&s) {
+                self.sigs.push(s);
+            }
+        }
+    }
+    fn text(&self) -> String {
+        let mut by: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for (u, k, v) in &self.sigs {
+            by.entry(u.clone()).or_default().push(format!("{}:{}", quote(k), quote(v)));
+        }
+        let s: Vec<String> = by.iter().map(|(u, v)| format!("{}:{{{}}}", quote(u), v.join(","))).collect();
+        format!("{},\"signatures\":{{{}}}}}", &self.json[..self.json.len() - 1], s.join(","))
+    }
+}
+
+#[derive(Default)]
+struct Server {
+    /// (user, device) -> device keys
+    devices: BTreeMap<(String, String), Obj>,
+    /// (user, device) -> one-time keys (id, object)
+    otks: BTreeMap<(String, String), Vec<(String, String)>>,
+    /// (user, usage) -> cross-signing key
+    xkeys: BTreeMap<(String, String), Obj>,
+    /// (user, type) -> content
+    account_data: BTreeMap<(String, String), String>,
+    serial: u32,
+    /// Room events so far: (room, event JSON).
+    timeline: Vec<(String, String)>,
+}
+
+impl Server {
+    fn upload(&mut self, c: &mut Crypto) {
+        let Some(b) = c.upload_body() else { return };
+        let j = J::new(b.as_bytes());
+        let dk = j.get("device_keys");
+        let who = (c.user().to_string(), c.device().to_string());
+        if dk.is_object() {
+            self.devices.insert(who.clone(), Obj::read(&dk));
+        }
+        for (id, k) in j.get("one_time_keys").members() {
+            self.otks.entry(who.clone()).or_default().push((id, String::from_utf8_lossy(k.bytes()).into_owned()));
+        }
+        c.uploaded(b"{\"one_time_key_counts\":{\"signed_curve25519\":25}}");
+    }
+
+    fn device_signing(&mut self, user: &str, body: &str) {
+        let j = J::new(body.as_bytes());
+        for (field, usage) in [("master_key", "master"), ("self_signing_key", "self_signing"), ("user_signing_key", "user_signing")] {
+            let k = j.get(field);
+            if k.is_object() {
+                self.xkeys.insert((user.into(), usage.into()), Obj::read(&k));
+            }
+        }
+    }
+
+    fn signatures(&mut self, body: &str) {
+        let j = J::new(body.as_bytes());
+        for (user, keys) in j.members() {
+            for (kid, obj) in keys.members() {
+                if let Some(d) = self.devices.get_mut(&(user.clone(), kid.clone())) {
+                    d.add(&obj);
+                    continue;
+                }
+                for ((u, _), x) in self.xkeys.iter_mut() {
+                    if *u == user && x.json.contains(&format!("\"ed25519:{}\"", kid)) {
+                        x.add(&obj);
+                    }
+                }
+            }
+        }
+    }
+
+    fn query(&self, asker: &str, users: &[&str]) -> String {
+        let mut dk = Vec::new();
+        let (mut mk, mut sk, mut uk) = (Vec::new(), Vec::new(), Vec::new());
+        for u in users {
+            let devs: Vec<String> = self.devices.iter().filter(|((uu, _), _)| uu == u).map(|((_, d), o)| format!("{}:{}", quote(d), o.text())).collect();
+            dk.push(format!("{}:{{{}}}", quote(u), devs.join(",")));
+            if let Some(o) = self.xkeys.get(&(u.to_string(), "master".into())) {
+                mk.push(format!("{}:{}", quote(u), o.text()));
+            }
+            if let Some(o) = self.xkeys.get(&(u.to_string(), "self_signing".into())) {
+                sk.push(format!("{}:{}", quote(u), o.text()));
+            }
+            if *u == asker {
+                if let Some(o) = self.xkeys.get(&(u.to_string(), "user_signing".into())) {
+                    uk.push(format!("{}:{}", quote(u), o.text()));
+                }
+            }
+        }
+        format!(
+            "{{\"device_keys\":{{{}}},\"master_keys\":{{{}}},\"self_signing_keys\":{{{}}},\"user_signing_keys\":{{{}}}}}",
+            dk.join(","),
+            mk.join(","),
+            sk.join(","),
+            uk.join(",")
+        )
+    }
+
+    /// Asks about `users` for `c` (and whatever its verifications need).
+    fn ask(&self, c: &mut Crypto, users: &[&str]) {
+        let me = c.user().to_string();
+        let q = self.query(&me, users);
+        c.take_query(q.as_bytes());
+    }
+
+    fn claim(&mut self, body: &str) -> String {
+        let j = J::new(body.as_bytes());
+        let mut out = Vec::new();
+        for (user, devs) in j.get("one_time_keys").members() {
+            let mut ds = Vec::new();
+            for (dev, _) in devs.members() {
+                if let Some(list) = self.otks.get_mut(&(user.clone(), dev.clone())) {
+                    if let Some((id, k)) = list.pop() {
+                        ds.push(format!("{}:{{{}:{}}}", quote(&dev), quote(&id), k));
+                    }
+                }
+            }
+            out.push(format!("{}:{{{}}}", quote(&user), ds.join(",")));
+        }
+        format!("{{\"one_time_keys\":{{{}}}}}", out.join(","))
+    }
+
+    /// Passes everything the cryptos want sent along until nothing is left.
+    fn pump(&mut self, cs: &mut [&mut Crypto]) {
+        for _ in 0..20 {
+            let mut moved = false;
+            for i in 0..cs.len() {
+                for o in cs[i].take_out() {
+                    moved = true;
+                    let from = cs[i].user().to_string();
+                    let from_dev = cs[i].device().to_string();
+                    match o {
+                        Out::ToDevice { kind, body } => {
+                            let j = J::new(body.as_bytes());
+                            for (user, devs) in j.get("messages").members() {
+                                for (dev, content) in devs.members() {
+                                    let ev = format!("{{\"type\":{},\"sender\":{},\"content\":{}}}", quote(&kind), quote(&from), String::from_utf8_lossy(content.bytes()));
+                                    let sync = format!("{{\"to_device\":{{\"events\":[{}]}}}}", ev);
+                                    for c in cs.iter_mut() {
+                                        if c.user() == user && (dev == "*" || c.device() == dev) && !(c.user() == from && c.device() == from_dev) {
+                                            c.take_sync(&J::new(sync.as_bytes()));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Out::Room { room, kind, content, local } => {
+                            self.serial += 1;
+                            let id = format!("$ev{}", self.serial);
+                            if let Some(l) = local {
+                                cs[i].room_request_sent(&l, &id);
+                            }
+                            let ev = format!("{{\"type\":{},\"sender\":{},\"event_id\":{},\"origin_server_ts\":{},\"content\":{}}}", quote(&kind), quote(&from), quote(&id), NOW, content);
+                            self.timeline.push((room.clone(), ev.clone()));
+                            for c in cs.iter_mut() {
+                                c.room_event(&room, &J::new(ev.as_bytes()));
+                            }
+                        }
+                        Out::Signatures(body) => self.signatures(&body),
+                    }
+                }
+            }
+            if !moved {
+                return;
+            }
+        }
+        panic!("the cryptos kept talking");
+    }
+}
+
+fn device(s: &mut Server, user: &str, dev: &str) -> Crypto {
+    let mut c = Crypto::new(user, dev);
+    c.set_now(NOW);
+    s.upload(&mut c);
+    c
+}
+
+/// Alice's first device sets cross-signing up (the server asking for the password first).
+fn alice_with_identity(s: &mut Server) -> Crypto {
+    let mut a1 = device(s, ALICE, "A1");
+    s.ask(&mut a1, &[ALICE]);
+    assert_eq!(a1.has_identity(), Some(false));
+    let first = a1.setup_body(None);
+    assert!(!first.contains("\"auth\""));
+    let uia = br#"{"session":"xyz","flows":[{"stages":["m.login.password"]},{"stages":["m.login.sso"]}],"params":{}}"#;
+    let session = parse_uia(uia).unwrap();
+    let again = a1.setup_body(Some(&password_auth(ALICE, "pw", &session)));
+    let j = J::new(again.as_bytes());
+    assert_eq!(j.get("auth").get("session").text(), "xyz");
+    // The same keys both times.
+    assert_eq!(J::new(first.as_bytes()).get("master_key").bytes(), j.get("master_key").bytes());
+    s.device_signing(ALICE, &again);
+    a1.setup_done();
+    s.pump(&mut [&mut a1]);
+    s.ask(&mut a1, &[ALICE]);
+    a1
+}
+
+fn run_until_compare(s: &mut Server, cs: &mut [&mut Crypto], asked: usize, users: &[&str]) {
+    for c in cs.iter_mut() {
+        s.ask(c, users);
+    }
+    s.pump(cs);
+    let Some(Prompt::Asked { id, .. }) = cs[asked].next_prompt() else { panic!("not asked") };
+    cs[asked].accept(&id);
+    s.pump(cs);
+}
+
+#[test]
+fn setting_up_and_signing_this_device() {
+    let mut s = Server::default();
+    let a1 = alice_with_identity(&mut s);
+    assert_eq!(a1.has_identity(), Some(true));
+    assert!(a1.own_trusted());
+    assert_eq!(a1.holds(), (true, true, true));
+    assert!(a1.this_device_signed(), "the server has this device signed by the self-signing key");
+    let id = a1.identity(ALICE).unwrap();
+    assert!(!id.ssk.is_empty() && !id.usk.is_empty());
+    // The server also has the master key signed by the device.
+    let m = s.xkeys.get(&(ALICE.into(), "master".into())).unwrap();
+    assert!(m.sigs.iter().any(|(_, k, _)| k == "ed25519:A1"));
+    assert_eq!(parse_uia(br#"{"session":"s","flows":[{"stages":["m.login.sso"]}]}"#), None);
+}
+
+#[test]
+fn recovery_key_on_a_new_device() {
+    let mut s = Server::default();
+    let mut a1 = alice_with_identity(&mut s);
+    let key = [42u8; 32];
+    for (kind, content) in a1.secret_storage_bodies(&key) {
+        s.account_data.insert((ALICE.into(), kind), content);
+    }
+    let shown = ssss::recovery_key(&key);
+
+    let mut a2 = device(&mut s, ALICE, "A2");
+    s.ask(&mut a2, &[ALICE]);
+    assert_eq!(a2.has_identity(), Some(true));
+    assert!(!a2.own_trusted());
+    // What Chat does with the recovery key typed in: the default key, its check, the secrets.
+    let kid = ssss::parse_default_key(s.account_data[&(ALICE.into(), ssss::DEFAULT_KEY.into())].as_bytes());
+    let info = ssss::KeyInfo::parse(&kid, s.account_data[&(ALICE.into(), ssss::key_type(&kid))].as_bytes()).unwrap();
+    let typed = ssss::parse_recovery_key(&shown.to_lowercase()).or_else(|| ssss::parse_recovery_key(&shown)).unwrap();
+    assert!(info.check(&typed));
+    assert!(!info.check(&[1u8; 32]));
+    for name in [ssss::MASTER, ssss::SELF_SIGNING, ssss::USER_SIGNING] {
+        let sealed = ssss::parse_secret(s.account_data[&(ALICE.into(), name.into())].as_bytes(), &kid).unwrap();
+        let secret = ssss::decrypt(&typed, name, &sealed).unwrap();
+        assert!(a2.take_secret(name, core::str::from_utf8(&secret).unwrap()));
+    }
+    // A key that is not ours is refused.
+    assert!(!a2.take_secret(ssss::MASTER, "yMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5uc="));
+    assert!(a2.own_trusted());
+    s.pump(&mut [&mut a2]);
+    s.ask(&mut a2, &[ALICE]);
+    assert!(a2.this_device_signed());
+    // Alice's first device now sees the second as verified (cross-signed by a trusted identity).
+    s.ask(&mut a1, &[ALICE]);
+    let d = a1.devices_of(ALICE).iter().find(|d| d.id == "A2").unwrap().clone();
+    assert!(d.signed);
+    assert_eq!(a1.device_trust(&d), Trust::Verified);
+}
+
+#[test]
+fn verifying_another_device_of_ours() {
+    let mut s = Server::default();
+    let mut a1 = alice_with_identity(&mut s);
+    let mut a3 = device(&mut s, ALICE, "A3");
+    // Olm sessions both ways: A1 claims A3's one-time key (for the secrets later).
+    a1.set_members(ROOM, vec![ALICE.into()]);
+    s.ask(&mut a1, &[ALICE]);
+    let claim = a1.claim_body(ROOM).unwrap();
+    let answer = s.claim(&claim);
+    a1.take_claim(ROOM, answer.as_bytes());
+
+    let id = a3.verify_own();
+    run_until_compare(&mut s, &mut [&mut a3, &mut a1], 1, &[ALICE]);
+    let (e3, n3) = a3.sas_of(&id).unwrap();
+    let (e1, n1) = a1.sas_of(&id).unwrap();
+    assert_eq!((e3, n3), (e1, n1), "both show the same");
+    assert!(n1.0 >= 1000 && n1.0 <= 9191);
+    assert!(e1.iter().all(|&i| (i as usize) < EMOJI.len()));
+    let Some(Prompt::Compare { .. }) = a3.next_prompt() else { panic!() };
+    let Some(Prompt::Compare { .. }) = a1.next_prompt() else { panic!() };
+    a3.confirm(&id);
+    a1.confirm(&id);
+    s.pump(&mut [&mut a3, &mut a1]);
+    assert_eq!(a3.verifications()[0].step, Step::Done);
+    assert_eq!(a1.verifications()[0].step, Step::Done);
+    let Some(Prompt::Finished { ok: true, .. }) = a3.next_prompt() else { panic!() };
+    // A3 trusts our identity now (A1 vouched for the master key), asked A1 for the secrets,
+    // got them by Olm, and signed itself.
+    assert!(a3.own_trusted());
+    assert_eq!(a3.holds(), (true, true, true));
+    s.ask(&mut a3, &[ALICE]);
+    assert!(a3.this_device_signed());
+    // And A1 signed A3 too, and sees it verified.
+    let d = a1.devices_of(ALICE).iter().find(|d| d.id == "A3").unwrap().clone();
+    assert!(d.verified);
+    s.ask(&mut a1, &[ALICE]);
+    let d = a1.devices_of(ALICE).iter().find(|d| d.id == "A3").unwrap().clone();
+    assert!(d.signed);
+}
+
+#[test]
+fn verifying_someone_in_a_room() {
+    let mut s = Server::default();
+    let mut a1 = alice_with_identity(&mut s);
+    let mut b1 = device(&mut s, BOB, "B1");
+    s.ask(&mut b1, &[BOB]);
+    let sb = b1.setup_body(None);
+    s.device_signing(BOB, &sb);
+    b1.setup_done();
+    s.pump(&mut [&mut b1]);
+
+    s.ask(&mut a1, &[ALICE, BOB]);
+    assert!(!a1.user_trusted(BOB));
+    let b1dev = a1.devices_of(BOB)[0].clone();
+    assert_eq!(a1.device_trust(&b1dev), Trust::Signed, "cross-signed by Bob, Bob not verified");
+
+    let local = a1.verify_user(ROOM, BOB);
+    assert!(local.starts_with("local:"));
+    run_until_compare(&mut s, &mut [&mut a1, &mut b1], 1, &[ALICE, BOB]);
+    let id = a1.verifications()[0].id.clone();
+    assert!(id.starts_with("$ev"), "the request's event id");
+    // The request shows in the room as a line.
+    let req = &s.timeline[0].1;
+    let mut st = State::new(BOB);
+    st.apply_sync(format!("{{\"next_batch\":\"x\",\"rooms\":{{\"join\":{{\"{ROOM}\":{{\"timeline\":{{\"events\":[{req}]}}}}}}}}}}").as_bytes()).unwrap();
+    assert_eq!(st.room(ROOM).unwrap().lines[0].text, "alice asked bob to verify");
+
+    assert_eq!(a1.sas_of(&id), b1.sas_of(&id));
+    a1.confirm(&id);
+    b1.confirm(&id);
+    s.pump(&mut [&mut a1, &mut b1]);
+    assert_eq!(a1.verifications()[0].step, Step::Done);
+    assert_eq!(b1.verifications()[0].step, Step::Done);
+    assert!(a1.user_trusted(BOB));
+    assert!(b1.user_trusted(ALICE));
+    assert_eq!(a1.device_trust(&a1.devices_of(BOB)[0].clone()), Trust::Verified);
+    // Alice's user-signing key signed Bob's master key on the server: trusted from that alone.
+    let mut a2 = device(&mut s, ALICE, "A2");
+    s.ask(&mut a2, &[ALICE]);
+    let kid = {
+        let key = [3u8; 32];
+        for (kind, content) in a1.secret_storage_bodies(&key) {
+            s.account_data.insert((ALICE.into(), kind), content);
+        }
+        key
+    };
+    let id_ = ssss::parse_default_key(s.account_data[&(ALICE.into(), ssss::DEFAULT_KEY.into())].as_bytes());
+    for name in [ssss::MASTER, ssss::SELF_SIGNING, ssss::USER_SIGNING] {
+        let sealed = ssss::parse_secret(s.account_data[&(ALICE.into(), name.into())].as_bytes(), &id_).unwrap();
+        a2.take_secret(name, core::str::from_utf8(&ssss::decrypt(&kid, name, &sealed).unwrap()).unwrap());
+    }
+    s.ask(&mut a2, &[ALICE, BOB]);
+    assert!(a2.identity(BOB).unwrap().signed_by_us);
+    assert!(a2.user_trusted(BOB));
+
+    // Bob makes a new identity: no longer trusted, and the change is noted.
+    let mut s2 = s;
+    s2.xkeys.retain(|(u, _), _| u != BOB);
+    let mut b9 = Crypto::new(BOB, "B1");
+    b9.take_query(s2.query(BOB, &[BOB]).as_bytes());
+    let nb = b9.setup_body(None);
+    s2.device_signing(BOB, &nb);
+    s2.ask(&mut a1, &[BOB]);
+    assert!(!a1.user_trusted(BOB));
+    assert!(a1.identity(BOB).unwrap().changed);
+}
+
+#[test]
+fn the_emoji_differ() {
+    let mut s = Server::default();
+    let mut a1 = alice_with_identity(&mut s);
+    let mut a3 = device(&mut s, ALICE, "A3");
+    let id = a3.verify_own();
+    run_until_compare(&mut s, &mut [&mut a3, &mut a1], 1, &[ALICE]);
+    a3.confirm(&id);
+    a1.cancel(&id, true);
+    s.pump(&mut [&mut a3, &mut a1]);
+    assert_eq!(a3.verifications()[0].step, Step::Cancelled);
+    assert!(!a3.own_trusted());
+    let Some(Prompt::Finished { ok: false, why, .. }) = a3.next_prompt() else { panic!() };
+    assert!(why.contains("did not match"));
+    // An old request (an hour ago) is not shown.
+    let mut a4 = device(&mut s, ALICE, "A4");
+    a4.set_now(NOW + 3_600_000);
+    let old = format!("{{\"to_device\":{{\"events\":[{{\"type\":\"m.key.verification.request\",\"sender\":\"{ALICE}\",\"content\":{{\"from_device\":\"A1\",\"methods\":[\"m.sas.v1\"],\"timestamp\":{NOW},\"transaction_id\":\"t\"}}}}]}}}}");
+    a4.take_sync(&J::new(old.as_bytes()));
+    assert!(a4.next_prompt().is_none());
+}
+
+#[test]
+fn lines_from_an_unverified_device_are_marked() {
+    let mut s = Server::default();
+    let mut a1 = alice_with_identity(&mut s);
+    let mut b1 = device(&mut s, BOB, "B1");
+    s.ask(&mut b1, &[BOB]);
+    let sb = b1.setup_body(None);
+    s.device_signing(BOB, &sb);
+    b1.setup_done();
+    s.pump(&mut [&mut b1]);
+    let id = a1.verify_user(ROOM, BOB);
+    let _ = id;
+    run_until_compare(&mut s, &mut [&mut a1, &mut b1], 1, &[ALICE, BOB]);
+    let id = a1.verifications()[0].id.clone();
+    a1.confirm(&id);
+    b1.confirm(&id);
+    s.pump(&mut [&mut a1, &mut b1]);
+
+    // Bob's second device, never signed by Bob, writes to Alice; and the verified first too.
+    let mut b2 = device(&mut s, BOB, "B2");
+    let mut st = State::new(ALICE);
+    for (n, b) in [(1, &mut b1), (2, &mut b2)] {
+        b.set_members(ROOM, vec![ALICE.into(), BOB.into()]);
+        s.ask(b, &[ALICE, BOB]);
+        let claim = b.claim_body(ROOM).unwrap();
+        let answer = s.claim(&claim);
+        b.take_claim(ROOM, answer.as_bytes());
+        let share = b.share_body(ROOM, NOW).unwrap();
+        let content = b.encrypt(ROOM, "m.room.message", &message_body(&format!("from B{n}"))).unwrap();
+        let to_alice = J::new(share.as_bytes()).get("messages").get(ALICE).get("A1");
+        let td = format!("{{\"type\":\"m.room.encrypted\",\"sender\":\"{BOB}\",\"content\":{}}}", String::from_utf8_lossy(to_alice.bytes()));
+        let ev = format!("{{\"type\":\"m.room.encrypted\",\"sender\":\"{BOB}\",\"event_id\":\"$m{n}\",\"origin_server_ts\":{NOW},\"content\":{content}}}");
+        s.ask(&mut a1, &[BOB]);
+        let sync = format!("{{\"next_batch\":\"b{n}\",\"to_device\":{{\"events\":[{td}]}},\"rooms\":{{\"join\":{{\"{ROOM}\":{{\"timeline\":{{\"events\":[{ev}]}}}}}}}}}}");
+        st.apply_sync_with(sync.as_bytes(), Some(&mut a1)).unwrap();
+    }
+    let lines = &st.room(ROOM).unwrap().lines;
+    assert_eq!((lines[0].text.as_str(), lines[0].unsure), ("from B1", false));
+    assert_eq!((lines[1].text.as_str(), lines[1].unsure), ("from B2", true));
+    assert!(render(st.room(ROOM).unwrap(), false, |_| 0).contains("from B2 {s|(unverified device)}"));
+}
+
+#[test]
+fn kept_across_a_restart() {
+    let mut s = Server::default();
+    let mut a1 = alice_with_identity(&mut s);
+    let mut b1 = device(&mut s, BOB, "B1");
+    s.ask(&mut b1, &[BOB]);
+    let sb = b1.setup_body(None);
+    s.device_signing(BOB, &sb);
+    b1.setup_done();
+    s.pump(&mut [&mut b1]);
+    a1.verify_user(ROOM, BOB);
+    run_until_compare(&mut s, &mut [&mut a1, &mut b1], 1, &[ALICE, BOB]);
+    let id = a1.verifications()[0].id.clone();
+    a1.confirm(&id);
+    b1.confirm(&id);
+    s.pump(&mut [&mut a1, &mut b1]);
+
+    let key = [5u8; 32];
+    let text = a1.save(&key);
+    let back = Crypto::load(&text, &key).unwrap();
+    assert_eq!(back.holds(), (true, true, true));
+    assert!(back.own_trusted());
+    assert!(back.user_trusted(BOB));
+    assert!(back.this_device_signed());
+    assert!(back.devices_of(BOB)[0].verified);
+    assert_eq!(back.device_trust(&back.devices_of(BOB)[0].clone()), Trust::Verified);
+    assert!(!text.contains(&a1.identity(ALICE).unwrap().master_json), "the master object is stored encoded");
+}

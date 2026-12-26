@@ -395,8 +395,12 @@ dependencies = [
 name = "matrixapi"
 version = "1.0.0"
 dependencies = [
+ "aes",
+ "hkdf",
+ "hmac",
  "ircchat",
  "mastoapi",
+ "sha2",
  "vodozemac",
 ]
 
