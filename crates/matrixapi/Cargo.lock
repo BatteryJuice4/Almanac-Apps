@@ -557,6 +557,7 @@ version = "1.0.0"
 dependencies = [
  "ircchat",
  "mastoapi",
+ "vodozemac",
 ]
 
 [[package]]

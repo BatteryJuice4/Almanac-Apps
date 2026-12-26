@@ -9,6 +9,7 @@ publish = false
 [dependencies]
 mastoapi = { path = "../mastoapi" }
 ircchat = { path = "../ircchat" }
+vodozemac = { path = "vodozemac" }
 
 # Its own workspace: the apps use it by path. Inside: copies of vodozemac and matrix-pickle
 # (vodozemac/ALMANAC.md).

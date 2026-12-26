@@ -1,3 +1,3 @@
-{"next_batch": "s2", "rooms": {"join": {"!garden:matrix.test": {"timeline": {"events": [
+{"next_batch": "s2", "device_one_time_keys_count": {"signed_curve25519": 25}, "device_unused_fallback_key_types": ["signed_curve25519"], "rooms": {"join": {"!garden:matrix.test": {"timeline": {"events": [
   {"type": "m.room.message", "sender": "@robin:matrix.test", "event_id": "$g6", "origin_server_ts": 1797667600000, "content": {"msgtype": "m.text", "body": "Thanks Sam!"}}
 ]}, "unread_notifications": {"notification_count": 1, "highlight_count": 1}}}}}

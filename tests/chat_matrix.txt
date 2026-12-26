@@ -1,7 +1,8 @@
 # themes: mono
 # Chat's Matrix: signing in with a password (the server found through its well-known file),
 # the rooms (named, unnamed, encrypted, an invitation), writing, older lines, new lines from
-# the next sync, a mention; signing out.
+# the next sync, a mention; signing out. Encryption: the device's keys go up (after asking
+# whether the device has keys already), and the encrypted room's line waits for its key.
 settime 2026-12-19T12:00
 copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
 usb connect
@@ -15,6 +16,8 @@ web pretend https://matrix.test/_matrix/client/v3/rooms/%21garden%3Amatrix.test/
 web pretend https://matrix.test/_matrix/client/v3/rooms/%21choir%3Amatrix.test/join @HERE@/tests/data/matrix/joined.json
 web pretend https://matrix.test/_matrix/client/v3/rooms/* @HERE@/tests/data/matrix/empty.json
 web pretend https://matrix.test/_matrix/client/v3/logout @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/keys/upload @HERE@/tests/data/matrix/keys_upload.json
+web pretend https://matrix.test/_matrix/client/v3/keys/query @HERE@/tests/data/matrix/keys_query.json
 wait 100
 app chat
 wait 200
@@ -48,6 +51,10 @@ wait 100
 tap 60 44                        # Robin: encrypted
 wait 100
 check mx_sealed_$THEME
+type Seen the frost?\n           # into the encrypted room: members, devices, then the line
+wait 400
+web asked send/m.room.encrypted
+check mx_sealed_said_$THEME
 tap 60 25
 wait 100
 tap 60 28                        # Allotment

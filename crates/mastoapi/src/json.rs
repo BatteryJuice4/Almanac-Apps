@@ -85,6 +85,11 @@ impl<'a> J<'a> {
         }
     }
 
+    /// Its own text, as it is in the answer.
+    pub fn bytes(&self) -> &'a [u8] {
+        self.0
+    }
+
     pub fn is_null(&self) -> bool {
         self.0 == b"null" || self.0.is_empty()
     }

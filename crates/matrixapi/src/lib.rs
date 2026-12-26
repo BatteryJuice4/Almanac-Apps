@@ -12,11 +12,12 @@
 //!   `/leave` for invitations, `POST /rooms/<room>/receipt/m.read/<event>` once read,
 //!   `POST /logout`
 //!
-//! Encrypted rooms (m.room.encrypted) are listed, but their messages can't be read here: Chat
-//! has no Olm/Megolm, so it says so and does not send into them.
+//! Encrypted rooms: `e2ee` (Olm and Megolm, by our copy of vodozemac). Without it (a
+//! [`State::apply_sync`] with no [`e2ee::Crypto`]) their lines are shown as encrypted.
 //!
 //! - this file: rooms, their lines, what a sync changes, the Markdown a room is shown as
 //! - `account`: the accounts file (`matrix.txt`)
+//! - `e2ee`: this device's keys, room keys, reading and writing encrypted lines
 #![no_std]
 
 extern crate alloc;
@@ -24,8 +25,11 @@ extern crate alloc;
 extern crate std;
 
 pub mod account;
+pub mod e2ee;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod e2ee_tests;
 
 use alloc::collections::BTreeMap;
 use alloc::format;
@@ -175,6 +179,8 @@ pub enum What {
     Shared(String),
     /// Encrypted: can't be read here.
     Sealed,
+    /// Encrypted, its key not here (yet): read when it comes.
+    Waiting,
     /// Joined, left, renamed, a topic: words of their own.
     Info,
 }
@@ -199,6 +205,8 @@ pub struct Room {
     /// Other members' names from the summary, for a room without a name.
     pub heroes: Vec<String>,
     pub encrypted: bool,
+    /// Its encrypted lines are read here (the sync had an [`e2ee::Crypto`]).
+    pub e2ee: bool,
     pub invited: bool,
     /// Who invited the user, for an invitation.
     pub inviter: String,
@@ -279,6 +287,43 @@ fn take_state(room: &mut Room, e: &J) -> bool {
     true
 }
 
+/// What reading an event gave: itself, read (decrypted), waiting for its key, or unreadable.
+enum Read {
+    Plain,
+    Read(String),
+    Waiting,
+    Sealed,
+}
+
+/// Encrypted events read with `crypto` (those whose key has not come are kept by it).
+fn read_all(room: &str, events: &[J], mut crypto: Option<&mut e2ee::Crypto>) -> Vec<Read> {
+    events
+        .iter()
+        .map(|e| {
+            if e.get("type").text() != "m.room.encrypted" {
+                return Read::Plain;
+            }
+            let Some(c) = crypto.as_deref_mut() else { return Read::Sealed };
+            match c.decrypt(room, e) {
+                Ok(s) => Read::Read(s),
+                Err(e2ee::Unread::NoKey) => {
+                    c.wait(room, e);
+                    Read::Waiting
+                }
+                Err(e2ee::Unread::Bad) => Read::Sealed,
+            }
+        })
+        .collect()
+}
+
+fn line_read(room: &Room, e: &J, read: &Read, me: &str, my_name: &str) -> Option<Line> {
+    match read {
+        Read::Plain | Read::Sealed => line_of(room, e, me, my_name),
+        Read::Read(s) => line_of(room, &J::new(s.as_bytes()), me, my_name),
+        Read::Waiting => line_of(room, e, me, my_name).map(|l| Line { what: What::Waiting, ..l }),
+    }
+}
+
 /// A timeline event as a line (None for what isn't shown: reactions, edits, redactions).
 fn line_of(room: &Room, e: &J, me: &str, my_name: &str) -> Option<Line> {
     let kind = e.get("type").text();
@@ -350,6 +395,8 @@ pub struct News {
     pub invites: u32,
     /// The answer held nothing new (the same batch): wait before asking again.
     pub idle: bool,
+    /// Room keys that came (encrypted rooms).
+    pub room_keys: u32,
 }
 
 impl State {
@@ -376,12 +423,22 @@ impl State {
 
     /// Takes in a sync's answer.
     pub fn apply_sync(&mut self, body: &[u8]) -> Option<News> {
+        self.apply_sync_with(body, None)
+    }
+
+    /// Takes in a sync's answer, reading encrypted lines with `crypto` (its to-device events
+    /// and key counts too).
+    pub fn apply_sync_with(&mut self, body: &[u8], mut crypto: Option<&mut e2ee::Crypto>) -> Option<News> {
         let j = J::new(body);
         let batch = j.get("next_batch").text();
         if batch.is_empty() {
             return None;
         }
         let mut news = News { idle: batch == self.next_batch, ..Default::default() };
+        if let Some(c) = crypto.as_deref_mut() {
+            let took = c.take_sync(&j);
+            news.room_keys = took.room_keys;
+        }
         let rooms = j.get("rooms");
         for (id, r) in members(rooms.get("join")) {
             let first = self.room(&id).is_none();
@@ -401,8 +458,15 @@ impl State {
             for e in &events {
                 if !e.get("state_key").is_null() {
                     take_state(room, e);
+                    if e.get("type").text() == "m.room.member" {
+                        if let Some(c) = crypto.as_deref_mut() {
+                            c.forget_members(&id);
+                        }
+                    }
                 }
             }
+            room.e2ee = crypto.is_some();
+            let read = read_all(&id, &events, crypto.as_deref_mut());
             if first || tl.get("limited").truth() {
                 let p = tl.get("prev_batch").text();
                 if !p.is_empty() {
@@ -413,7 +477,7 @@ impl State {
                 let r: &Room = room;
                 r.names.get(&me).cloned().unwrap_or_else(|| split_id(&me).map_or("", |(l, _)| l).to_string())
             };
-            let lines: Vec<Line> = events.iter().filter_map(|e| line_of(room, e, &me, &my_name)).collect();
+            let lines: Vec<Line> = events.iter().zip(&read).filter_map(|(e, x)| line_read(room, e, x, &me, &my_name)).collect();
             let before = room.lines.len();
             let had: Vec<String> = room.lines.iter().map(|l| l.id.clone()).collect();
             let new_mentions = lines.iter().filter(|l| l.mention && !had.contains(&l.id)).count() as u32;
@@ -450,8 +514,29 @@ impl State {
             self.rooms.retain(|r| r.id != id);
             news.changed.push(id);
         }
+        if let Some(c) = crypto {
+            self.read_waiting(c, &mut news);
+        }
         self.next_batch = batch;
         Some(news)
+    }
+
+    /// Lines that waited for their key, read now that it came.
+    fn read_waiting(&mut self, c: &mut e2ee::Crypto, news: &mut News) {
+        for (room_id, ev) in c.retry() {
+            let me = self.me.clone();
+            let Some(i) = self.rooms.iter().position(|r| r.id == room_id) else { continue };
+            let my_name = self.my_name(&self.rooms[i]);
+            let room = &mut self.rooms[i];
+            let e = J::new(ev.as_bytes());
+            let Some(line) = line_of(room, &e, &me, &my_name) else { continue };
+            if let Some(l) = room.lines.iter_mut().find(|l| l.id == line.id) {
+                *l = line;
+                if !news.changed.contains(&room_id) {
+                    news.changed.push(room_id.clone());
+                }
+            }
+        }
     }
 
     /// A line of one's own, sent (its event id from the answer), shown before the sync brings
@@ -468,6 +553,11 @@ impl State {
 
     /// Takes in older lines (`messages?dir=b`).
     pub fn apply_older(&mut self, room_id: &str, body: &[u8]) -> usize {
+        self.apply_older_with(room_id, body, None)
+    }
+
+    /// Takes in older lines, reading encrypted ones with `crypto`.
+    pub fn apply_older_with(&mut self, room_id: &str, body: &[u8], crypto: Option<&mut e2ee::Crypto>) -> usize {
         let j = J::new(body);
         let me = self.me.clone();
         let Some(i) = self.rooms.iter().position(|r| r.id == room_id) else { return 0 };
@@ -476,7 +566,9 @@ impl State {
         for e in j.get("state").items() {
             take_state(room, &e);
         }
-        let mut lines: Vec<Line> = j.get("chunk").items().filter_map(|e| line_of(room, &e, &me, &my_name)).collect();
+        let events: Vec<J> = j.get("chunk").items().collect();
+        let read = read_all(room_id, &events, crypto);
+        let mut lines: Vec<Line> = events.iter().zip(&read).filter_map(|(e, x)| line_read(room, e, x, &me, &my_name)).collect();
         lines.reverse(); // they come newest first
         let n = lines.len();
         room.add(lines, true);
@@ -506,7 +598,9 @@ fn members(j: J) -> Vec<(String, J)> {
 /// of the day, from `minute_of`) before each.
 pub fn render(room: &Room, times: bool, minute_of: impl Fn(u64) -> i32) -> String {
     let mut out: Vec<String> = Vec::new();
-    if room.encrypted {
+    if room.encrypted && room.e2ee {
+        out.push("{s|Messages in this room are end-to-end encrypted.}".to_string());
+    } else if room.encrypted {
         out.push("{s|Messages in this room are encrypted: Chat can't read or send them here.}".to_string());
     }
     for l in &room.lines {
@@ -522,7 +616,9 @@ pub fn render(room: &Room, times: bool, minute_of: impl Fn(u64) -> i32) -> Strin
             What::Did => s.push_str(&format!("{{i|* {} {}}}", who, text)),
             What::Notice => s.push_str(&format!("**{}:** {{s|{}}}", who, text)),
             What::Shared(name) => s.push_str(&format!("**{}:** {{i|shared {}}}", who, escape(name))),
+            What::Sealed if room.e2ee => s.push_str(&format!("**{}:** {{s|(encrypted: can't be read on this device)}}", who)),
             What::Sealed => s.push_str(&format!("**{}:** {{s|(encrypted)}}", who)),
+            What::Waiting => s.push_str(&format!("**{}:** {{s|(encrypted: waiting for its key)}}", who)),
             What::Info => s.push_str(&format!("{{s|{}}}", escape(&l.text))),
         }
         if !times && (s.starts_with(['#', '>', '-', '+', ':']) || s.starts_with(|c: char| c.is_ascii_digit())) {

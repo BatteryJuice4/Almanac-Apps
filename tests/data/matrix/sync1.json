@@ -1,5 +1,7 @@
 {
   "next_batch": "s1",
+  "device_one_time_keys_count": {"signed_curve25519": 25},
+  "device_unused_fallback_key_types": ["signed_curve25519"],
   "rooms": {
     "join": {
       "!garden:matrix.test": {

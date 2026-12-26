@@ -7,12 +7,18 @@
 //! intends. A server that answers at once with nothing new is asked again only after 30 s.
 //! Leaving the account closes it: nothing is asked in the background.
 //!
-//! Encrypted rooms are listed, but Chat has no end-to-end encryption: their lines show as
-//! "(encrypted)" and nothing is sent into them.
+//! Encrypted rooms (`matrixapi::e2ee`): each account's device keys, Olm sessions and room keys
+//! are in `e2ee-<account>.txt`, encrypted with a key of their own that is sealed like the
+//! tokens. Keys go up after a sync when the server is short of them; a line whose key has not
+//! come waits and is read when it does. Writing into an encrypted room goes in steps, each
+//! when the last is answered: the members, their devices, Olm sessions with new devices, the
+//! room's key to each, then the line. A sign-in by token from another app shares that app's
+//! device, whose keys Chat does not have: there encrypted rooms stay unreadable.
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use matrixapi::account::{self, Account};
+use matrixapi::e2ee::{self, Crypto};
 use matrixapi::{self as mx, State};
 use pda::ctl::{self, style, Kind as Ctl, Rect};
 use pda::dialog::{self, Input};
@@ -34,6 +40,7 @@ const MN_JOIN: u16 = 101;
 const MN_LEAVE: u16 = 102;
 const MN_ACCOUNTS: u16 = 103;
 const MN_ABOUT: u16 = 104;
+const MN_KEYS: u16 = 105;
 
 const FILE: &str = "matrix.txt";
 /// After a sync that brought nothing (or failed), the next waits this long (ms).
@@ -56,6 +63,14 @@ enum Want {
     Sent { room: String, text: String },
     Join(String),
     Leave(String),
+    /// Encryption: keys up, then the steps of an encrypted line.
+    Upload,
+    /// Before the first upload: does the server know this device's keys already?
+    OwnKeys,
+    Members(String),
+    Query(String),
+    Claim(String),
+    Share(String),
     Nothing,
 }
 
@@ -75,6 +90,39 @@ pub struct Matrix {
     /// When the next sync may go (millis), after an idle or failed one.
     sync_at: Option<u32>,
     txn: u32,
+    /// The account's encryption, when it can be kept (sealed) and its device is ours.
+    crypto: Option<Crypto>,
+    /// Its own key, for the saved file.
+    crypto_key: [u8; 32],
+    /// Encrypted lines waiting for their steps: (room, text).
+    outbox: Vec<(String, String)>,
+    /// The server was asked whether this device has keys already (before the first upload).
+    own_checked: bool,
+}
+
+fn fill_random(out: &mut [u8]) -> bool {
+    pda::crypto::random_bytes(out).is_ok()
+}
+
+/// The account's encryption file.
+fn e2ee_file(user: &str) -> String {
+    let name: String = user.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
+    format!("e2ee-{}.txt", name)
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{:02x}", x)).collect()
+}
+
+fn unhex(s: &str) -> Option<[u8; 32]> {
+    let mut k = [0u8; 32];
+    if s.len() != 64 {
+        return None;
+    }
+    for (i, b) in k.iter_mut().enumerate() {
+        *b = u8::from_str_radix(s.get(i * 2..i * 2 + 2)?, 16).ok()?;
+    }
+    Some(k)
 }
 
 fn say(t: &str) {
@@ -93,6 +141,7 @@ fn minute_of(ts: u64) -> i32 {
 
 impl Matrix {
     pub fn load() -> Matrix {
+        e2ee::set_random_source(fill_random);
         let (accounts, other) = account::parse(&pda::fs::read_to_string(FILE).unwrap_or_default());
         Matrix {
             accounts,
@@ -106,7 +155,129 @@ impl Matrix {
             asked: Vec::new(),
             sync_at: None,
             txn: 0,
+            crypto: None,
+            crypto_key: [0; 32],
+            outbox: Vec::new(),
+            own_checked: false,
         }
+    }
+
+    // ---- encryption's file ----
+
+    /// The account's encryption read (or made: a new device's keys). None when it can't be
+    /// kept sealed, or the file is another device's (signed in again).
+    fn open_crypto(&mut self, masto: &mut Masto, user: &str, device: &str) {
+        self.crypto = None;
+        self.outbox.clear();
+        self.own_checked = false;
+        if device.is_empty() {
+            return;
+        }
+        let tag = format!("matrix-e2ee:{}", user);
+        let file = e2ee_file(user);
+        let text = pda::fs::read_to_string(&file).unwrap_or_default();
+        if let Some((sealed, rest)) = text.split_once('\n') {
+            let key = masto.open_token(&tag, sealed).and_then(|k| unhex(&k));
+            if let Some(key) = key {
+                if let Some(c) = Crypto::load(rest, &key) {
+                    if c.device() == device && c.user() == user {
+                        self.crypto_key = key;
+                        self.crypto = Some(c);
+                        return;
+                    }
+                }
+            } else if !text.is_empty() {
+                say("This account's encryption keys can't be opened here: new ones are made.");
+            }
+        }
+        let mut key = [0u8; 32];
+        if !fill_random(&mut key) {
+            return;
+        }
+        let Some(sealed) = masto.seal_token(&tag, &hex(&key)) else { return };
+        self.crypto_key = key;
+        self.crypto = Some(Crypto::new(user, device));
+        self.save_crypto_as(&sealed);
+    }
+
+    fn save_crypto_as(&mut self, sealed: &str) {
+        let Some(c) = self.crypto.as_mut() else { return };
+        c.take_dirty();
+        let text = format!("{}\n{}", sealed, c.save(&self.crypto_key));
+        if pda::fs::write(&e2ee_file(c.user()), text).is_err() {
+            say("The encryption keys could not be saved: is the card in?");
+        }
+    }
+
+    /// Saves the encryption if it changed.
+    fn save_crypto(&mut self) {
+        let Some(c) = self.crypto.as_mut() else { return };
+        if !c.take_dirty() {
+            return;
+        }
+        let file = e2ee_file(c.user());
+        let old = pda::fs::read_to_string(&file).unwrap_or_default();
+        let sealed = old.split_once('\n').map(|(s, _)| s.to_string()).unwrap_or_default();
+        if sealed.is_empty() {
+            return;
+        }
+        self.save_crypto_as(&sealed);
+    }
+
+    /// Sends this device's keys if the server is short of them.
+    fn upload_keys(&mut self) {
+        if self.asked.iter().any(|a| matches!(a.1, Want::Upload | Want::OwnKeys)) {
+            return;
+        }
+        let Some(c) = self.crypto.as_ref() else { return };
+        if !c.published() && !self.own_checked {
+            let b = c.own_query_body();
+            self.ask("POST", e2ee::QUERY_PATH, &b, Want::OwnKeys);
+            return;
+        }
+        let Some(body) = self.crypto.as_mut().and_then(|c| c.upload_body()) else { return };
+        self.save_crypto(); // the new keys, before the server has them
+        self.ask("POST", e2ee::UPLOAD_PATH, &body, Want::Upload);
+    }
+
+    /// The next step for the first encrypted line waiting, or the line itself.
+    fn send_step(&mut self) {
+        if self.asked.iter().any(|a| matches!(a.1, Want::Members(_) | Want::Query(_) | Want::Claim(_) | Want::Share(_))) {
+            return;
+        }
+        let Some((room, text)) = self.outbox.first().cloned() else { return };
+        let Some(c) = self.crypto.as_mut() else {
+            self.outbox.clear();
+            return;
+        };
+        if !c.knows_members(&room) {
+            self.ask("GET", &e2ee::members_path(&room), "", Want::Members(room));
+            return;
+        }
+        if let Some(b) = c.query_body(&room) {
+            self.ask("POST", e2ee::QUERY_PATH, &b, Want::Query(room));
+            return;
+        }
+        if let Some(b) = c.claim_body(&room) {
+            self.ask("POST", e2ee::CLAIM_PATH, &b, Want::Claim(room));
+            return;
+        }
+        if let Some(b) = c.share_body(&room, utc_ms()) {
+            self.save_crypto();
+            self.txn += 1;
+            let path = e2ee::to_device_path(&format!("almanac{}-{}", pda::time::millis(), self.txn));
+            self.ask("PUT", &path, &b, Want::Share(room));
+            return;
+        }
+        self.outbox.remove(0);
+        let Some(content) = c.encrypt(&room, "m.room.message", &mx::message_body(&text)) else {
+            return say("The line could not be encrypted.");
+        };
+        self.save_crypto(); // before it goes: the room key's count must not go back
+        self.txn += 1;
+        let path = e2ee::send_encrypted_path(&room, &format!("almanac{}-{}", pda::time::millis(), self.txn));
+        self.ask("PUT", &path, &content, Want::Sent { room, text });
+        self.send_step();
     }
 
     fn save(&self) {
@@ -264,6 +435,8 @@ impl Matrix {
         self.cur = k;
         self.token = token;
         self.state = Some(State::new(&user));
+        let device = self.accounts[k].device.clone();
+        self.open_crypto(masto, &user, &device);
         self.show();
     }
 
@@ -284,6 +457,7 @@ impl Matrix {
         if self.cur != k || self.state.is_none() {
             self.state = Some(State::new(&a.user));
             self.room.clear();
+            self.open_crypto(masto, &a.user, &a.device);
         }
         self.cur = k;
         self.token = token;
@@ -301,7 +475,11 @@ impl Matrix {
             self.ask("POST", "/_matrix/client/v3/logout", "{}", Want::Nothing); // the server forgets the token
             self.token.clear();
             self.state = None;
+            self.crypto = None;
+            self.outbox.clear();
         }
+        // The device is gone with the sign-in: its keys too.
+        let _ = pda::fs::remove(&e2ee_file(&a.user));
         self.accounts.remove(k);
         self.cur = 0;
         self.save();
@@ -317,6 +495,7 @@ impl Matrix {
             ("Matrix", MN_JOIN, "Join a Room...", Some('J')),
             ("Matrix", MN_LEAVE, "Leave Room...", None),
             ("Matrix", MN_ACCOUNTS, "Accounts", None),
+            ("Options", MN_KEYS, "Encryption...", None),
             ("Options", MN_ABOUT, "About Chat", None),
         ] {
             let _ = pda::menu::add(m, id, label, key);
@@ -443,7 +622,13 @@ impl Matrix {
             return;
         }
         if self.state.as_ref().and_then(|s| s.room(&self.room)).is_some_and(|r| r.encrypted) {
-            return say("This room is encrypted: Chat can't send here.");
+            if self.crypto.is_none() {
+                return say("This room is encrypted, and this sign-in has no keys of Chat's own: it can't send here.");
+            }
+            self.outbox.push((self.room.clone(), text.to_string()));
+            let _ = ctl::set_text(F_SAY, "");
+            ctl::draw(F_SAY);
+            return self.send_step();
         }
         self.txn += 1;
         let txn = format!("almanac{}-{}", pda::time::millis(), self.txn);
@@ -494,11 +679,28 @@ impl Matrix {
             MN_LEAVE => self.leave_room(),
             MN_ACCOUNTS => return true,
             MN_ABOUT => {
-                pda::alert(AlertKind::Info, "About Chat", "Chat 1.5\nMatrix: rooms, invitations, older lines and writing; encrypted rooms are listed but can't be read here. Chat asks the server only while a Matrix account is shown.", "OK");
+                pda::alert(AlertKind::Info, "About Chat", "Chat 1.6\nMatrix: rooms, invitations, older lines and writing, encrypted rooms too (with vodozemac, Apache-2.0). Chat asks the server only while a Matrix account is shown.", "OK");
             }
+            MN_KEYS => self.keys_info(),
             _ => {}
         }
         false
+    }
+
+    /// This device's keys, to compare with what other apps show for it.
+    fn keys_info(&mut self) {
+        let Some(c) = self.crypto.as_ref() else {
+            let t = "This sign-in has no encryption keys of Chat's own (a token from another app, or keys that can't be sealed here), so encrypted rooms can't be read. Sign in with a password to have them.";
+            pda::alert(AlertKind::Info, "Encryption", t, "OK");
+            return;
+        };
+        let t = format!(
+            "This device: {}\nIts key: {}\n\nOther apps list it under your sessions; the key should match. Lines waiting for their key: {}.\n\nNot checked yet: other people's devices are trusted as first seen.",
+            c.device(),
+            c.fingerprint(),
+            c.waiting()
+        );
+        pda::alert(AlertKind::Info, "Encryption", &t, "OK");
     }
 
     /// A control while Matrix is shown; true: back to the accounts.
@@ -528,10 +730,12 @@ impl Matrix {
         let (_, want) = self.asked.remove(k);
         let a = net::answer(id);
         net::close(id);
-        let quiet = matches!(want, Want::Nothing);
+        // A key upload that fails on the way goes again after the next sync.
+        let quiet = matches!(want, Want::Nothing | Want::Upload | Want::OwnKeys);
         let a = match (result, a) {
             (Ok(_), Ok(a)) => a,
             (Err(e), _) => {
+                self.step_failed(&want);
                 if let Want::WellKnown { user, login } = want {
                     // no well-known file to be had: the server is its own homeserver
                     let server = format!("https://{}", mx::split_id(&user).map_or("", |(_, s)| s));
@@ -557,6 +761,11 @@ impl Matrix {
             return Some(());
         }
         if !good {
+            self.step_failed(&want);
+            if want == Want::Upload && a.status == 400 {
+                self.no_crypto("The server refused this device's encryption keys: encrypted rooms can't be read here.");
+                return Some(());
+            }
             if quiet {
                 return Some(());
             }
@@ -599,7 +808,8 @@ impl Matrix {
             Want::Sync => self.synced(&a.body),
             Want::Older(room) => {
                 dialog::status(None, 0);
-                let n = self.state.as_mut().map_or(0, |s| s.apply_older(&room, &a.body));
+                let n = self.state.as_mut().map_or(0, |s| s.apply_older_with(&room, &a.body, self.crypto.as_mut()));
+                self.save_crypto();
                 if n == 0 {
                     say("There is nothing older.");
                 }
@@ -641,20 +851,83 @@ impl Matrix {
                 }
                 self.refresh(true);
             }
+            Want::Upload => {
+                if let Some(c) = self.crypto.as_mut() {
+                    c.uploaded(&a.body);
+                }
+                self.save_crypto();
+                self.upload_keys(); // more, if the server can hold more
+            }
+            Want::OwnKeys => {
+                if self.crypto.as_ref().is_some_and(|c| c.device_taken(&a.body)) {
+                    self.no_crypto("This sign-in shares another app's device, which has its own encryption keys: encrypted rooms can't be read here. Sign in with a password to have them.");
+                } else {
+                    self.own_checked = true;
+                    self.upload_keys();
+                }
+            }
+            Want::Members(room) => {
+                if let Some(c) = self.crypto.as_mut() {
+                    c.set_members(&room, e2ee::parse_members(&a.body));
+                }
+                self.send_step();
+            }
+            Want::Query(_) => {
+                if let Some(c) = self.crypto.as_mut() {
+                    c.take_query(&a.body);
+                }
+                self.save_crypto();
+                self.send_step();
+            }
+            Want::Claim(room) => {
+                // Devices with no one-time key to be had go without this line's key.
+                if let Some(c) = self.crypto.as_mut() {
+                    c.take_claim(&room, &a.body);
+                }
+                self.save_crypto();
+                self.send_step();
+            }
+            Want::Share(_) => self.send_step(),
             Want::WellKnown { .. } | Want::Nothing => {}
         }
         Some(())
     }
 
+    /// No encryption for this account (its keys file goes).
+    fn no_crypto(&mut self, why: &str) {
+        if let Some(c) = self.crypto.take() {
+            let _ = pda::fs::remove(&e2ee_file(c.user()));
+        }
+        self.outbox.clear();
+        pda::alert(AlertKind::Info, "Encryption", why, "OK");
+    }
+
+    /// A step of an encrypted line failed: the line is dropped (and the room key made again,
+    /// as some devices may not have it).
+    fn step_failed(&mut self, want: &Want) {
+        let room = match want {
+            Want::Members(r) | Want::Query(r) | Want::Claim(r) | Want::Share(r) => r.clone(),
+            _ => return,
+        };
+        if let Some(c) = self.crypto.as_mut() {
+            c.new_room_key(&room);
+        }
+        self.outbox.retain(|(r, _)| *r != room);
+        say("The encrypted line could not be sent.");
+    }
+
     fn synced(&mut self, body: &[u8]) {
         let first = self.state.as_ref().is_some_and(|s| s.next_batch.is_empty());
-        let Some(news) = self.state.as_mut().and_then(|s| s.apply_sync(body)) else {
+        let crypto = self.crypto.as_mut();
+        let Some(news) = self.state.as_mut().and_then(|s| s.apply_sync_with(body, crypto)) else {
             self.sync_at = Some(pda::time::millis().wrapping_add(IDLE_WAIT));
             return;
         };
         if first {
             dialog::status(None, 0);
         }
+        self.save_crypto();
+        self.upload_keys();
         if (news.mentions > 0 || news.invites > 0) && pda::settings::int("sound") == 0 {
             pda::sound(Sound::Message);
         }
