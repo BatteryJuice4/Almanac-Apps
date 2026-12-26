@@ -1,0 +1,45 @@
+# themes: mono
+# random: repeat
+# Chat's Matrix verification by QR code (pda.h revision 70's binary codes): a new Almanac, not
+# trusted yet, is asked to verify by Sam's other device, which can scan; Chat shows the code
+# (mode 0x02: this device's key and the master key as told), the user taps Scanned, the other
+# device sends the code's secret back (m.reciprocate.v1), and Chat trusts the master key. The
+# code's secret repeats with the simulator's random numbers: qr2.json carries it.
+settime 2026-12-19T12:00
+copydir @BUILT@/chat.pda /sd/PDA/apps/chat.pda
+usb connect
+usb eject
+wifi join HomeNet secret123
+web pretend https://matrix.test/.well-known/matrix/client @HERE@/tests/data/matrix/well-known.json
+web pretend https://matrix.test/_matrix/client/v3/login @HERE@/tests/data/matrix/login.json
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/verify0.json
+web pretend https://matrix.test/_matrix/client/v3/keys/upload @HERE@/tests/data/matrix/keys_upload.json
+web pretend https://matrix.test/_matrix/client/v3/keys/query @HERE@/tests/data/matrix/backup/backup_query.json
+web pretend https://matrix.test/_matrix/client/v3/keys/signatures/upload @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/sendToDevice/* @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/rooms/* @HERE@/tests/data/matrix/empty.json
+web pretend https://matrix.test/_matrix/client/v3/room_keys/version - 404
+wait 100
+app chat
+wait 200
+tap 147 232                      # Matrix...
+wait 100
+type @sam:matrix.test\n
+wait 100
+tap 40 220                       # Password
+wait 100
+type pw\n
+wait 100
+tap 32 219                       # Allow the network
+wait 800
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/qr1.json
+wait 31000
+tap 40 220                       # Verify
+wait 300
+check mxq_code_$THEME
+tap 30 230                       # Scanned
+wait 300
+check mxq_waiting_$THEME
+web pretend https://matrix.test/_matrix/client/v3/sync @HERE@/tests/data/matrix/qr2.json
+wait 31000
+check mxq_done_$THEME

@@ -34,7 +34,7 @@ use pda::net::{self, News, Request};
 use pda::{AlertKind, Font, Sound};
 
 use crate::mastodon::Masto;
-use crate::{bottom, net_words};
+use crate::{bottom, button, net_words};
 
 const P_ROOM: u16 = 100;
 const B_BACK: u16 = 101;
@@ -50,6 +50,12 @@ const MN_ACCOUNTS: u16 = 103;
 const MN_ABOUT: u16 = 104;
 const MN_KEYS: u16 = 105;
 const MN_VERIFY: u16 = 106;
+// The QR code screen (verification).
+const L_QR_HOW: u16 = 107;
+const QR_CODE: u16 = 108;
+const B_SCANNED: u16 = 109;
+const B_EMOJI: u16 = 110;
+const B_QR_STOP: u16 = 111;
 
 const FILE: &str = "matrix.txt";
 /// After a sync that brought nothing (or failed), the next waits this long (ms).
@@ -102,6 +108,8 @@ pub struct Matrix {
     token: String,
     state: Option<State>,
     shown: bool,
+    /// A verification's QR code is shown instead of the room (its id).
+    qr: Option<String>,
     /// The room shown, by id.
     room: String,
     /// The rooms in the popup's order (indices into the state's rooms).
@@ -176,6 +184,7 @@ impl Matrix {
             token: String::new(),
             state: None,
             shown: false,
+            qr: None,
             room: String::new(),
             order: Vec::new(),
             asked: Vec::new(),
@@ -211,6 +220,7 @@ impl Matrix {
                     if c.device() == device && c.user() == user {
                         self.crypto_key = key;
                         self.crypto = Some(c);
+                        self.offer_qr();
                         return;
                     }
                 }
@@ -225,7 +235,72 @@ impl Matrix {
         let Some(sealed) = masto.seal_token(&tag, &hex(&key)) else { return };
         self.crypto_key = key;
         self.crypto = Some(Crypto::new(user, device));
+        self.offer_qr();
         self.save_crypto_as(&sealed);
+    }
+
+    /// Verifications offer a QR code where the system shows binary ones (revision 70).
+    fn offer_qr(&mut self) {
+        let can = pda::api_version().1 >= 70;
+        if let Some(c) = self.crypto.as_mut() {
+            c.set_can_show_qr(can);
+        }
+    }
+
+    /// A verification's QR code, for the other device to scan, in place of the room.
+    fn show_qr(&mut self, id: String, other: &str, data: &[u8]) {
+        self.qr = Some(id);
+        ctl::clear();
+        let s = pda::screen();
+        pda::title("Verify");
+        let h = 3 * Font::Std.height() + 2;
+        // (a label holds 63 bytes)
+        let how = format!("Scan with {}, then tap Scanned when it's done.", other);
+        let _ = ctl::add(L_QR_HOW, Ctl::Label, Rect::new(4, 16, s.width - 8, h), &how, 0);
+        let _ = ctl::set_style(L_QR_HOW, style::LABEL_WRAP);
+        let top = 16 + h;
+        let side = (bottom() - top).min(s.width - 8);
+        let _ = ctl::add(QR_CODE, Ctl::Qr, Rect::new((s.width - side) / 2, top, side, side), "", 0);
+        let _ = ctl::set_style(QR_CODE, style::QR_LOW);
+        let _ = ctl::set_qr_bytes(QR_CODE, data);
+        let x = button(B_SCANNED, 1, "Scanned") + 4;
+        let x = x + button(B_EMOJI, x, "Emoji") + 3;
+        button(B_QR_STOP, x, "Stop");
+        let _ = ctl::set_style(B_SCANNED, style::BUTTON_DEFAULT);
+        pda::form_draw();
+    }
+
+    /// Back to the room from the QR code.
+    fn close_qr(&mut self) {
+        if self.qr.take().is_some() {
+            self.show();
+        }
+    }
+
+    /// The QR code screen's buttons.
+    fn qr_control(&mut self, id: u16) {
+        let Some(v) = self.qr.clone() else { return };
+        match id {
+            B_SCANNED => {
+                if let Some(c) = self.crypto.as_mut() {
+                    c.qr_scanned(&v);
+                }
+                dialog::status(Some("Waiting for the other device..."), 3500); // then Stop shows again
+            }
+            B_EMOJI => {
+                if let Some(c) = self.crypto.as_mut() {
+                    c.use_emoji(&v);
+                }
+                self.close_qr();
+            }
+            _ => {
+                if let Some(c) = self.crypto.as_mut() {
+                    c.cancel(&v, false);
+                }
+                self.close_qr();
+            }
+        }
+        self.crypto_tick();
     }
 
     fn save_crypto_as(&mut self, sealed: &str) {
@@ -405,16 +480,18 @@ or the numbers {} {} {}",
                     }
                 }
             }
-            Prompt::Qr { id, .. } => {
-                // Not offered yet (Chat does not call set_can_show_qr): emoji instead.
-                if let Some(c) = self.crypto.as_mut() {
-                    c.use_emoji(&id);
-                }
+            Prompt::Qr { id, who, data } => {
+                let other = if who == self.crypto.as_ref().map_or("", |c| c.user()) { "your other device".to_string() } else { format!("{}'s app", name(&who)) };
+                self.show_qr(id, &other, &data);
             }
-            Prompt::Finished { who, ok, why, .. } => {
+            Prompt::Finished { id, who, ok, why } => {
+                if self.qr.as_deref() == Some(id.as_str()) {
+                    dialog::status(None, 0);
+                    self.close_qr();
+                }
                 let own = who == self.crypto.as_ref().map_or("", |c| c.user());
                 if ok {
-                    say(if own { "Verified: this device and your other one trust each other." } else { "Verified." });
+                    say(if own { "Verified with your other device." } else { "Verified." });
                 } else {
                     say(&format!("Verification stopped: {}", why));
                 }
@@ -691,8 +768,8 @@ or the numbers {} {} {}",
 
     /// The room shown drawn again; with `all`, the popup and topic too.
     fn refresh(&mut self, all: bool) {
-        if !self.shown {
-            return;
+        if !self.shown || self.qr.is_some() {
+            return; // (the sync goes on under a QR code: its answer comes that way)
         }
         let Some(st) = self.state.as_ref() else { return };
         if all {
@@ -835,7 +912,7 @@ or the numbers {} {} {}",
             MN_LEAVE => self.leave_room(),
             MN_ACCOUNTS => return true,
             MN_ABOUT => {
-                pda::alert(AlertKind::Info, "About Chat", "Chat 1.8\nMatrix: rooms, invitations, older lines and writing, encrypted rooms too (with vodozemac, Apache-2.0), cross-signing, verifying by emoji and the key backup. Chat asks the server only while a Matrix account is shown.", "OK");
+                pda::alert(AlertKind::Info, "About Chat", "Chat 1.9\nMatrix: rooms, invitations, older lines and writing, encrypted rooms too (with vodozemac, Apache-2.0), cross-signing, verifying by emoji or QR code, and the key backup. Chat asks the server only while a Matrix account is shown.", "OK");
             }
             MN_KEYS => self.keys_info(),
             MN_VERIFY => self.verify_person(),
@@ -968,6 +1045,10 @@ or the numbers {} {} {}",
 
     /// A control while Matrix is shown; true: back to the accounts.
     pub fn control(&mut self, id: u16, value: i32) -> bool {
+        if self.qr.is_some() {
+            self.qr_control(id);
+            return false;
+        }
         match id {
             B_BACK => return true,
             P_ROOM => self.choose_room(value),
