@@ -10,5 +10,12 @@ publish = false
 mastoapi = { path = "../mastoapi" }
 ircchat = { path = "../ircchat" }
 
-# Its own workspace: the apps use it by path.
+# Its own workspace: the apps use it by path. Inside: copies of vodozemac and matrix-pickle
+# (vodozemac/ALMANAC.md).
 [workspace]
+members = [".", "vodozemac", "matrix-pickle", "matrix-pickle-derive"]
+
+# vodozemac's tests check it against libolm through olm-rs, at the revision vodozemac's own
+# manifest names (tests only).
+[patch.crates-io]
+olm-rs = { git = "https://github.com/poljar/olm-rs", rev = "9f7108c3b852c39bf1d0f09ccaafb9a1cf7bb83e" }

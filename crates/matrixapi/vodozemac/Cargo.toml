@@ -1,0 +1,63 @@
+# vodozemac 0.12.0 (Apache-2.0, github.com/matrix-org/vodozemac), copied for the Almanac's Chat and
+# changed to build without std (no operating system on the device): see ALMANAC.md.
+[package]
+edition = "2024"
+rust-version = "1.96"
+name = "vodozemac"
+version = "0.12.0"
+description = "A Rust implementation of Olm and Megolm"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["libolm-compat", "precomputed-tables"]
+experimental-session-config = []
+insecure-pk-encryption = ["libolm-compat"]
+libolm-compat = []
+low-level-api = []
+precomputed-tables = ["curve25519-dalek/precomputed-tables"]
+
+[dependencies]
+aes = { version = "0.9.4", default-features = false, features = ["zeroize"] }
+arrayvec = { version = "0.7.9", default-features = false, features = ["serde"] }
+base64 = { version = "0.23.1", default-features = false, features = ["alloc"] }
+base64ct = { version = "1.8.3", default-features = false, features = ["alloc"] }
+cbc = { version = "0.2.1", default-features = false, features = ["block-padding", "zeroize"] }
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+cipher = { version = "0.5.2", features = ["alloc", "zeroize"] }
+curve25519-dalek = { version = "5.1.0", default-features = false, features = ["zeroize"] }
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["rand_core", "serde", "hazmat", "zeroize"] }
+hkdf = { version = "0.13.0", default-features = false }
+hmac = { version = "0.13.0", default-features = false, features = ["zeroize"] }
+matrix-pickle = { path = "../matrix-pickle" }
+prost = { version = "0.14.6", default-features = false, features = ["derive"] }
+rand = { version = "0.10.4", default-features = false, features = ["alloc"] }
+serde = { version = "1.0.229", default-features = false, features = ["derive", "alloc"] }
+serde_bytes = { version = "0.11.19", default-features = false, features = ["alloc"] }
+serde_json = { version = "1.0.154", default-features = false, features = ["alloc"] }
+sha2 = { version = "0.11.2", default-features = false, features = ["zeroize"] }
+subtle = { version = "2.6.1", default-features = false }
+thiserror = { version = "2.0.21", default-features = false }
+x25519-dalek = { version = "3.0.0", default-features = false, features = ["serde", "reusable_secrets", "static_secrets", "zeroize"] }
+zeroize = { version = "1.9.2", default-features = false, features = ["derive", "alloc"] }
+
+# On a PC the random numbers come from its OS; on the device (target_os "none") from the
+# function the app gives set_random_source().
+[target.'cfg(not(target_os = "none"))'.dependencies]
+getrandom = { version = "0.4.3" }
+
+[dev-dependencies]
+anyhow = "1.0.105"
+olm-rs = "2.2.0"  # libolm (C), to check the copy against it: tests only
+base64 = { version = "0.23.1", features = ["std"] }  # tests use its errors with anyhow
+insta = "1.49.0"
+proptest = "1.12.0"
+strass = "0.2.2"
+
+[lints.rust.unexpected_cfgs]
+level = "deny"
+priority = 0
+check-cfg = ["cfg(fuzzing)"]
+
+[lints.rust]
+unsafe_code = "deny"  # one allowed place: rng.rs

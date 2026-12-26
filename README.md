@@ -231,3 +231,5 @@ The apps here are not covered by the second permission: a changed version of one
 GPL. Data made by others (Bible texts, map and dictionary data, Sky's star catalogue) keeps its own terms.
 The Browser contains Duktape (MIT licence, `crates/js/duktape/LICENSE.txt`); Wiki contains a
 copy of ruzstd (MIT licence, `crates/zim/ruzstd/LICENSE`, one change described in its `ALMANAC.md`).
+Chat contains copies of vodozemac and matrix-pickle (Apache License 2.0, `crates/matrixapi/vodozemac/LICENSE`),
+changed to build without std as `crates/matrixapi/vodozemac/ALMANAC.md` describes.

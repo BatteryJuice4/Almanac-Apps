@@ -1,0 +1,21 @@
+# matrix-pickle 0.2.3 (Apache-2.0, github.com/matrix-org/matrix-pickle), copied for the Almanac's Chat
+# and changed to build without std: see ../vodozemac/ALMANAC.md.
+[package]
+edition = "2021"
+name = "matrix-pickle"
+version = "0.2.3"
+description = "A simple binary encoding format used in the Matrix world"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["derive"]
+derive = ["dep:matrix-pickle-derive"]
+
+[dependencies]
+matrix-pickle-derive = { path = "../matrix-pickle-derive", optional = true }
+thiserror = { version = "2.0.17", default-features = false }
+
+[dev-dependencies]
+anyhow = "1.0.100"
+proptest = "1.9.0"
