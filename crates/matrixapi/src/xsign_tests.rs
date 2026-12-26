@@ -711,3 +711,108 @@ fn make_chat_backup_fixture() {
     w("backup_sync.json", &format!("{{\"next_batch\":\"w1\",{counts},\"rooms\":{{\"join\":{{\"{GARDEN}\":{{\"state\":{{\"events\":[{state}]}},\"timeline\":{{\"events\":[{ev}]}}}}}}}}}}"));
     std::println!("key id {kid}\nsession {sid}\nrecovery key {}", ssss::recovery_key(&key));
 }
+
+/// A to-device event from Alice's device A1, as a sync brings it.
+fn from_a1(c: &mut Crypto, kind: &str, content: &str) {
+    let sync = format!("{{\"to_device\":{{\"events\":[{{\"type\":\"{kind}\",\"sender\":\"{ALICE}\",\"content\":{content}}}]}}}}");
+    c.take_sync(&J::new(sync.as_bytes()));
+}
+
+/// A new device (A2) verifies itself with A1 (which scans): the code it shows, mode 0x02.
+fn new_device_shows_qr(s: &mut Server) -> (Crypto, Crypto, String, Vec<u8>) {
+    let a1 = alice_with_identity(s);
+    let mut a2 = device(s, ALICE, "A2");
+    s.ask(&mut a2, &[ALICE]);
+    a2.set_can_show_qr(true);
+    let id = a2.verify_own();
+    let req = a2.take_out();
+    assert!(matches!(&req[..], [Out::ToDevice { body, .. }] if body.contains("m.qr_code.show.v1") && body.contains("m.reciprocate.v1")));
+    from_a1(&mut a2, "m.key.verification.ready", &format!(r#"{{"from_device":"A1","methods":["m.sas.v1","m.qr_code.scan.v1","m.reciprocate.v1"],"transaction_id":"{id}"}}"#));
+    assert!(a2.take_out().is_empty(), "no emoji start while a code is offered");
+    let Some(Prompt::Qr { data, .. }) = a2.next_prompt() else { panic!("no code") };
+    (a1, a2, id, data)
+}
+
+#[test]
+fn a_qr_code_for_a_new_device() {
+    let mut s = Server::default();
+    let (a1, mut a2, id, data) = new_device_shows_qr(&mut s);
+    // The spec's layout.
+    assert_eq!(&data[..6], b"MATRIX");
+    assert_eq!((data[6], data[7]), (0x02, 0x02));
+    let n = u16::from_be_bytes([data[8], data[9]]) as usize;
+    assert_eq!(&data[10..10 + n], id.as_bytes());
+    let k1 = &data[10 + n..42 + n];
+    let k2 = &data[42 + n..74 + n];
+    assert_eq!(vodozemac::base64_encode(k1), a2.ed_key(), "this device's key");
+    assert_eq!(vodozemac::base64_encode(k2), a1.identity(ALICE).unwrap().master, "the master key as told");
+    let secret = &data[74 + n..];
+    assert_eq!(secret.len(), 16);
+    assert!(!a2.own_trusted());
+
+    // A1 scanned it and sends the secret back; the user says A1 reports success.
+    from_a1(&mut a2, "m.key.verification.start", &format!(r#"{{"from_device":"A1","method":"m.reciprocate.v1","secret":"{}","transaction_id":"{id}"}}"#, vodozemac::base64_encode(secret)));
+    assert!(!a2.own_trusted(), "not before the user says so");
+    a2.qr_scanned(&id);
+    assert!(a2.own_trusted());
+    let out = a2.take_out();
+    assert!(out.iter().any(|o| matches!(o, Out::ToDevice { kind, .. } if kind == "m.key.verification.done")));
+    assert!(out.iter().any(|o| matches!(o, Out::ToDevice { kind, .. } if kind == "m.secret.request")), "the keys are asked of A1");
+    let Some(Prompt::Finished { ok: true, .. }) = a2.next_prompt() else { panic!() };
+}
+
+#[test]
+fn a_qr_code_scanned_wrong() {
+    let mut s = Server::default();
+    let (_a1, mut a2, id, _data) = new_device_shows_qr(&mut s);
+    a2.qr_scanned(&id); // said first: finished when the secret comes, if it matches
+    from_a1(&mut a2, "m.key.verification.start", &format!(r#"{{"from_device":"A1","method":"m.reciprocate.v1","secret":"AAAAAAAAAAAAAAAAAAAAAA","transaction_id":"{id}"}}"#));
+    assert!(!a2.own_trusted());
+    let Some(Prompt::Finished { ok: false, .. }) = a2.next_prompt() else { panic!() };
+    assert!(a2.take_out().iter().any(|o| matches!(o, Out::ToDevice { kind, body } if kind == "m.key.verification.cancel" && body.contains("m.key_mismatch"))));
+}
+
+#[test]
+fn emoji_instead_of_the_qr_code() {
+    let mut s = Server::default();
+    let (_a1, mut a2, id, _data) = new_device_shows_qr(&mut s);
+    a2.use_emoji(&id);
+    assert!(a2.take_out().iter().any(|o| matches!(o, Out::ToDevice { kind, body } if kind == "m.key.verification.start" && body.contains("m.sas.v1"))));
+    // Without Chat saying it can show codes, none is offered and emoji start at once.
+    let mut a3 = device(&mut s, ALICE, "A3");
+    s.ask(&mut a3, &[ALICE]);
+    let id3 = a3.verify_own();
+    assert!(!format!("{:?}", a3.take_out()).contains("qr_code"));
+    from_a1(&mut a3, "m.key.verification.ready", &format!(r#"{{"from_device":"A1","methods":["m.sas.v1","m.qr_code.scan.v1","m.reciprocate.v1"],"transaction_id":"{id3}"}}"#));
+    assert!(a3.take_out().iter().any(|o| matches!(o, Out::ToDevice { kind, .. } if kind == "m.key.verification.start")));
+}
+
+#[test]
+fn a_qr_code_for_another_person() {
+    let mut s = Server::default();
+    let mut a1 = alice_with_identity(&mut s);
+    let mut b1 = device(&mut s, BOB, "B1");
+    s.ask(&mut b1, &[BOB]);
+    let sb = b1.setup_body(None);
+    s.device_signing(BOB, &sb);
+    b1.setup_done();
+    s.pump(&mut [&mut b1]);
+    s.ask(&mut a1, &[ALICE, BOB]);
+    a1.set_can_show_qr(true);
+    let local = a1.verify_user(ROOM, BOB);
+    a1.take_out();
+    a1.room_request_sent(&local, "$req");
+    let ready = format!(r#"{{"type":"m.key.verification.ready","sender":"{BOB}","event_id":"$r1","origin_server_ts":{NOW},"content":{{"from_device":"B1","methods":["m.sas.v1","m.qr_code.scan.v1","m.reciprocate.v1"],"m.relates_to":{{"rel_type":"m.reference","event_id":"$req"}}}}}}"#);
+    a1.room_event(ROOM, &J::new(ready.as_bytes()));
+    let Some(Prompt::Qr { data, .. }) = a1.next_prompt() else { panic!("no code") };
+    assert_eq!(data[7], 0x00);
+    let n = u16::from_be_bytes([data[8], data[9]]) as usize;
+    assert_eq!(&data[10..10 + n], b"$req");
+    assert_eq!(vodozemac::base64_encode(&data[42 + n..74 + n]), a1.identity(BOB).unwrap().master);
+    let secret = vodozemac::base64_encode(&data[74 + n..]);
+    a1.qr_scanned("$req");
+    let start = format!(r#"{{"type":"m.key.verification.start","sender":"{BOB}","event_id":"$s1","origin_server_ts":{NOW},"content":{{"from_device":"B1","method":"m.reciprocate.v1","secret":"{secret}","m.relates_to":{{"rel_type":"m.reference","event_id":"$req"}}}}}}"#);
+    a1.room_event(ROOM, &J::new(start.as_bytes()));
+    assert!(a1.user_trusted(BOB));
+    assert!(a1.take_out().iter().any(|o| matches!(o, Out::Signatures(_))), "Bob's master key signed with our user-signing key");
+}

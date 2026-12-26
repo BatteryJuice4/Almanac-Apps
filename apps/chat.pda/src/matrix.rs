@@ -405,6 +405,12 @@ or the numbers {} {} {}",
                     }
                 }
             }
+            Prompt::Qr { id, .. } => {
+                // Not offered yet (Chat does not call set_can_show_qr): emoji instead.
+                if let Some(c) = self.crypto.as_mut() {
+                    c.use_emoji(&id);
+                }
+            }
             Prompt::Finished { who, ok, why, .. } => {
                 let own = who == self.crypto.as_ref().map_or("", |c| c.user());
                 if ok {

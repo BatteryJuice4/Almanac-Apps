@@ -13,6 +13,18 @@
 //!
 //! The one who asked sends the start; if both do, the start of the larger user ID (then device
 //! ID) is ignored, as the spec says.
+//!
+//! **QR codes** (`m.qr_code.show.v1`, `m.reciprocate.v1`): the Almanac has no camera, so it only
+//! shows a code, offered once both are ready if the other side can scan and Chat said it can
+//! show one ([`Crypto::set_can_show_qr`]). The code: "MATRIX", version 2, a mode, the request's
+//! id (its length in 2 bytes, big-endian), two 32-byte keys and a random secret:
+//! - 0x00 another person: our master key, theirs as we know it;
+//! - 0x01 another device of ours, this one trusted: our master key, that device's key;
+//! - 0x02 another device of ours, this one not trusted yet: this device's key, the master key
+//!   as we were told it.
+//! The scanner checks the keys and sends a start of method `m.reciprocate.v1` with the secret;
+//! once the secret matches and the user says the other device reports success, the second key
+//! is trusted (their identity, their device, or ours), and both send done.
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -34,6 +46,9 @@ pub const EMOJI: [&str; 64] = [
 ];
 
 const SAS_METHOD: &str = "m.sas.v1";
+const QR_SHOW: &str = "m.qr_code.show.v1";
+const QR_SCAN: &str = "m.qr_code.scan.v1";
+const RECIPROCATE: &str = "m.reciprocate.v1";
 const KEY_AGREEMENT: &str = "curve25519-hkdf-sha256";
 const MAC_METHOD: &str = "hkdf-hmac-sha256.v2";
 /// A request older than this (or this far ahead, half) is ignored.
@@ -70,6 +85,21 @@ pub enum Prompt {
     Compare { id: String, who: String, emoji: [u8; 7], numbers: (u16, u16, u16) },
     /// Finished: verified, or not (why).
     Finished { id: String, who: String, ok: bool, why: String },
+    /// Show this QR code (binary, byte mode) for the other device to scan; then
+    /// [`Crypto::qr_scanned`] once it reports success, or [`Crypto::use_emoji`].
+    Qr { id: String, who: String, data: Vec<u8> },
+}
+
+/// A QR code shown: what it vouches for, and how far it got.
+struct Qr {
+    mode: u8,
+    /// The second key (unpadded base64): trusted once the other side scanned.
+    key2: String,
+    secret: [u8; 16],
+    /// The user said the other device reports success.
+    said: bool,
+    /// The other device sent the secret back.
+    reciprocated: bool,
 }
 
 pub struct Verif {
@@ -93,6 +123,9 @@ pub struct Verif {
     sent_done: bool,
     got_done: bool,
     pub why: String,
+    /// The methods the other side named in its request or ready.
+    their_methods: Vec<String>,
+    qr: Option<Qr>,
 }
 
 impl Verif {
@@ -116,6 +149,8 @@ impl Verif {
             sent_done: false,
             got_done: false,
             why: String::new(),
+            their_methods: Vec::new(),
+            qr: None,
         }
     }
 
@@ -174,7 +209,7 @@ impl Crypto {
         self.verifs.retain(|v| v.live());
         self.verifs.push(Verif::new(&id, Channel::ToDevice, &me, "", Step::Requested, true));
         let i = self.verifs.len() - 1;
-        let fields = format!("\"from_device\":{},\"methods\":[{}],\"timestamp\":{}", quote(&self.device), quote(SAS_METHOD), self.now_ms);
+        let fields = format!("\"from_device\":{},\"methods\":[{}],\"timestamp\":{}", quote(&self.device), self.our_methods(), self.now_ms);
         self.vsend(i, "m.key.verification.request", &fields);
         if !self.need_users.contains(&me) {
             self.need_users.push(me);
@@ -193,7 +228,7 @@ impl Crypto {
             "{{\"msgtype\":\"m.key.verification.request\",\"body\":{},\"from_device\":{},\"methods\":[{}],\"to\":{}}}",
             quote(&format!("{} asks to verify you, but your app does not show it.", self.me)),
             quote(&self.device),
-            quote(SAS_METHOD),
+            self.our_methods(),
             quote(user)
         );
         self.out.push(Out::Room { room: room.into(), kind: "m.room.message".into(), content, local: Some(local.clone()) });
@@ -217,7 +252,7 @@ impl Crypto {
             return;
         }
         self.verifs[i].step = Step::Ready;
-        let fields = format!("\"from_device\":{},\"methods\":[{}]", quote(&self.device), quote(SAS_METHOD));
+        let fields = format!("\"from_device\":{},\"methods\":[{}]", quote(&self.device), self.our_methods());
         self.vsend(i, "m.key.verification.ready", &fields);
     }
 
@@ -266,6 +301,10 @@ impl Crypto {
                 Step::Compare => {
                     let Some(b) = self.sas_bytes(i) else { continue };
                     Prompt::Compare { id, who, emoji: b.emoji_indices(), numbers: b.decimals() }
+                }
+                Step::Ready => {
+                    let Some(data) = self.qr_data(i) else { continue };
+                    Prompt::Qr { id, who, data }
                 }
                 _ => continue,
             };
@@ -348,7 +387,9 @@ impl Crypto {
                 return;
             }
             let channel = room.map_or(Channel::ToDevice, |(r, _)| Channel::Room(r.into()));
-            self.verifs.push(Verif::new(&id, channel, sender, &from, Step::Asked, false));
+            let mut v = Verif::new(&id, channel, sender, &from, Step::Asked, false);
+            v.their_methods = c.get("methods").items().map(|m| m.text()).collect();
+            self.verifs.push(v);
             if !self.need_users.iter().any(|u| u == sender) {
                 self.need_users.push(sender.to_string());
             }
@@ -366,7 +407,12 @@ impl Crypto {
             }
         }
         match step {
-            "ready" => self.got_ready(i, &from),
+            "ready" => {
+                if self.verifs[i].step == Step::Requested {
+                    self.verifs[i].their_methods = c.get("methods").items().map(|m| m.text()).collect();
+                }
+                self.got_ready(i, &from)
+            }
             "start" => self.got_start(i, c),
             "accept" => self.got_accept(i, c),
             "key" => self.got_key(i, c),
@@ -397,7 +443,15 @@ impl Crypto {
         }
         self.verifs[i].their_device = from.to_string();
         self.verifs[i].step = Step::Ready;
+        if self.qr_possible(i) {
+            return; // a QR code is offered first; the user may ask for emoji instead
+        }
         // We asked: we start.
+        self.send_sas_start(i);
+    }
+
+    /// Our start for emoji (the one who asked; or either, after a QR code was passed over).
+    fn send_sas_start(&mut self, i: usize) {
         let sas = Sas::new();
         let fields = format!(
             "\"from_device\":{},\"method\":{},\"key_agreement_protocols\":[{}],\"hashes\":[\"sha256\"],\"message_authentication_codes\":[{}],\"short_authentication_string\":[\"decimal\",\"emoji\"]",
@@ -424,6 +478,9 @@ impl Crypto {
         let v = &self.verifs[i];
         if !v.we_started && !v.start.is_empty() && canonical(c, &[]) == v.start {
             return; // the same start again (a server may send a to-device event twice)
+        }
+        if c.get("method").text() == RECIPROCATE {
+            return self.got_reciprocate(i, c);
         }
         if v.we_started {
             // Both started: the larger (user, device) one's start is ignored.
@@ -613,6 +670,157 @@ impl Crypto {
         } else if master_ok {
             self.sign_user(&them);
         }
+        self.verifs[i].sent_done = true;
+        self.vsend(i, "m.key.verification.done", "");
+        if self.verifs[i].got_done || matches!(self.verifs[i].channel, Channel::ToDevice) {
+            self.verifs[i].step = Step::Done;
+        }
+    }
+
+    // ---- QR codes ----
+
+    fn our_methods(&self) -> String {
+        if self.qr_show {
+            [SAS_METHOD, QR_SHOW, RECIPROCATE].iter().map(|m| quote(m)).collect::<Vec<_>>().join(",")
+        } else {
+            quote(SAS_METHOD)
+        }
+    }
+
+    /// Chat can show QR codes: verifications offer them from now on.
+    pub fn set_can_show_qr(&mut self, on: bool) {
+        self.qr_show = on;
+    }
+
+    /// The mode and two keys of the code we could show for verification `i`.
+    fn qr_keys(&self, i: usize) -> Option<(u8, String, String)> {
+        let v = &self.verifs[i];
+        let ours = self.ids.get(&self.me).map(|x| x.master.clone()).filter(|m| !m.is_empty());
+        if v.them == self.me {
+            if self.own_trusted() {
+                let dev = self.devices_of(&self.me).iter().find(|d| d.id == v.their_device)?.ed.clone();
+                Some((0x01, ours?, dev))
+            } else {
+                Some((0x02, self.ed_key(), ours?))
+            }
+        } else {
+            let theirs = self.ids.get(&v.them).map(|x| x.master.clone()).filter(|m| !m.is_empty())?;
+            if !self.own_trusted() {
+                return None;
+            }
+            Some((0x00, ours?, theirs))
+        }
+    }
+
+    fn qr_possible(&self, i: usize) -> bool {
+        let v = &self.verifs[i];
+        self.qr_show && v.their_methods.iter().any(|m| m == QR_SCAN) && v.their_methods.iter().any(|m| m == RECIPROCATE) && self.qr_keys(i).is_some()
+    }
+
+    /// The code for verification `i` (its secret made the first time).
+    fn qr_data(&mut self, i: usize) -> Option<Vec<u8>> {
+        if !self.qr_possible(i) {
+            return None;
+        }
+        let (mode, k1, k2) = self.qr_keys(i)?;
+        let b1 = vodozemac::base64_decode(&k1).ok().filter(|b| b.len() == 32)?;
+        let b2 = vodozemac::base64_decode(&k2).ok().filter(|b| b.len() == 32)?;
+        let v = &mut self.verifs[i];
+        if v.qr.as_ref().is_none_or(|q| q.key2 != k2 || q.mode != mode) {
+            let mut secret = [0u8; 16];
+            vodozemac::random_bytes(&mut secret);
+            v.qr = Some(Qr { mode, key2: k2, secret, said: false, reciprocated: false });
+        }
+        let q = v.qr.as_ref()?;
+        let id = v.id.as_bytes();
+        let mut d = Vec::with_capacity(6 + 2 + 2 + id.len() + 64 + 16);
+        d.extend_from_slice(b"MATRIX");
+        d.push(0x02);
+        d.push(q.mode);
+        d.extend_from_slice(&(id.len() as u16).to_be_bytes());
+        d.extend_from_slice(id);
+        d.extend_from_slice(&b1);
+        d.extend_from_slice(&b2);
+        d.extend_from_slice(&q.secret);
+        Some(d)
+    }
+
+    /// The user passes over the QR code: emoji instead.
+    pub fn use_emoji(&mut self, id: &str) {
+        let Some(i) = self.vi(id) else { return };
+        if self.verifs[i].step == Step::Ready {
+            self.send_sas_start(i);
+        }
+    }
+
+    /// The user says the other device reports it scanned the code: finished once its secret came
+    /// (now, or when it comes).
+    pub fn qr_scanned(&mut self, id: &str) {
+        let Some(i) = self.vi(id) else { return };
+        let Some(q) = self.verifs[i].qr.as_mut() else { return };
+        q.said = true;
+        if q.reciprocated {
+            self.qr_finish(i);
+        }
+    }
+
+    fn got_reciprocate(&mut self, i: usize, c: &J) {
+        let got = vodozemac::base64_decode(c.get("secret").text().trim_end_matches('=')).unwrap_or_default();
+        let v = &mut self.verifs[i];
+        let Some(q) = v.qr.as_mut() else {
+            return self.vcancel(i, "m.unexpected_message", "No QR code was shown.");
+        };
+        if got.len() != q.secret.len() || got.iter().zip(q.secret.iter()).fold(0u8, |a, (x, y)| a | (x ^ y)) != 0 {
+            return self.vcancel(i, "m.key_mismatch", "The scanned code did not match.");
+        }
+        q.reciprocated = true;
+        let from = c.get("from_device").text();
+        if !from.is_empty() {
+            v.their_device = from;
+        }
+        v.step = Step::Started;
+        if q.said {
+            self.qr_finish(i);
+        }
+    }
+
+    /// The scanned code's second key is trusted; done.
+    fn qr_finish(&mut self, i: usize) {
+        let Some(q) = self.verifs[i].qr.as_ref() else { return };
+        let (mode, key2) = (q.mode, q.key2.clone());
+        let them = self.verifs[i].them.clone();
+        let their_device = self.verifs[i].their_device.clone();
+        match mode {
+            0x00 => {
+                let Some(id) = self.ids.get_mut(&them).filter(|x| x.master == key2) else {
+                    return self.vcancel(i, "m.key_mismatch", "Their keys changed meanwhile.");
+                };
+                id.verified = true;
+                id.changed = false;
+                self.sign_user(&them);
+            }
+            0x01 => {
+                let Some(d) = self.devices_of(&them).iter().find(|d| d.id == their_device && d.ed == key2).cloned() else {
+                    return self.vcancel(i, "m.key_mismatch", "The other device's key changed meanwhile.");
+                };
+                for x in self.devices.get_mut(&them).into_iter().flatten() {
+                    if x.id == their_device {
+                        x.verified = true;
+                    }
+                }
+                self.sign_device(&d);
+            }
+            _ => {
+                let me = self.me.clone();
+                let Some(id) = self.ids.get_mut(&me).filter(|x| x.master == key2) else {
+                    return self.vcancel(i, "m.key_mismatch", "Your keys changed meanwhile.");
+                };
+                id.verified = true;
+                id.changed = false;
+                self.request_secrets();
+            }
+        }
+        self.dirty = true;
         self.verifs[i].sent_done = true;
         self.vsend(i, "m.key.verification.done", "");
         if self.verifs[i].got_done || matches!(self.verifs[i].channel, Channel::ToDevice) {

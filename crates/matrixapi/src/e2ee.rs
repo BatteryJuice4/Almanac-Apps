@@ -176,6 +176,8 @@ pub struct Crypto {
     pub(crate) waiting: Vec<(String, String)>,
     /// The server's key backup, once its key is known.
     pub(crate) backup: Option<Backup>,
+    /// Chat can show a QR code (verification offers it).
+    pub(crate) qr_show: bool,
     /// A backup upload is out.
     pub(crate) backup_busy: bool,
     /// Which backup is current is being asked.
@@ -234,6 +236,7 @@ impl Crypto {
             tried: Vec::new(),
             backup: None,
             backup_busy: false,
+            qr_show: false,
             backup_asking: false,
             asked_keys: Vec::new(),
             tried_backup: Vec::new(),
