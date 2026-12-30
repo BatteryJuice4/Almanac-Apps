@@ -14,8 +14,10 @@
 //!
 //! Listen plays a recording of the chapter and those after it (pda.h revision 53's player):
 //! recordings are folders of `PDA/music/Bible/`, a file a chapter, matched by their names
-//! (`crates/bible/src/audio.rs`; `tools/getaudio.sh` fetches public-domain ones). The page
-//! follows the recording while the chapter screen shows.
+//! (`crates/bible/src/audio.rs`; `tools/getaudio.sh` fetches public-domain ones). Where the
+//! translation has no recording of the chapter it is read aloud (revision 75). The player's
+//! panel (`crates/player`, as Music's) shows under the chapter; the page follows what is
+//! heard (`listen.rs`).
 //!
 //! The app's files: `*.bible` (translations, copied in), `state.txt` (`key=value` lines:
 //! `bible` the file in use, `place` a book's code and a chapter, `search` the last
@@ -41,9 +43,11 @@ use bible::plans::{self, Day, Progress, Reading};
 use bible::xref::{XRef, Xrefs};
 use bible::search::{self, Index, Query};
 use bible::convert::{self, Import, Step, Store};
-use bible::audio::{self, Recording};
 use bible::{refs, render, Bible, Source};
-use pda::media::{self, News as MediaNews};
+use pda::media::News as MediaNews;
+
+mod listen;
+use listen::{Listen, PANEL};
 
 const VIEW: u16 = 1;
 const B_GOTO: u16 = 2;
@@ -76,6 +80,7 @@ const M_LISTEN: u16 = 11;
 const M_STOP: u16 = 12;
 const M_RECORDING: u16 = 13;
 const B_IMPORT: u16 = 14;
+const M_SPEED: u16 = 14;
 /// Heap for the search index's lists while importing (`convert.rs`): the app heap is
 /// 1.5 MB on the smallest device, and an import peaks at about this plus 160 KB.
 const IMPORT_BUDGET: u32 = 640 * 1024;
@@ -188,6 +193,12 @@ struct BibleApp {
     /// the order queued (book code, chapter).
     recording: String,
     playing: Vec<(&'static str, u16)>,
+    /// A recording playing or the chapter read aloud; the voice loaded; the speed (percent);
+    /// whether the chapter screen shows the player's panel.
+    listen: Listen,
+    voice_open: bool,
+    speed: u32,
+    panel_shown: bool,
 }
 
 /// Two text views fit side by side from this width; narrower, verses are interleaved.
@@ -242,8 +253,8 @@ impl BibleApp {
         let _ = fs::write(
             "state.txt",
             format!(
-                "bible={}\nplace={}\nsearch={}\nscope={}\nsecond={}\naudio={}\n",
-                self.file.0, place, self.last_search, self.scope, self.file2.0, self.recording
+                "bible={}\nplace={}\nsearch={}\nscope={}\nsecond={}\naudio={}\nspeed={}\n",
+                self.file.0, place, self.last_search, self.scope, self.file2.0, self.recording, self.speed
             ),
         );
     }
@@ -442,12 +453,19 @@ impl BibleApp {
         self.screen = Screen::Read;
         ctl::clear();
         let s = pda::screen();
+        self.panel_shown = self.panel_on();
+        let view_h = if self.panel_shown { bottom() - 21 - player::HEIGHT } else { bottom() - 19 };
         if self.bible2.is_some() && s.width >= WIDE {
             let half = s.width / 2;
-            let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, half - 2, bottom() - 19), "", 0);
-            let _ = ctl::add(VIEW2, Kind::TextView, Rect::new(half + 2, 18, s.width - half - 2, bottom() - 19), "", 0);
+            let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, half - 2, view_h), "", 0);
+            let _ = ctl::add(VIEW2, Kind::TextView, Rect::new(half + 2, 18, s.width - half - 2, view_h), "", 0);
         } else {
-            let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, s.width, bottom() - 19), "", 0);
+            let _ = ctl::add(VIEW, Kind::TextView, Rect::new(0, 18, s.width, view_h), "", 0);
+        }
+        if self.panel_shown {
+            let (back, on) = self.panel_names();
+            PANEL.add(18 + view_h + 2, back, on);
+            self.set_panel();
         }
         let mut x = 1;
         x += button(B_GOTO, x, "Go To") + 3;
@@ -569,81 +587,6 @@ impl BibleApp {
         ctl::draw(VIEW);
     }
 
-    /// The recordings on the card (`PDA/music/Bible/`).
-    fn recordings(&self) -> Vec<Recording> {
-        let music = fs::documents(fs::DocKind::Music).unwrap_or_default();
-        audio::recordings(&music)
-    }
-
-    fn no_recordings(&self) {
-        pda::alert(
-            AlertKind::Info,
-            "Listen",
-            "No recordings yet. Copy one into a folder of PDA/music/Bible on the card (Genesis 1.mp3, ...). The Almanac Apps' getaudio tool fetches free ones.",
-            "OK",
-        );
-    }
-
-    /// Listen ▸ Recording...: which folder plays.
-    fn choose_recording(&mut self) -> bool {
-        let recs = self.recordings();
-        if recs.is_empty() {
-            self.no_recordings();
-            return false;
-        }
-        let rows: Vec<String> = recs
-            .iter()
-            .map(|r| {
-                let n = r.files.len();
-                format!("{} ({} chapter{})", if r.name.is_empty() { "Bible" } else { &r.name }, n, if n == 1 { "" } else { "s" })
-            })
-            .collect();
-        let cur = recs.iter().position(|r| r.name == self.recording);
-        let Some(i) = dialog::choose("Recording", &rows, cur.or(Some(0))) else { return false };
-        self.recording = recs[i].name.clone();
-        self.save();
-        true
-    }
-
-    /// Listen ▸ Play This Chapter: the chapter and those after it in the recording.
-    fn listen(&mut self) {
-        if pda::api_version().1 < 53 {
-            return dialog::status(Some("This system is too old to play recordings."), 0);
-        }
-        let mut recs = self.recordings();
-        if recs.is_empty() {
-            return self.no_recordings();
-        }
-        if !recs.iter().any(|r| r.name == self.recording) {
-            if recs.len() > 1 {
-                if !self.choose_recording() {
-                    return;
-                }
-                recs = self.recordings();
-            } else {
-                self.recording = recs[0].name.clone();
-            }
-        }
-        let Some(rec) = recs.into_iter().find(|r| r.name == self.recording) else { return };
-        let Some(b) = self.bible() else { return };
-        let book = b.books[b.book_of(self.chapter)].code.clone();
-        let num = b.chapters[self.chapter].number;
-        let here = self.reference(self.chapter, None);
-        let Some(start) = rec.find(&book, num) else {
-            return dialog::status(Some(&format!("This recording has no {}.", here)), 0);
-        };
-        let end = rec.files.len().min(start + media::QUEUE_MAX);
-        let names: Vec<&str> = rec.files[start..end].iter().map(|(_, _, n)| n.as_str()).collect();
-        match media::play(media::Kind::Music, &names, 0, 0) {
-            Ok(()) => {
-                self.playing = rec.files[start..end].iter().map(|(b, c, _)| (*b, *c)).collect();
-                self.save();
-                dialog::status(Some(&format!("Playing {}", here)), 0);
-            }
-            Err(_) => dialog::status(Some("That recording could not be played."), 0),
-        }
-    }
-
     /// The player moved on: the page follows while the chapter screen shows.
     fn media_news(&mut self, n: MediaNews) {
         match n {
@@ -660,9 +603,13 @@ impl BibleApp {
                     }
                 }
             }
-            MediaNews::Ended => self.playing.clear(),
+            MediaNews::Ended => {
+                self.playing.clear();
+                self.listen = Listen::Off;
+            }
             _ => {}
         }
+        self.show_panel();
     }
 
     fn save_marks(&self) {
@@ -1338,6 +1285,9 @@ impl BibleApp {
     }
 
     fn control(&mut self, id: u16, value: i32) {
+        if self.screen == Screen::Read && self.panel_shown && self.panel_control(id, value) {
+            return;
+        }
         match (self.screen, id) {
             (_, VIEW) if value > 0 => {
                 self.link_view = VIEW;
@@ -1439,10 +1389,8 @@ impl BibleApp {
             M_RECORDING => {
                 self.choose_recording();
             }
-            M_STOP => {
-                media::stop();
-                self.playing.clear();
-            }
+            M_STOP => self.stop_listening(),
+            M_SPEED => self.choose_speed(),
             M_SIDE => self.choose_second(),
             M_DELETE => self.delete_translation(),
             M_GOTO => self.show_books(),
@@ -1470,7 +1418,7 @@ impl BibleApp {
             M_ABOUT => {
                 let about = match self.bible() {
                     Some(b) => {
-                        let mut t = format!("Bible 1.2\n\n{}", b.about("title"));
+                        let mut t = format!("Bible 1.3\n\n{}", b.about("title"));
                         for k in ["copyright", "source"] {
                             if !b.about(k).is_empty() {
                                 t.push_str("\n\n");
@@ -1479,7 +1427,7 @@ impl BibleApp {
                         }
                         t
                     }
-                    None => "Bible 1.2".to_string(),
+                    None => "Bible 1.3".to_string(),
                 };
                 pda::alert(AlertKind::Info, "About Bible", &about, "OK");
             }
@@ -1517,6 +1465,7 @@ impl App for BibleApp {
             ("Listen", M_LISTEN, "Play This Chapter", Some('P')),
             ("Listen", M_STOP, "Stop Playing", None),
             ("Listen", M_RECORDING, "Recording...", None),
+            ("Listen", M_SPEED, "Speed...", None),
             ("Options", M_SIDE, "Side by Side...", None),
             ("Options", M_IMPORT, "Import Translation...", None),
             ("Options", M_DELETE, "Delete Translation...", None),
@@ -1552,6 +1501,10 @@ impl App for BibleApp {
             back_verse: 0,
             recording: String::new(),
             playing: Vec::new(),
+            listen: Listen::Off,
+            voice_open: false,
+            speed: 100,
+            panel_shown: false,
         };
         if pda::api_version().1 < 32 {
             a.message("This system is too old for Bible: update it first.");
@@ -1561,12 +1514,15 @@ impl App for BibleApp {
         let st = state();
         a.last_search = state_get(&st, "search");
         a.recording = state_get(&st, "audio");
+        a.speed = state_get(&st, "speed").parse().ok().filter(|p| player::SPEEDS.contains(p)).unwrap_or(100);
+
         a.scope = state_get(&st, "scope").parse().unwrap_or(0).min(SCOPES.len() - 1);
         let last = state_get(&st, "bible");
         let pick = if a.files.contains(&last) { Some(last) } else { a.files.first().cloned() };
         match pick {
             Some(name) if a.open(&name, &state_get(&st, "place")) => {
                 a.open_second(&state_get(&st, "second"));
+                a.find_recording_playing();
                 a.show_read()
             }
             _ => a.no_bible(),
@@ -1579,6 +1535,8 @@ impl App for BibleApp {
             Event::Control { id, value, .. } => self.control(id, value),
             Event::Menu(id) => self.menu(id),
             Event::Media(n) => self.media_news(n),
+            Event::Speech(n) => self.speech_news(n),
+            Event::Timer => self.tick(),
             Event::KeyDown(Key::Up) if self.screen == Screen::Read => self.scroll(-1),
             Event::KeyDown(Key::Down) if self.screen == Screen::Read => self.scroll(1),
             Event::KeyDown(Key::Left) if self.screen == Screen::Read => self.step(-1),

@@ -1,8 +1,11 @@
 # themes: both
-# Bible 1.2's Listen (apps/bible.pda; crates/bible/src/audio.rs): recordings in the card's
-# PDA/music/Bible/ (tests/data/bible/audio: short tones named as eBible.org's and
-# openbible.com's files are), matched to chapters by name and played by the system's
-# player on the speaker; the page follows the recording.
+# Bible 1.3's Listen (apps/bible.pda/src/listen.rs; crates/bible/src/audio.rs, crates/player):
+# recordings in the card's PDA/music/Bible/ (tests/data/bible/audio: short tones named as
+# eBible.org's and openbible.com's files are), matched to chapters by name; each translation
+# plays its own folder (BSB, WEB) and the others ask which. The player's panel (as Music's)
+# shows under the chapter while listening and the page follows. A chapter with no recording
+# is read aloud in the translation's language (the system's voices, pda.h revision 75), the
+# panel's ‹ › stepping by verses.
 part builtin speaker
 reboot
 wait 100
@@ -16,41 +19,64 @@ wait 200
 key menu
 tap 72 10                       # Listen
 wait 100
-check biblelisten_menu_$THEME
-tap 100 26                      # Play This Chapter: no recordings yet
+check biblelisten_menu_$THEME   # Play This Chapter, Stop Playing, Recording..., Speed...
+tap 100 26                      # Play This Chapter: no recording, and no voice to read it
 wait 100
 check biblelisten_none_$THEME
 tap 32 221                      # OK
 copydir @HERE@/tests/data/bible/audio /sd/PDA/music
+copydir @OS@/assets/voices /sd/PDA/voices
 usb connect
 usb eject
 app bible
 wait 200
 key menu
 tap 72 10                       # Listen
-tap 100 26                      # Play This Chapter: two recordings, which?
-wait 100
-check biblelisten_which_$THEME
-tap 60 194                      # WEB (3 chapters of John and Genesis 1)
-tap 32 221                      # OK: John 1 plays
-wait 100
+tap 100 26                      # Play This Chapter: the BSB's own recording of John 1
+wait 300
 check biblelisten_playing_$THEME
-wait 600                        # John 2 plays: the page follows
+tap 220 231                     # the translations
+wait 100
+tap 218 228                     # WEB
+wait 100
+key menu
+tap 72 10                       # Listen
+tap 100 26                      # Play This Chapter: the WEB's recording, John 1 to 3
+wait 300
+tap 202 206                     # »: John 2, the page follows
+wait 300
 aout is speaker 400
 check biblelisten_follows_$THEME
 key menu
-tap 100 42                      # Stop Playing
+tap 72 10                       # Listen
+tap 100 42                      # Stop Playing: the panel goes
 wait 100
 tap 50 231                      # <: John 1
 wait 100
-tap 50 231                      # <: Matthew 5
+tap 50 231                      # <: Matthew 5, which the WEB's recording lacks
 wait 100
 key menu
-tap 100 26                      # Play This Chapter
+tap 72 10                       # Listen
+tap 100 26                      # Play This Chapter: read aloud
+wait 2000
+check biblelisten_aloud_$THEME
+tap 168 206                     # ›
+tap 168 206                     # ›: verse 3
+wait 2000
+check biblelisten_verse_$THEME
+tap 120 206                     # Pause
 wait 100
-check biblelisten_missing_$THEME
+check biblelisten_paused_$THEME
 key menu
-tap 100 58                      # Recording...
+tap 72 10                       # Listen
+tap 100 42                      # Stop Playing
 wait 100
-check biblelisten_recording_$THEME
-tap 32 221                      # OK
+tap 220 231                     # the translations
+wait 100
+tap 218 213                     # KJV: no recording of its own
+wait 100
+key menu
+tap 72 10                       # Listen
+tap 100 26                      # Play This Chapter: which?
+wait 100
+check biblelisten_which_$THEME

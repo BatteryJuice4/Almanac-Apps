@@ -4,10 +4,11 @@ version = 4
 
 [[package]]
 name = "music"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "musiclib",
  "pda",
+ "player",
  "webtext",
 ]
 
@@ -25,6 +26,13 @@ dependencies = [
 [[package]]
 name = "pda-sys"
 version = "0.1.0"
+
+[[package]]
+name = "player"
+version = "1.0.0"
+dependencies = [
+ "pda",
+]
 
 [[package]]
 name = "webtext"

@@ -12,6 +12,7 @@ path = "src/lib.rs"
 pda = { path = "../../rust/pda" }
 webtext = { path = "../../crates/webtext" }
 musiclib = { path = "../../crates/musiclib" }
+player = { path = "../../crates/player" }
 
 # Its own workspace (cargo-pda sets the profiles).
 [workspace]

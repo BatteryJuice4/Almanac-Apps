@@ -29,6 +29,7 @@ use musiclib::audiobook::{self, Book, Place};
 use musiclib::library::{self, Group, Song};
 use musiclib::podcast::{self, Episode, Show};
 use musiclib::mmss;
+use player::{Button, Panel};
 use webtext::{feed, html, url};
 
 const TABS: u16 = 1;
@@ -36,19 +37,12 @@ const LIST: u16 = 2;
 const B_BACK: u16 = 3;
 const B_ADD: u16 = 4;
 const B_CHECK: u16 = 5;
-const B_PLAY: u16 = 6;
-const B_NEXT: u16 = 7;
-const NOW: u16 = 8;
 const STATUS: u16 = 9;
 const INFO: u16 = 10;
 const B_SPEED: u16 = 11;
-const B_PREV: u16 = 12;
-const B_RW: u16 = 13;
-const B_FF: u16 = 14;
-const SLIDER: u16 = 15;
-const T_POS: u16 = 16;
-const T_LEFT: u16 = 17;
 const B_CHAPTERS: u16 = 18;
+/// The player's panel: ids 40 to 48.
+const PANEL: Panel = Panel::new(40);
 
 const M_SHUFFLE: u16 = 1;
 const M_RESCAN: u16 = 2;
@@ -58,8 +52,6 @@ const M_ABOUT: u16 = 5;
 const M_SPEED: u16 = 6;
 
 const FEED_MAX: u32 = 1024 * 1024;
-/// The player's panel under the list: a line, the place, the buttons.
-const PANEL_H: i32 = 52;
 const TAB_NAMES: [&str; 5] = ["Songs", "Albums", "Artists", "Shows", "Books"]; // podcasts, audiobooks (too wide)
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -233,40 +225,12 @@ impl Music {
         let st = media::status();
         let on = st.state != State::Stopped;
         self.now_on.set(on);
-        let list_end = if on { bottom() - 4 - PANEL_H } else { bottom() - 4 };
+        let list_end = if on { bottom() - 4 - player::HEIGHT } else { bottom() - 4 };
         let _ = ctl::add(LIST, Kind::List, Rect::new(0, top, s.width, list_end - top), "", 0);
         let _ = ctl::set_style(LIST, style::LIST_COLUMNS);
         if on {
-            self.player_panel(list_end + 2, st.kind);
-        }
-    }
-
-    /// The player: what plays, its place (a slider between the time heard and the time
-    /// left) and its buttons, from `y` down.
-    fn player_panel(&self, y: i32, kind: media::Kind) {
-        let s = pda::screen();
-        let sh = Font::Small.height();
-        let _ = ctl::add(NOW, Kind::Label, Rect::new(2, y, s.width - 4, sh), "", 0);
-        let _ = ctl::set_font(NOW, Font::Small);
-        let ty = y + sh + 1;
-        let _ = ctl::add(T_POS, Kind::Label, Rect::new(2, ty + 1, 40, sh), "", 0);
-        let _ = ctl::set_font(T_POS, Font::Small);
-        let _ = ctl::add(SLIDER, Kind::Slider, Rect::new(44, ty, s.width - 90, sh + 2), "", 0);
-        let _ = ctl::add(T_LEFT, Kind::Label, Rect::new(s.width - 42, ty + 1, 40, sh), "", 0);
-        let _ = ctl::set_font(T_LEFT, Font::Small);
-        let (back, fwd) = jumps(kind);
-        let (rw, ff) = (format!("-{}s", back / 1000), format!("+{}s", fwd / 1000));
-        let buttons: [(u16, &str); 5] = [(B_PREV, "\u{ab}"), (B_RW, &rw), (B_PLAY, "Pause"), (B_FF, &ff), (B_NEXT, "\u{bb}")];
-        let play_w = pda::text_width(Font::Std, "Pause").max(pda::text_width(Font::Std, "Play")) + 12;
-        let width = |id: u16, l: &str| if id == B_PLAY { play_w } else { (pda::text_width(Font::Std, l) + 12).max(30) };
-        let total: i32 = buttons.iter().map(|&(id, l)| width(id, l)).sum::<i32>() + 4 * (buttons.len() as i32 - 1);
-        let mut x = (s.width - total) / 2;
-        let by = ty + sh + 4;
-        for &(id, l) in buttons.iter() {
-            let w = width(id, l);
-            let k = if id == B_RW || id == B_FF { Kind::Repeat } else { Kind::Button };
-            let _ = ctl::add(id, k, Rect::new(x, by, w, Font::Std.height() + 4), l, 0);
-            x += w + 4;
+            let (back, fwd) = jumps(st.kind);
+            PANEL.add(list_end + 2, &format!("-{}s", back / 1000), &format!("+{}s", fwd / 1000));
         }
     }
 
@@ -290,21 +254,17 @@ impl Music {
             pda::set_timer(None);
             return;
         }
-        let _ = ctl::set_text(B_PLAY, if st.state == State::Playing { "Pause" } else { "Play" });
         let t = if st.tags.title.is_empty() { audiobook::chapter_title(&st.name).to_string() } else { st.tags.title.clone() };
         let mark = if st.state == State::Playing { "Playing" } else { "Paused" };
         let text = if st.tags.artist.is_empty() { format!("{}: {}", mark, t) } else { format!("{}: {} - {}", mark, t, st.tags.artist) };
-        let _ = ctl::set_text(NOW, &text);
+        PANEL.set(&text, st.state == State::Playing);
         self.set_place(&st);
         pda::set_timer(if st.state == State::Playing { Some(1000) } else { None });
     }
 
     fn set_place(&self, st: &media::Status) {
-        let len = st.length_ms.max(st.position_ms);
-        let _ = ctl::set_text(T_POS, &mmss(st.position_ms));
-        let _ = ctl::set_text(T_LEFT, &if len > 0 { format!("-{}", mmss(len - st.position_ms + 999)) } else { String::new() });
-        let _ = ctl::set_range(SLIDER, 0, (len / 1000).max(1) as i32, 1);
-        let _ = ctl::set_value(SLIDER, (st.position_ms / 1000) as i32);
+        let (pos, left, v, max) = player::time_place(st.position_ms, st.length_ms);
+        PANEL.set_place(&pos, &left, v, max);
     }
 
     /// The panel brought up to date; the screen laid out again if it came or went.
@@ -315,9 +275,7 @@ impl Music {
         }
         self.set_now();
         if on {
-            for id in [B_PLAY, NOW, T_POS, SLIDER, T_LEFT] {
-                ctl::draw(id);
-            }
+            PANEL.draw();
         }
     }
 
@@ -328,9 +286,7 @@ impl Music {
             return self.show_now();
         }
         self.set_place(&st);
-        for id in [T_POS, SLIDER, T_LEFT] {
-            ctl::draw(id);
-        }
+        PANEL.draw_place();
         pda::set_timer(Some(1000));
     }
 
@@ -973,14 +929,26 @@ impl Music {
             B_BACK => self.back(),
             B_ADD => self.add(),
             B_CHECK => self.check(self.shows.iter().map(|s| s.n).collect()),
-            B_PREV => {
-                media::skip(-1); // this one's start, or past its first 3 s the one before
-            }
-            B_RW | B_FF => {
-                let (back, fwd) = jumps(media::status().kind);
-                self.jump(if id == B_RW { -(back as i64) } else { fwd as i64 });
-            }
-            SLIDER if value >= 0 => {
+            id if PANEL.button(id).is_some() => match PANEL.button(id).unwrap() {
+                Button::Previous => {
+                    media::skip(-1); // this one's start, or past its first 3 s the one before
+                }
+                Button::Back | Button::On => {
+                    let (back, fwd) = jumps(media::status().kind);
+                    self.jump(if PANEL.button(id) == Some(Button::Back) { -(back as i64) } else { fwd as i64 });
+                }
+                Button::PlayPause => {
+                    if media::status().state == State::Playing {
+                        media::pause();
+                    } else if !media::resume() {
+                        dialog::status(Some("It could not go on: is a speaker or headphones there?"), 0);
+                    }
+                }
+                Button::Next => {
+                    media::skip(1);
+                }
+            },
+            id if id == PANEL.slider() && value >= 0 => {
                 media::seek(value as u32 * 1000);
                 self.show_now();
             }
@@ -990,16 +958,6 @@ impl Music {
                 if let Some(b) = row.filter(|r| *r < self.books.len()).or(self.book_playing()).or((!self.books.is_empty()).then_some(0)) {
                     self.show(Screen::Chapters(b), None);
                 }
-            }
-            B_PLAY => {
-                if media::status().state == State::Playing {
-                    media::pause();
-                } else if !media::resume() {
-                    dialog::status(Some("It could not go on: is a speaker or headphones there?"), 0);
-                }
-            }
-            B_NEXT => {
-                media::skip(1);
             }
             B_SPEED => self.choose_speed(),
             _ => {}

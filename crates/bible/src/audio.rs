@@ -142,6 +142,39 @@ pub fn recordings(music: &[String]) -> Vec<Recording> {
     out
 }
 
+/// The recording made for a translation: the folder named as its abbreviation ("WEB"), case
+/// ignored.
+pub fn for_translation<'a>(recs: &'a [Recording], abbr: &str) -> Option<&'a Recording> {
+    recs.iter().find(|r| !r.name.is_empty() && r.name.eq_ignore_ascii_case(abbr))
+}
+
+/// A verse's words in parts of at most `max` bytes for reading aloud: whole if it fits, else cut
+/// after a sentence's end, then after a ';', ':' or ',', then at a space.
+pub fn speak_parts(text: &str, max: usize) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = text.trim();
+    while rest.len() > max {
+        let mut win = max;
+        while !rest.is_char_boundary(win) {
+            win -= 1;
+        }
+        let mut cut = None;
+        for marks in [&['.', '!', '?'][..], &[';', ':'][..], &[','][..], &[' '][..]] {
+            cut = rest[..win].char_indices().filter(|(_, c)| marks.contains(c)).map(|(i, c)| i + c.len_utf8()).filter(|&i| i > max / 4).last();
+            if cut.is_some() {
+                break;
+            }
+        }
+        let at = cut.unwrap_or(win).max(1);
+        out.push(rest[..at].trim().to_string());
+        rest = rest[at..].trim_start();
+    }
+    if !rest.is_empty() {
+        out.push(rest.to_string());
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -199,5 +232,28 @@ mod tests {
         assert_eq!(web.find("EPH", 2), Some(2));
         assert_eq!(web.files[0].2, "Bible/WEB/01_GEN_001.mp3");
         assert_eq!(r[0].files[0].2, "Bible/Genesis 1.mp3");
+    }
+
+    #[test]
+    fn spoken_parts() {
+        assert_eq!(speak_parts("  In the beginning.  ", 100), ["In the beginning."]);
+        assert!(speak_parts("", 100).is_empty());
+        let long = "One two three. Four five six; seven eight, nine ten eleven twelve";
+        let p = speak_parts(long, 20);
+        assert_eq!(p[0], "One two three.");
+        assert!(p.iter().all(|x| x.len() <= 20), "{:?}", p);
+        assert_eq!(p.join(" "), long);
+        let words = "αβγ δεζ ηθι κλμ"; // cut at a space, never inside a letter
+        assert!(speak_parts(words, 8).iter().all(|x| x.len() <= 8));
+        let none = "abcdefghijklmnopqrstuvwxyz"; // no place to cut: cut at the limit
+        assert_eq!(speak_parts(none, 10), ["abcdefghij", "klmnopqrst", "uvwxyz"]);
+    }
+
+    #[test]
+    fn recording_for_translation() {
+        let recs = alloc::vec![Recording { name: "web".into(), files: Vec::new() }, Recording { name: String::new(), files: Vec::new() }];
+        assert_eq!(for_translation(&recs, "WEB").map(|r| r.name.as_str()), Some("web"));
+        assert!(for_translation(&recs, "KJV").is_none());
+        assert!(for_translation(&recs, "").is_none());
     }
 }

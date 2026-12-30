@@ -1,0 +1,13 @@
+[package]
+name = "player"
+description = "The player's panel of Almanac card apps (Music, Bible): what plays, a place slider, and « back Pause on »"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+pda = { path = "../../rust/pda" }
+
+# Its own workspace: the apps use it by path.
+[workspace]
