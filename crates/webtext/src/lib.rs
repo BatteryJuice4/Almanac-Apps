@@ -9,6 +9,7 @@
 //! - `url`: addresses typed and resolved (RFC 3986)
 //! - `form`: web forms: their fields, their controls in the text (`f:FORM.FIELD`), what is sent
 //! - `feed`, `date`: RSS and Atom feeds, their dates
+//! - `speak`: a page read aloud: its pieces, and which match a word heard is
 #![no_std]
 
 extern crate alloc;
@@ -25,4 +26,5 @@ pub mod gopher;
 pub mod dom;
 pub mod css;
 pub mod html;
+pub mod speak;
 pub mod url;

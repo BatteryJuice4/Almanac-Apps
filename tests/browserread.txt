@@ -1,0 +1,32 @@
+# themes: mono
+# Browser's Read Aloud (Page menu; apps/browser.pda/src/aloud.rs): the page read in the
+# voice of Settings > Voices (US English from the OS's assets/voices), the word heard found in
+# the text view and shown selected (pda.h revisions 75 and 76); Read Aloud again stops it.
+part builtin speaker
+reboot
+wait 100
+settime 2026-12-09T09:00
+copydir @BUILT@/browser.pda /sd/PDA/apps/browser.pda
+copydir @OS@/assets/voices /sd/PDA/voices
+usb connect
+usb eject
+wifi join HomeNet secret123
+web serve www.test /article.html @HERE@/tests/data/browser/article.html
+wait 100
+app browser
+wait 100
+tap 200 24
+type www.test/article.html
+tap 218 24                      # Go: the first time, the user is asked
+wait 50
+tap 30 220                      # Allow
+wait 100
+key menu
+check browserread_menu_$THEME   # Read Aloud in the Page menu
+tap 40 138                      # Read Aloud
+wait 2500
+check browserread_word_$THEME   # reading: the word heard selected in the page
+key menu
+tap 40 138                      # Read Aloud again: stops
+wait 300
+check browserread_stopped_$THEME

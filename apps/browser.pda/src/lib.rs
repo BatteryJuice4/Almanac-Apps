@@ -36,6 +36,7 @@ use pda::{settings, AlertKind, App, Event, Font};
 
 use doc::{escape, fold, Doc};
 
+mod aloud;
 mod forms;
 
 const URL_F: u16 = 1;
@@ -67,6 +68,7 @@ const M_JS_SITE: u16 = 6;
 const M_ARTICLE: u16 = 7;
 const M_COPY_URL: u16 = 8;
 const M_SEND: u16 = 9;
+const M_SPEAK: u16 = 15;
 
 const START: &str = "about:start";
 /// Pages left kept in memory for Back and Forward, and the text they may take together.
@@ -190,6 +192,8 @@ struct Browser {
     note: Option<&'static str>,
     /// Pages left, the newest last (not those with scripts: their engine is gone).
     kept: Vec<Kept>,
+    /// Read Aloud, while it reads (aloud.rs).
+    reading: Option<aloud::Reading>,
 }
 
 /// Page styles: on unless switched off (and on for systems without settings pages).
@@ -349,6 +353,7 @@ impl Browser {
     /// Starts loading `u`; the page shown stays until the new one has come.
     fn go(&mut self, u: &str, nav: Nav) {
         self.stop();
+        self.stop_reading(); // another page
         if nav == Nav::Back || nav == Nav::Forward {
             if let Some(i) = self.kept.iter().rposition(|k| k.page.url == u) {
                 let k = self.kept.remove(i);
@@ -1056,6 +1061,7 @@ impl Browser {
                 dialog::status(Some("Cookies forgotten"), 0);
             }
             M_JS_SITE => self.js_site_menu(),
+            M_SPEAK => self.read_aloud(),
             M_PREFS => {
                 if !settings::open() {
                     return;
@@ -1086,6 +1092,7 @@ impl Browser {
             return self.form_tap(&f);
         }
         if let Some(p) = t.strip_prefix("p:").and_then(|p| p.parse().ok()) {
+            self.stop_reading(); // another part, chosen
             self.page.part = p;
             let _ = ctl::set_long_text(VIEW, &self.page.doc.part_text(p));
             ctl::draw(VIEW);
@@ -1120,6 +1127,7 @@ impl App for Browser {
             ("Page", M_SAVE, "Save for Reader", None),
             ("Page", M_COPY_URL, "Copy Address", None),
             ("Page", M_SEND, "Send Page...", None),
+            ("Page", M_SPEAK, "Read Aloud", None),
             ("Page", M_JS_SITE, "JavaScript on This Site...", None),
             ("Page", M_ARTICLE, "Article View", None),
             ("Go", M_HOME, "Home", None),
@@ -1165,6 +1173,7 @@ impl App for Browser {
             article: false,
             note: None,
             kept: Vec::new(),
+            reading: None,
         };
         b.page.doc = b.start_doc();
         b.show_page();
@@ -1222,6 +1231,7 @@ impl App for Browser {
                 }
             }
             Event::Menu(id) => self.menu(id),
+            Event::Speech(n) => self.speech_news(n),
             Event::Timer => {
                 if let Some(e) = self.engine.as_mut() {
                     e.run_timers(&mut PdaHost);

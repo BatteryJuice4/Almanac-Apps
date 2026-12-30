@@ -254,7 +254,7 @@ impl Doc {
 }
 
 /// A block's text without link targets, spans and escapes; bold marks are left (Markdown).
-fn unmark(b: &str) -> String {
+pub(crate) fn unmark(b: &str) -> String {
     let mut out = String::new();
     let mut it = b.chars().peekable();
     let mut in_link = false;
