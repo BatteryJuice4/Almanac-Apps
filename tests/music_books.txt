@@ -1,0 +1,42 @@
+# themes: both
+# Music's Audiobooks tab (pda.h revision 74): books from the card's PDA/audiobooks (a folder a
+# book, chapters in natural order: 2 before 10; a file by itself is a book of one chapter),
+# played from the first chapter, the speed chosen (kept by the system's player for the list),
+# paused (the place kept), and opened again on the book playing, its chapters showing where
+# each was left.
+part builtin speaker
+reboot
+wait 100
+settime 2026-12-29T09:00
+copydir @HERE@/tests/data/audiobooks /sd/PDA/audiobooks   # the OS's test sounds, named as a book's chapters
+copydir @BUILT@/music.pda /sd/PDA/apps/music.pda
+usb connect
+usb eject
+wait 100
+app music
+wait 300
+tap 216 24                      # Books
+wait 200
+check music_books_$THEME
+tap 60 58                       # The Lighthouse ("The" is not sorted on): from chapter 1
+wait 300
+aout is speaker 200
+check music_book_playing_$THEME
+tap 18 229                      # the speed: 1x
+wait 200
+check music_speed_$THEME
+tap 60 163                      # 1.5x
+wait 100
+tap 30 221                      # OK: the book plays on at 1.5x, the pitch kept
+wait 300
+tap 62 229                      # Pause: the place is kept
+wait 200
+check music_book_paused_$THEME
+key home
+wait 300
+app music                       # opened on the book playing
+wait 300
+check music_chapters_$THEME
+tap 18 229                      # Back to the books: The Lighthouse at chapter 1 of 3, paused
+wait 200
+check music_books_after_$THEME

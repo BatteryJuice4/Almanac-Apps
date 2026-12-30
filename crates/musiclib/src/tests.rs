@@ -2,6 +2,7 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 
+use crate::audiobook::*;
 use crate::library::*;
 use crate::podcast::*;
 use crate::*;
@@ -99,4 +100,51 @@ fn names() {
     let ep = Episode { id: "x".into(), title: "Ep 1".into(), ..Default::default() };
     assert_eq!(file_name("My/Show", &ep, "mp3", false), "My-Show/Ep 1.mp3");
     assert!(file_name("S", &ep, "mp3", true).starts_with("S/Ep 1 "));
+}
+
+fn strs(v: &[&str]) -> Vec<String> {
+    v.iter().map(|s| String::from(*s)).collect()
+}
+
+#[test]
+fn audiobooks_grouped() {
+    let b = books(&strs(&["The Zebra/10 Ten.mp3", "The Zebra/2 Two.mp3", "Alone.opus", "Moby/Chapter 1.mp3", "The Zebra/1 One.mp3"]));
+    assert_eq!(b.len(), 3);
+    assert_eq!(b[0].title, "Alone");
+    assert_eq!(b[0].chapters, strs(&["Alone.opus"]));
+    assert_eq!(b[1].title, "Moby");
+    assert_eq!(b[2].title, "The Zebra"); // "The " ignored: after Moby
+    assert_eq!(b[2].chapters, strs(&["The Zebra/1 One.mp3", "The Zebra/2 Two.mp3", "The Zebra/10 Ten.mp3"]));
+    assert_eq!(chapter_title("The Zebra/10 Ten.mp3"), "10 Ten");
+    assert_eq!(chapter_title("Alone.opus"), "Alone");
+    assert_eq!(chapter_title("Odd.name.here"), "Odd.name.here");
+    assert!(natural_cmp("ch 007", "ch 8").is_lt());
+    assert!(natural_cmp("ch 08", "ch 8").is_eq());
+    assert!(natural_cmp("B", "a").is_gt());
+}
+
+#[test]
+fn audiobooks_resume() {
+    use Place::*;
+    assert_eq!(resume(&[]), None);
+    assert_eq!(resume(&[Never, Never]), Some((0, 0)));
+    assert_eq!(resume(&[Finished, At(5000), Never]), Some((1, 5000)));
+    assert_eq!(resume(&[Finished, Finished, Never]), Some((2, 0)));
+    assert_eq!(resume(&[Never, Finished, Never]), Some((2, 0))); // the last one heard counts
+    assert_eq!(resume(&[Finished, Finished]), None);
+    assert_eq!(progress(&[Never, Never]), "new");
+    assert_eq!(progress(&[Finished, At(1), Never]), "2 of 3");
+    assert_eq!(progress(&[Finished, Finished]), "finished");
+    assert_eq!(progress(&[At(9)]), "started");
+}
+
+#[test]
+fn audiobook_speeds() {
+    assert_eq!(speed_name(100), "1x");
+    assert_eq!(speed_name(75), "0.75x");
+    assert_eq!(speed_name(150), "1.5x");
+    assert_eq!(speed_name(125), "1.25x");
+    assert_eq!(parse_speed(&speed_text(175)), 175);
+    assert_eq!(parse_speed("speed 130\n"), 100); // not one offered
+    assert_eq!(parse_speed(""), 100);
 }

@@ -1,8 +1,10 @@
 //! Music: the card's songs and podcasts played on the Almanac (pda.h revision 53).
 //!
-//! Four tabs: Songs (every song by title), Albums and Artists (a tap opens one, its songs in
-//! order), and Shows: podcasts (shows whose feeds are read with the Apps repo's `crates/webtext`,
-//! episodes downloaded to the card's `PDA/podcasts/` and played from where they were left).
+//! Five tabs: Songs (every song by title), Albums and Artists (a tap opens one, its songs in
+//! order), Shows: podcasts (shows whose feeds are read with the Apps repo's `crates/webtext`,
+//! episodes downloaded to the card's `PDA/podcasts/` and played from where they were left), and
+//! Books: audiobooks (the card's `PDA/audiobooks/`, a folder a book, played on from where they
+//! were left, at a speed chosen: pda.h revision 74).
 //! The system's player plays them: the music goes on when the app closes, and the note in
 //! the launcher's title row opens Now Playing. The library and the podcast lists are kept by
 //! `crates/musiclib`, whose comments describe the app's files (`library.txt`, `shows.txt`,
@@ -23,6 +25,7 @@ use pda::media::{self, News as MediaNews, State};
 use pda::net::{self, NetError, News, Request};
 use pda::{AlertKind, App, Event, Font};
 
+use musiclib::audiobook::{self, Book, Place};
 use musiclib::library::{self, Group, Song};
 use musiclib::podcast::{self, Episode, Show};
 use musiclib::mmss;
@@ -38,15 +41,17 @@ const B_NEXT: u16 = 7;
 const NOW: u16 = 8;
 const STATUS: u16 = 9;
 const INFO: u16 = 10;
+const B_SPEED: u16 = 11;
 
 const M_SHUFFLE: u16 = 1;
 const M_RESCAN: u16 = 2;
 const M_ADD: u16 = 3;
 const M_CHECK: u16 = 4;
 const M_ABOUT: u16 = 5;
+const M_SPEED: u16 = 6;
 
 const FEED_MAX: u32 = 1024 * 1024;
-const TAB_NAMES: [&str; 4] = ["Songs", "Albums", "Artists", "Shows"]; // podcasts ("Podcasts" is too wide)
+const TAB_NAMES: [&str; 5] = ["Songs", "Albums", "Artists", "Shows", "Books"]; // podcasts, audiobooks (too wide)
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Screen {
@@ -56,6 +61,8 @@ enum Screen {
     Group(bool, usize), // (an album?, which)
     Shows,
     Episodes(usize),
+    Books,
+    Chapters(usize),
 }
 
 enum Job {
@@ -86,6 +93,10 @@ struct Music {
     dl: Option<Download>,
     dl_queue: Vec<(u32, String)>,
     now_on: Cell<bool>, // the player's buttons are shown
+    books: Vec<Book>,
+    places: Vec<Option<Vec<Place>>>, // each book's chapters' places, read when first needed
+    speed: u32,                      // audiobooks', percent
+    last_book: Option<usize>,        // the book last started (its places change as it plays)
 }
 
 fn button(id: u16, x: i32, y: i32, text: &str) -> i32 {
@@ -293,6 +304,15 @@ impl Music {
                 self.eps = podcast::parse_episodes(&fs::read_to_string(&format!("show{}.txt", self.shows[i].n)).unwrap_or_default());
                 (0..self.eps.len()).map(|k| self.episode_row(i, k)).collect()
             }
+            Screen::Books => {
+                self.base("Music", Some(4));
+                self.book_rows()
+            }
+            Screen::Chapters(i) => {
+                let t = self.books[i].title.clone();
+                self.base(&t, None);
+                self.chapter_rows(i)
+            }
         };
         let _ = ctl::set_items(LIST, &rows);
         if let Some(r) = sel.filter(|r| *r < rows.len()) {
@@ -300,6 +320,16 @@ impl Music {
         }
         let x = match screen {
             Screen::Group(..) | Screen::Episodes(_) => button(B_BACK, 4, bottom(), "Back") + 8,
+            Screen::Books => {
+                let _ = ctl::set_row_menu(LIST, &["Play", "Chapters", "Start Over"]);
+                button(B_SPEED, 4, bottom(), &audiobook::speed_name(self.speed)) + 8
+            }
+            Screen::Chapters(_) => {
+                let _ = ctl::set_row_menu(LIST, &["Play", "Play from Start"]);
+                let wb = button(B_BACK, 4, bottom(), "Back");
+                let ws = button(B_SPEED, 8 + wb, bottom(), &audiobook::speed_name(self.speed));
+                12 + wb + ws
+            }
             Screen::Shows => {
                 let _ = ctl::set_row_menu(LIST, &["Open", "Check", "Delete..."]);
                 let wa = button(B_ADD, 4, bottom(), "Add...");
@@ -317,6 +347,7 @@ impl Music {
             match screen {
                 Screen::Shows => self.info("No podcasts yet. Choose Add and type a podcast's address."),
                 Screen::Episodes(_) => self.info("No episodes the Almanac can play in this feed."),
+                Screen::Books | Screen::Chapters(_) => self.info("No audiobooks yet. Copy each book's folder to PDA/audiobooks."),
                 _ => self.info("No music yet. Copy MP3, Opus or WAV files to PDA/music."),
             }
         }
@@ -679,6 +710,134 @@ impl Music {
         }
     }
 
+    // ---- Audiobooks -------------------------------------------------------------------
+
+    fn read_books(&mut self) {
+        self.books = audiobook::books(&fs::documents(DocKind::Audiobook).unwrap_or_default());
+        self.places = alloc::vec![None; self.books.len()];
+        self.speed = audiobook::parse_speed(&fs::read_to_string("books.txt").unwrap_or_default());
+    }
+
+    fn read_places(&self, b: usize) -> Vec<Place> {
+        self.books[b]
+            .chapters
+            .iter()
+            .map(|c| match media::saved_position(media::Kind::Audiobook, c) {
+                media::Saved::Never => Place::Never,
+                media::Saved::At(ms) => Place::At(ms),
+                media::Saved::Finished => Place::Finished,
+            })
+            .collect()
+    }
+
+    fn places(&mut self, b: usize) -> &[Place] {
+        if self.places[b].is_none() {
+            self.places[b] = Some(self.read_places(b));
+        }
+        self.places[b].as_deref().unwrap_or(&[])
+    }
+
+    fn book_rows(&mut self) -> Vec<String> {
+        (0..self.books.len())
+            .map(|b| {
+                let p = audiobook::progress(self.places(b));
+                format!("{}\t{}", self.books[b].title, p)
+            })
+            .collect()
+    }
+
+    fn chapter_rows(&mut self, b: usize) -> Vec<String> {
+        let places = self.places(b).to_vec();
+        self.books[b]
+            .chapters
+            .iter()
+            .zip(places)
+            .map(|(c, p)| {
+                let info = match p {
+                    Place::Never => String::new(),
+                    Place::At(ms) => format!("at {}", mmss(ms)),
+                    Place::Finished => String::from("played"),
+                };
+                format!("{}\t{}", audiobook::chapter_title(c), info)
+            })
+            .collect()
+    }
+
+    /// The book playing now, if one is.
+    fn book_playing(&self) -> Option<usize> {
+        let st = media::status();
+        if st.state == State::Stopped || st.kind != media::Kind::Audiobook {
+            return None;
+        }
+        self.books.iter().position(|b| b.chapters.contains(&st.name))
+    }
+
+    /// Plays book `b` from chapter `ch` at `from` ms, or from where it was left.
+    fn play_book(&mut self, b: usize, at: Option<(usize, u32)>) {
+        let (ch, from) = match at {
+            Some(a) => a,
+            None => match audiobook::resume(self.places(b)) {
+                Some((ch, ms)) => (ch, ms.saturating_sub(3000)), // a little before
+                None => {
+                    if pda::alert(AlertKind::Confirm, "Audiobooks", "You've finished this book. Start it again?", "Start Over|Cancel") != Some(0) {
+                        return;
+                    }
+                    (0, 0)
+                }
+            },
+        };
+        let names = self.books[b].chapters.clone();
+        self.last_book = Some(b);
+        match media::play(media::Kind::Audiobook, &names, ch.min(names.len().saturating_sub(1)), from) {
+            Ok(()) => {
+                if self.speed != 100 {
+                    media::set_speed(self.speed);
+                }
+            }
+            Err(e) => self.play_failed(e),
+        }
+    }
+
+    fn play_chapter(&mut self, b: usize, ch: usize, from_start: bool) {
+        let from = match self.places(b).get(ch) {
+            Some(Place::At(ms)) if !from_start => ms.saturating_sub(3000),
+            _ => 0,
+        };
+        self.play_book(b, Some((ch, from)));
+    }
+
+    fn choose_speed(&mut self) {
+        let names: Vec<String> = audiobook::SPEEDS.iter().map(|&p| audiobook::speed_name(p)).collect();
+        let sel = audiobook::SPEEDS.iter().position(|&p| p == self.speed);
+        let Some(i) = dialog::choose("Playback Speed", &names, sel) else { return };
+        self.speed = audiobook::SPEEDS[i];
+        let _ = fs::write("books.txt", &audiobook::speed_text(self.speed));
+        if self.book_playing().is_some() {
+            media::set_speed(self.speed);
+        }
+        if matches!(self.screen, Screen::Books | Screen::Chapters(_)) {
+            self.redraw();
+        }
+    }
+
+    /// The places of the book playing (or last played) read again (one was saved), and its
+    /// rows if shown.
+    fn refresh_book(&mut self) {
+        let Some(b) = self.book_playing().or(self.last_book) else { return };
+        self.places[b] = Some(self.read_places(b));
+        let rows = match self.screen {
+            Screen::Books => self.book_rows(),
+            Screen::Chapters(i) if i == b => self.chapter_rows(b),
+            _ => return,
+        };
+        let sel = ctl::value(LIST).ok();
+        let _ = ctl::set_items(LIST, &rows);
+        if let Some(s) = sel.filter(|s| *s >= 0) {
+            let _ = ctl::set_value(LIST, s);
+        }
+        ctl::draw(LIST);
+    }
+
     // ---- Controls and menus ----------------------------------------------------------
 
     fn redraw(&mut self) {
@@ -691,6 +850,7 @@ impl Music {
             Screen::Group(true, g) => self.show(Screen::Albums, Some(g)),
             Screen::Group(false, g) => self.show(Screen::Artists, Some(g)),
             Screen::Episodes(i) => self.show(Screen::Shows, Some(i)),
+            Screen::Chapters(i) => self.show(Screen::Books, Some(i)),
             _ => {}
         }
     }
@@ -711,6 +871,8 @@ impl Music {
             }
             Screen::Shows if row < self.shows.len() => self.show(Screen::Episodes(row), None),
             Screen::Episodes(i) if row < self.eps.len() => self.play_episode(i, row),
+            Screen::Books if row < self.books.len() => self.play_book(row, None),
+            Screen::Chapters(b) if row < self.books[b].chapters.len() => self.play_chapter(b, row, false),
             _ => {}
         }
     }
@@ -718,7 +880,7 @@ impl Music {
     fn control(&mut self, id: u16, value: i32) {
         match id {
             TABS => {
-                let s = [Screen::Songs, Screen::Albums, Screen::Artists, Screen::Shows];
+                let s = [Screen::Songs, Screen::Albums, Screen::Artists, Screen::Shows, Screen::Books];
                 if let Some(&sc) = s.get(value.max(0) as usize) {
                     self.show(sc, None);
                 }
@@ -737,6 +899,7 @@ impl Music {
             B_NEXT => {
                 media::skip(1);
             }
+            B_SPEED => self.choose_speed(),
             _ => {}
         }
     }
@@ -755,6 +918,13 @@ impl Music {
                 2 => self.delete_file(i, row),
                 _ => {}
             },
+            Screen::Books if row < self.books.len() => match item {
+                0 => self.play_book(row, None),
+                1 => self.show(Screen::Chapters(row), None),
+                2 => self.play_book(row, Some((0, 0))),
+                _ => {}
+            },
+            Screen::Chapters(b) if row < self.books[b].chapters.len() => self.play_chapter(b, row, item == 1),
             _ => {}
         }
     }
@@ -779,11 +949,12 @@ impl Music {
             }
             M_ADD => self.add(),
             M_CHECK => self.check(self.shows.iter().map(|s| s.n).collect()),
+            M_SPEED => self.choose_speed(),
             M_ABOUT => {
                 pda::alert(
                     AlertKind::Info,
                     "About Music",
-                    "Music 1.0 plays MP3, Opus and WAV files from the card's PDA/music folder, and podcasts. It goes on playing when you close it: the note at the top of the app list opens Now Playing.",
+                    "Music 1.1 plays MP3, Opus and WAV files from the card's PDA/music folder, podcasts, and audiobooks from PDA/audiobooks (a folder for each book). It keeps playing when you close it: the note at the top of the app list opens Now Playing.",
                     "OK",
                 );
             }
@@ -799,6 +970,7 @@ impl App for Music {
             ("Music", M_RESCAN, "Read the Songs Again", None),
             ("Podcasts", M_ADD, "Add Podcast...", Some('A')),
             ("Podcasts", M_CHECK, "Check for New", Some('R')),
+            ("Options", M_SPEED, "Audiobook Speed...", None),
             ("Options", M_ABOUT, "About Music", None),
         ] {
             let _ = pda::menu::add(m, id, label, key);
@@ -818,16 +990,21 @@ impl App for Music {
             dl: None,
             dl_queue: Vec::new(),
             now_on: Cell::new(false),
+            books: Vec::new(),
+            places: Vec::new(),
+            speed: 100,
+            last_book: None,
         };
         m.scan();
         m.read_files();
+        m.read_books();
         // What plays now, if it is a podcast: opened on its show.
         let st = media::status();
         let start = if st.state != State::Stopped && st.kind == media::Kind::Podcast {
             let show = st.name.split('/').next().unwrap_or("");
             m.shows.iter().position(|s| podcast::name_part(&s.title) == show).map(Screen::Episodes)
         } else {
-            None
+            m.book_playing().map(Screen::Chapters) // an audiobook: opened on its chapters
         };
         m.show(start.unwrap_or(Screen::Songs), None);
         m
@@ -841,6 +1018,7 @@ impl App for Music {
                 self.show_now();
                 if matches!(n, MediaNews::State(State::Paused | State::Stopped) | MediaNews::Track(_)) {
                     self.refresh_episodes(); // a place was saved
+                    self.refresh_book();
                 }
             }
             Event::Control { id, value, .. } => self.control(id, value),

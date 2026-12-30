@@ -1,10 +1,12 @@
 //! The Almanac's Music app without device calls, so it is tested on the PC (`cargo test`
 //! here; tests/run.sh runs it): the library of songs (tags kept in a cache file, grouped by
-//! album and artist), podcast shows and their episodes, and the names their files get.
+//! album and artist), podcast shows and their episodes, the names their files get, and
+//! audiobooks (books, chapters, where a book goes on).
 #![no_std]
 
 extern crate alloc;
 
+pub mod audiobook;
 pub mod library;
 pub mod podcast;
 

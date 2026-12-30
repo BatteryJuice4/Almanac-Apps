@@ -34,10 +34,10 @@ aout is speaker 200
 check music_playing_$THEME
 tap 20 229                      # Back
 wait 100
-tap 150 24                      # Artists
+tap 120 24                      # Artists
 wait 100
 check music_artists_$THEME
-tap 210 24                      # Shows (podcasts)
+tap 168 24                      # Shows (podcasts)
 wait 100
 check music_noshows_$THEME
 tap 25 229                      # Add...
