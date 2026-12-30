@@ -38,20 +38,35 @@ pub enum Listen {
     Speech(Speech),
 }
 
-/// A chapter read aloud: its parts (each with its tag: the generation, then 0 for the
-/// chapter's name or a verse's place from 1), what has been queued and what is heard.
+/// A chapter read aloud: its parts (each the verse's place, 0 for the chapter's name or from
+/// 1, its words and where they start in the verse's spoken text; a part's tag is the
+/// generation and its index), what has been queued and what is heard.
 pub struct Speech {
     pub chapter: usize,
     gen: u16,
-    parts: Vec<(u16, String)>,
-    labels: Vec<u16>, // the verses' numbers, by place
+    parts: Vec<(u16, String, usize)>,
+    labels: Vec<u16>,    // the verses' numbers, by place
+    offsets: Vec<usize>, // where they start in the chapter's text
     next: usize,
     heard: u16, // a verse's place (0: the chapter's name)
     paused: bool,
 }
 
 const RECORDING_BACK_MS: i64 = 15_000;
+/// A part's tag: the generation (changed at each jump, so news from before it is ignored)
+/// above the part's index.
+const PART_BITS: u16 = 10;
+const PARTS_MAX: usize = 1 << PART_BITS;
+const GENS: u16 = 32;
 const RECORDING_ON_MS: i64 = 30_000;
+
+impl Speech {
+    /// The index of the part a tag names, if it is of this generation.
+    fn part_of(&self, tag: u16) -> Option<usize> {
+        let i = (tag & (PARTS_MAX as u16 - 1)) as usize;
+        (tag >> PART_BITS == self.gen && i < self.parts.len()).then_some(i)
+    }
+}
 
 impl BibleApp {
     /// The recordings on the card (`PDA/music/Bible/`).
@@ -259,31 +274,42 @@ impl BibleApp {
             self.voice_open = true;
             speech::set_speed(self.speed);
         }
+        speech::set_words(true); // the word heard is highlighted (revision 76)
         if matches!(self.listen, Listen::Recording) {
             media::stop();
             self.playing.clear();
         }
         let gen = match &self.listen {
-            Listen::Speech(sp) => (sp.gen + 1) % 120,
+            Listen::Speech(sp) => (sp.gen + 1) % GENS,
             _ => 0,
         };
         // the chapter's parts: its name, then each verse in parts a sentence or so long
         let mut parts = Vec::new();
         let mut labels = Vec::new();
-        parts.push((0u16, format!("{}.", self.reference(chapter, None))));
+        let mut offsets = Vec::new();
+        parts.push((0u16, format!("{}.", self.reference(chapter, None)), 0));
         let Some(b) = self.bible.as_ref() else { return false };
         let text = if chapter == self.chapter { self.text.clone() } else { b.text(&mut self.file, chapter).unwrap_or_default() };
         let verses = b.verses(&mut self.file, chapter);
-        for (i, v) in verses.iter().enumerate().take(250) {
+        for (i, v) in verses.iter().enumerate() {
+            let said = verse_text(&text, v.offset as usize);
+            let pieces = audio::speak_parts(&said, speech::PART_MAX - 40);
+            if parts.len() + pieces.len() > PARTS_MAX {
+                break;
+            }
             labels.push(v.label.num);
-            for p in audio::speak_parts(&verse_text(&text, v.offset as usize), speech::PART_MAX - 40) {
-                parts.push((i as u16 + 1, p));
+            offsets.push(v.offset as usize);
+            let mut from = 0;
+            for p in pieces {
+                let at = said[from..].find(p.as_str()).map_or(from, |k| from + k); // each piece is a part of it
+                from = at + p.len();
+                parts.push((i as u16 + 1, p, at));
             }
         }
         let from = from.min(labels.len() as u16);
-        let next = parts.iter().position(|(t, _)| *t >= from).unwrap_or(parts.len());
+        let next = parts.iter().position(|(t, _, _)| *t >= from).unwrap_or(parts.len());
         speech::stop();
-        self.listen = Listen::Speech(Speech { chapter, gen, parts, labels, next, heard: from, paused: false });
+        self.listen = Listen::Speech(Speech { chapter, gen, parts, labels, offsets, next, heard: from, paused: false });
         self.fill();
         if self.screen == Screen::Read && self.chapter != chapter {
             self.go(chapter, None);
@@ -296,8 +322,7 @@ impl BibleApp {
     fn fill(&mut self) {
         let Listen::Speech(sp) = &mut self.listen else { return };
         while !sp.paused && sp.next < sp.parts.len() && speech::queued() < 3 {
-            let (t, ref p) = sp.parts[sp.next];
-            match speech::say(p, (sp.gen << 8) | t) {
+            match speech::say(&sp.parts[sp.next].1, (sp.gen << PART_BITS) | sp.next as u16) {
                 Ok(()) => sp.next += 1,
                 Err(_) => break,
             }
@@ -308,20 +333,20 @@ impl BibleApp {
         let Listen::Speech(sp) = &mut self.listen else { return };
         match n {
             News::Now(tag) => {
-                if tag >> 8 != sp.gen {
-                    return; // from before a jump
-                }
-                sp.heard = tag & 0xff;
+                let Some(part) = sp.part_of(tag) else { return }; // from before a jump
+                sp.heard = sp.parts[part].0;
                 let (ch, heard) = (sp.chapter, sp.heard);
                 let label = sp.labels.get((heard as usize).wrapping_sub(1)).copied();
                 self.fill();
-                if self.screen == Screen::Read && self.chapter == ch {
+                // the verse shown, unless its words will be (they come at once)
+                if self.screen == Screen::Read && self.chapter == ch && !self.words_shown() {
                     if let Some(v) = label {
                         self.show_verse(v);
                     }
                 }
                 self.show_panel();
             }
+            News::Word(_) => self.show_word(),
             News::Done => {
                 if sp.paused || sp.next < sp.parts.len() || speech::queued() > 0 {
                     return;
@@ -337,6 +362,34 @@ impl BibleApp {
             News::Stopped => {
                 sp.paused = true;
                 self.show_panel();
+            }
+            News::Other => {}
+        }
+    }
+
+    /// Whether the word heard is highlighted: a system that tells it, one translation shown
+    /// (side by side the text view holds both).
+    fn words_shown(&self) -> bool {
+        pda::api_version().1 >= 76 && self.bible2.is_none()
+    }
+
+    /// The word heard highlighted in the chapter (its nth match in the text view).
+    fn show_word(&mut self) {
+        let Listen::Speech(sp) = &self.listen else { return };
+        if self.screen != Screen::Read || self.chapter != sp.chapter || !self.words_shown() {
+            return;
+        }
+        let Some((tag, range)) = speech::word() else { return };
+        let Some(part) = sp.part_of(tag) else { return };
+        let (place, ref words, start) = sp.parts[part];
+        let (Some(word), Some(&offset)) = (words.get(range.clone()), sp.offsets.get((place as usize).wrapping_sub(1))) else {
+            return; // the chapter's name
+        };
+        let found = bible::markup::word_nth(&self.text, offset, start + range.start, word)
+            .is_some_and(|nth| pda::ctl::find_nth(crate::VIEW, word, nth as u32));
+        if !found {
+            if let Some(&v) = sp.labels.get(place as usize - 1) {
+                self.show_verse(v); // the verse at least
             }
         }
     }

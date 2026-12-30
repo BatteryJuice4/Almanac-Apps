@@ -1418,7 +1418,7 @@ impl BibleApp {
             M_ABOUT => {
                 let about = match self.bible() {
                     Some(b) => {
-                        let mut t = format!("Bible 1.3\n\n{}", b.about("title"));
+                        let mut t = format!("Bible 1.4\n\n{}", b.about("title"));
                         for k in ["copyright", "source"] {
                             if !b.about(k).is_empty() {
                                 t.push_str("\n\n");
@@ -1427,7 +1427,7 @@ impl BibleApp {
                         }
                         t
                     }
-                    None => "Bible 1.3".to_string(),
+                    None => "Bible 1.4".to_string(),
                 };
                 pda::alert(AlertKind::Info, "About Bible", &about, "OK");
             }

@@ -166,6 +166,65 @@ pub fn verse_text(text: &[u8], offset: usize) -> String {
     s.trim().to_string()
 }
 
+/// Where the byte `at` of [`verse_text`]`(text, offset)` comes from in `text` (None past its
+/// end): to find a word of the spoken text in the chapter.
+pub fn verse_text_source(text: &[u8], offset: usize, at: usize) -> Option<usize> {
+    let body = body(text);
+    let mut n = 0usize; // bytes of the untrimmed out
+    let mut lead: Option<usize> = None; // its leading spaces (trimmed by verse_text)
+    let mut last_space = false;
+    let mut i = offset;
+    if i < body.len() && body[i] == VERSE {
+        i = skip_to_end(body, i + 1);
+    }
+    let mut in_heading = false;
+    while i < body.len() {
+        let b = body[i];
+        match b {
+            VERSE => break,
+            NOTE => {
+                i = skip_to_end(body, i + 1);
+                continue;
+            }
+            RED_ON | RED_OFF | ITAL_ON | ITAL_OFF => {}
+            _ if is_block(b) => {
+                in_heading = matches!(b, B_HEADING | B_MAJOR | B_REFS | B_TITLE);
+                if !in_heading && n > 0 && !last_space {
+                    n += 1; // the space verse_text puts between blocks (no source byte)
+                    last_space = true;
+                }
+            }
+            _ if b < 0x20 => {}
+            _ if !in_heading => {
+                if lead.is_none() && !b.is_ascii_whitespace() {
+                    lead = Some(n);
+                }
+                if lead.map_or(false, |l| n == l + at) {
+                    return Some(i);
+                }
+                n += 1;
+                last_space = b == b' ';
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Which match a word of a verse's spoken text is, counting as the chapter's text view finds
+/// it (case and accents ignored): `at` its place in [`verse_text`]`(text, offset)`. For
+/// `pda::ctl::find_nth`. None if it is not found there.
+pub fn word_nth(text: &[u8], offset: usize, at: usize, word: &str) -> Option<usize> {
+    if word.is_empty() {
+        return None;
+    }
+    let src = verse_text_source(text, offset, at)?;
+    let w = crate::fold::fold(word);
+    let before = crate::fold::fold(&plain(text, src)).matches(&w).count();
+    Some(before + 1)
+}
+
 /// The chapter's body as the reader sees it without marks: each block on its own line,
 /// footnote marks and verse numbers left out. `upto` stops at that offset.
 fn plain(text: &[u8], upto: usize) -> String {

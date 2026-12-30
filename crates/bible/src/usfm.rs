@@ -569,6 +569,30 @@ mod tests {
     }
 
     #[test]
+    fn spoken_words_found() {
+        use crate::markup::{verse_text, verse_text_source, word_nth};
+        let b = parse("\\id MAT\n\\c 5\n\\s1 The Blessed\n\\p\n\\v 3 \\wj Blessed are the poor,\n\\q1 for theirs\\wj*\n\\v 4 Blessed are\\f + \\ft Or\\f* those\n").unwrap();
+        let c = &b.chapters[0];
+        let (v3, v4) = (c.verses[0].offset as usize, c.verses[1].offset as usize);
+        let t3 = verse_text(&c.text, v3);
+        assert_eq!(t3, "Blessed are the poor, for theirs");
+        let t4 = verse_text(&c.text, v4);
+        assert_eq!(t4, "Blessed are those");
+        // each word of the spoken text maps back to the same word in the chapter
+        for (off, t) in [(v3, &t3), (v4, &t4)] {
+            for (at, _) in t.match_indices(|c: char| c.is_alphabetic()) {
+                let src = verse_text_source(&c.text, off, at).unwrap();
+                assert_eq!(c.text[src], t.as_bytes()[at], "{} at {}", t, at);
+            }
+        }
+        // "Blessed" is in the heading, then verse 3, then verse 4
+        assert_eq!(word_nth(&c.text, v3, 0, "Blessed"), Some(2));
+        assert_eq!(word_nth(&c.text, v4, 0, "Blessed"), Some(3));
+        assert_eq!(word_nth(&c.text, v4, 12, "those"), Some(1));
+        assert_eq!(word_nth(&c.text, v4, 99, "those"), None);
+    }
+
+    #[test]
     fn labels() {
         assert_eq!(Label::parse("16"), Some(Label { num: 16, to: 0, part: 0 }));
         assert_eq!(Label::parse("4-5"), Some(Label { num: 4, to: 5, part: 0 }));
