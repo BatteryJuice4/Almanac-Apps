@@ -1,5 +1,6 @@
 # themes: both
-# Music's Audiobooks tab (pda.h revision 74): books from the card's PDA/audiobooks (a folder a
+# Music's Audiobooks tab (pda.h revision 74) and its player panel (« -15s Pause +30s », a place
+# slider): books from the card's PDA/audiobooks (a folder a
 # book, chapters in natural order: 2 before 10; a file by itself is a book of one chapter),
 # played from the first chapter, the speed chosen (kept by the system's player for the list),
 # paused (the place kept), and opened again on the book playing, its chapters showing where
@@ -29,7 +30,7 @@ tap 60 163                      # 1.5x
 wait 100
 tap 30 221                      # OK: the book plays on at 1.5x, the pitch kept
 wait 300
-tap 62 229                      # Pause: the place is kept
+tap 120 206                     # Pause (the player's panel): the place is kept
 wait 200
 check music_book_paused_$THEME
 key home
@@ -37,6 +38,11 @@ wait 300
 app music                       # opened on the book playing
 wait 300
 check music_chapters_$THEME
+tap 202 206                     # » the next chapter (still paused)
+wait 300
+check music_next_chapter_$THEME
+tap 34 206                      # « within its first 3 s: the chapter before
+wait 300
 tap 18 229                      # Back to the books: The Lighthouse at chapter 1 of 3, paused
 wait 200
 check music_books_after_$THEME

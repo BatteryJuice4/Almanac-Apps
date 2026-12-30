@@ -42,6 +42,13 @@ const NOW: u16 = 8;
 const STATUS: u16 = 9;
 const INFO: u16 = 10;
 const B_SPEED: u16 = 11;
+const B_PREV: u16 = 12;
+const B_RW: u16 = 13;
+const B_FF: u16 = 14;
+const SLIDER: u16 = 15;
+const T_POS: u16 = 16;
+const T_LEFT: u16 = 17;
+const B_CHAPTERS: u16 = 18;
 
 const M_SHUFFLE: u16 = 1;
 const M_RESCAN: u16 = 2;
@@ -51,6 +58,8 @@ const M_ABOUT: u16 = 5;
 const M_SPEED: u16 = 6;
 
 const FEED_MAX: u32 = 1024 * 1024;
+/// The player's panel under the list: a line, the place, the buttons.
+const PANEL_H: i32 = 52;
 const TAB_NAMES: [&str; 5] = ["Songs", "Albums", "Artists", "Shows", "Books"]; // podcasts, audiobooks (too wide)
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -117,6 +126,14 @@ fn net_words(e: NetError) -> &'static str {
         NetError::Timeout => "The site did not answer in time.",
         NetError::TooBig => "It is too big.",
         _ => "Something went wrong with the connection.",
+    }
+}
+
+/// How far -/+ jump (ms): spoken word further on than songs.
+fn jumps(kind: media::Kind) -> (u32, u32) {
+    match kind {
+        media::Kind::Audiobook | media::Kind::Podcast => (15_000, 30_000),
+        _ => (10_000, 10_000),
     }
 }
 
@@ -212,10 +229,45 @@ impl Music {
         } else {
             18
         };
-        let _ = ctl::add(LIST, Kind::List, Rect::new(0, top, s.width, bottom() - 18 - top), "", 0);
+        // While something plays (or waits paused) the player's panel sits under the list.
+        let st = media::status();
+        let on = st.state != State::Stopped;
+        self.now_on.set(on);
+        let list_end = if on { bottom() - 4 - PANEL_H } else { bottom() - 4 };
+        let _ = ctl::add(LIST, Kind::List, Rect::new(0, top, s.width, list_end - top), "", 0);
         let _ = ctl::set_style(LIST, style::LIST_COLUMNS);
-        let _ = ctl::add(NOW, Kind::Label, Rect::new(2, bottom() - 15, s.width - 4, Font::Small.height()), "", 0);
+        if on {
+            self.player_panel(list_end + 2, st.kind);
+        }
+    }
+
+    /// The player: what plays, its place (a slider between the time heard and the time
+    /// left) and its buttons, from `y` down.
+    fn player_panel(&self, y: i32, kind: media::Kind) {
+        let s = pda::screen();
+        let sh = Font::Small.height();
+        let _ = ctl::add(NOW, Kind::Label, Rect::new(2, y, s.width - 4, sh), "", 0);
         let _ = ctl::set_font(NOW, Font::Small);
+        let ty = y + sh + 1;
+        let _ = ctl::add(T_POS, Kind::Label, Rect::new(2, ty + 1, 40, sh), "", 0);
+        let _ = ctl::set_font(T_POS, Font::Small);
+        let _ = ctl::add(SLIDER, Kind::Slider, Rect::new(44, ty, s.width - 90, sh + 2), "", 0);
+        let _ = ctl::add(T_LEFT, Kind::Label, Rect::new(s.width - 42, ty + 1, 40, sh), "", 0);
+        let _ = ctl::set_font(T_LEFT, Font::Small);
+        let (back, fwd) = jumps(kind);
+        let (rw, ff) = (format!("-{}s", back / 1000), format!("+{}s", fwd / 1000));
+        let buttons: [(u16, &str); 5] = [(B_PREV, "\u{ab}"), (B_RW, &rw), (B_PLAY, "Pause"), (B_FF, &ff), (B_NEXT, "\u{bb}")];
+        let play_w = pda::text_width(Font::Std, "Pause").max(pda::text_width(Font::Std, "Play")) + 12;
+        let width = |id: u16, l: &str| if id == B_PLAY { play_w } else { (pda::text_width(Font::Std, l) + 12).max(30) };
+        let total: i32 = buttons.iter().map(|&(id, l)| width(id, l)).sum::<i32>() + 4 * (buttons.len() as i32 - 1);
+        let mut x = (s.width - total) / 2;
+        let by = ty + sh + 4;
+        for &(id, l) in buttons.iter() {
+            let w = width(id, l);
+            let k = if id == B_RW || id == B_FF { Kind::Repeat } else { Kind::Button };
+            let _ = ctl::add(id, k, Rect::new(x, by, w, Font::Std.height() + 4), l, 0);
+            x += w + 4;
+        }
     }
 
     fn status_label(&self, x: i32) {
@@ -231,45 +283,72 @@ impl Music {
         let _ = ctl::set_style(INFO, style::LABEL_WRAP);
     }
 
-    /// The player's buttons and its line; `x` where they start.
-    fn player_controls(&self, x: i32) -> i32 {
-        let y = bottom();
-        let w1 = button(B_PLAY, x, y, "Pause");
-        let w2 = button(B_NEXT, x + w1 + 4, y, "Next");
-        x + w1 + w2 + 8
-    }
-
-    /// The player's line and buttons set (not drawn).
+    /// The player's line, place and buttons set (not drawn), and the clock that moves them.
     fn set_now(&self) {
         let st = media::status();
-        self.now_on.set(st.state != State::Stopped);
-        let _ = ctl::show(B_PLAY, st.state != State::Stopped);
-        let _ = ctl::show(B_NEXT, st.state != State::Stopped && st.count > 1);
+        if st.state == State::Stopped {
+            pda::set_timer(None);
+            return;
+        }
         let _ = ctl::set_text(B_PLAY, if st.state == State::Playing { "Pause" } else { "Play" });
-        let text = match st.state {
-            State::Stopped => String::new(),
-            s => {
-                let t = if st.tags.title.is_empty() { st.name.rsplit('/').next().unwrap_or("").to_string() } else { st.tags.title.clone() };
-                let mark = if s == State::Playing { "Playing" } else { "Paused" };
-                if st.tags.artist.is_empty() {
-                    format!("{}: {}", mark, t)
-                } else {
-                    format!("{}: {} - {}", mark, t, st.tags.artist)
-                }
-            }
-        };
+        let t = if st.tags.title.is_empty() { audiobook::chapter_title(&st.name).to_string() } else { st.tags.title.clone() };
+        let mark = if st.state == State::Playing { "Playing" } else { "Paused" };
+        let text = if st.tags.artist.is_empty() { format!("{}: {}", mark, t) } else { format!("{}: {} - {}", mark, t, st.tags.artist) };
         let _ = ctl::set_text(NOW, &text);
+        self.set_place(&st);
+        pda::set_timer(if st.state == State::Playing { Some(1000) } else { None });
     }
 
-    fn show_now(&self) {
-        let shown = self.now_on.get();
-        self.set_now();
-        if shown != self.now_on.get() {
-            return pda::form_draw(); // a button came or went
+    fn set_place(&self, st: &media::Status) {
+        let len = st.length_ms.max(st.position_ms);
+        let _ = ctl::set_text(T_POS, &mmss(st.position_ms));
+        let _ = ctl::set_text(T_LEFT, &if len > 0 { format!("-{}", mmss(len - st.position_ms + 999)) } else { String::new() });
+        let _ = ctl::set_range(SLIDER, 0, (len / 1000).max(1) as i32, 1);
+        let _ = ctl::set_value(SLIDER, (st.position_ms / 1000) as i32);
+    }
+
+    /// The panel brought up to date; the screen laid out again if it came or went.
+    fn show_now(&mut self) {
+        let on = media::status().state != State::Stopped;
+        if on != self.now_on.get() {
+            return self.redraw();
         }
-        for id in [B_PLAY, B_NEXT, NOW] {
+        self.set_now();
+        if on {
+            for id in [B_PLAY, NOW, T_POS, SLIDER, T_LEFT] {
+                ctl::draw(id);
+            }
+        }
+    }
+
+    /// Each second while it plays: the place moves.
+    fn tick(&mut self) {
+        let st = media::status();
+        if st.state != State::Playing || !self.now_on.get() {
+            return self.show_now();
+        }
+        self.set_place(&st);
+        for id in [T_POS, SLIDER, T_LEFT] {
             ctl::draw(id);
         }
+        pda::set_timer(Some(1000));
+    }
+
+    /// Back or on by `ms` in what plays (past its end: the next one).
+    fn jump(&mut self, ms: i64) {
+        let st = media::status();
+        if st.state == State::Stopped {
+            return;
+        }
+        let to = st.position_ms as i64 + ms;
+        if st.length_ms > 0 && to >= st.length_ms as i64 {
+            if st.index + 1 < st.count {
+                media::skip(1);
+            }
+            return;
+        }
+        media::seek(to.max(0) as u32);
+        self.show_now();
     }
 
     fn show(&mut self, screen: Screen, sel: Option<usize>) {
@@ -322,7 +401,9 @@ impl Music {
             Screen::Group(..) | Screen::Episodes(_) => button(B_BACK, 4, bottom(), "Back") + 8,
             Screen::Books => {
                 let _ = ctl::set_row_menu(LIST, &["Play", "Chapters", "Start Over"]);
-                button(B_SPEED, 4, bottom(), &audiobook::speed_name(self.speed)) + 8
+                let ws = button(B_SPEED, 4, bottom(), &audiobook::speed_name(self.speed));
+                let wc = if self.books.is_empty() { 0 } else { button(B_CHAPTERS, 8 + ws, bottom(), "Chapters") + 4 };
+                8 + ws + wc
             }
             Screen::Chapters(_) => {
                 let _ = ctl::set_row_menu(LIST, &["Play", "Play from Start"]);
@@ -341,7 +422,6 @@ impl Music {
         if let Screen::Episodes(_) = screen {
             let _ = ctl::set_row_menu(LIST, &["Play", "Download", "Delete File"]);
         }
-        let x = self.player_controls(x);
         self.status_label(x);
         if rows.is_empty() {
             match screen {
@@ -738,9 +818,10 @@ impl Music {
     }
 
     fn book_rows(&mut self) -> Vec<String> {
+        let now = self.book_playing();
         (0..self.books.len())
             .map(|b| {
-                let p = audiobook::progress(self.places(b));
+                let p = if now == Some(b) { String::from("\u{2022} now") } else { audiobook::progress(self.places(b)) };
                 format!("{}\t{}", self.books[b].title, p)
             })
             .collect()
@@ -748,12 +829,15 @@ impl Music {
 
     fn chapter_rows(&mut self, b: usize) -> Vec<String> {
         let places = self.places(b).to_vec();
+        let st = media::status();
+        let now = (st.state != State::Stopped && st.kind == media::Kind::Audiobook).then_some(st.name);
         self.books[b]
             .chapters
             .iter()
             .zip(places)
             .map(|(c, p)| {
                 let info = match p {
+                    _ if now.as_deref() == Some(c.as_str()) => String::from("\u{2022} now"),
                     Place::Never => String::new(),
                     Place::At(ms) => format!("at {}", mmss(ms)),
                     Place::Finished => String::from("played"),
@@ -889,6 +973,24 @@ impl Music {
             B_BACK => self.back(),
             B_ADD => self.add(),
             B_CHECK => self.check(self.shows.iter().map(|s| s.n).collect()),
+            B_PREV => {
+                media::skip(-1); // this one's start, or past its first 3 s the one before
+            }
+            B_RW | B_FF => {
+                let (back, fwd) = jumps(media::status().kind);
+                self.jump(if id == B_RW { -(back as i64) } else { fwd as i64 });
+            }
+            SLIDER if value >= 0 => {
+                media::seek(value as u32 * 1000);
+                self.show_now();
+            }
+            B_CHAPTERS => {
+                // the book chosen in the list, else the one playing, else the first
+                let row = ctl::value(LIST).ok().filter(|r| *r >= 0).map(|r| r as usize);
+                if let Some(b) = row.filter(|r| *r < self.books.len()).or(self.book_playing()).or((!self.books.is_empty()).then_some(0)) {
+                    self.show(Screen::Chapters(b), None);
+                }
+            }
             B_PLAY => {
                 if media::status().state == State::Playing {
                     media::pause();
@@ -954,7 +1056,7 @@ impl Music {
                 pda::alert(
                     AlertKind::Info,
                     "About Music",
-                    "Music 1.1 plays MP3, Opus and WAV files from the card's PDA/music folder, podcasts, and audiobooks from PDA/audiobooks (a folder for each book). It keeps playing when you close it: the note at the top of the app list opens Now Playing.",
+                    "Music 1.2 plays MP3, Opus and WAV files from the card's PDA/music folder, podcasts, and audiobooks from PDA/audiobooks (a folder for each book). It keeps playing when you close it: the note at the top of the app list opens Now Playing.",
                     "OK",
                 );
             }
@@ -1021,6 +1123,7 @@ impl App for Music {
                     self.refresh_book();
                 }
             }
+            Event::Timer => self.tick(),
             Event::Control { id, value, .. } => self.control(id, value),
             Event::RowMenu { row, item, .. } if row >= 0 => self.row_menu(row as usize, item),
             Event::Menu(id) => self.menu(id),

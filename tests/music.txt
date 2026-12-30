@@ -53,6 +53,6 @@ check music_downloaded_$THEME
 tap 60 26                       # played now
 wait 600
 aout is speaker 300
-tap 76 229                      # Pause: the place is kept
+tap 120 206                     # Pause (the player's panel): the place is kept
 wait 100
 check music_place_$THEME
