@@ -100,7 +100,7 @@ pub fn iso8601(s: &str) -> Option<i64> {
     if s.len() < 10 {
         return None;
     }
-    let y = num(&s[..4])?;
+    let y = num(s.get(..4)?)?; // (get: a damaged date may hold a letter of several bytes)
     let mo = num(s.get(5..7)?)? as u32;
     let d = num(s.get(8..10)?)? as u32;
     let rest = &s[10..];

@@ -118,7 +118,10 @@ fn attrs(s: &str) -> Vec<(String, String)> {
         while i < b.len() && b[i].is_ascii_whitespace() {
             i += 1;
         }
-        let q = if i < b.len() { b[i] } else { b'"' };
+        if i >= b.len() {
+            break; // `name=` and nothing after it (a damaged answer)
+        }
+        let q = b[i];
         if q == b'"' || q == b'\'' {
             i += 1;
             let vs = i;
