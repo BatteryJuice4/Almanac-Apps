@@ -8,6 +8,10 @@
 --   <Deck>.box   progress, one a line: box (1-5), the day it is due (days since 1970),
 --                a tab, the card's front
 -- Copy .tsv files there from a computer to add decks; the deck is named after the file.
+--
+-- Version 1.1 (2026-12-31): text sent to it (Send To, from Reader's Show Reading or any app) becomes a
+-- new card, its first line the front and the rest the back; a Speak button reads the card aloud with
+-- the system's voices (Japanese text in the Japanese voice), and "Read cards aloud" does it by itself.
 
 local app = {}
 
@@ -15,7 +19,7 @@ local INTERVALS = {1, 2, 4, 8, 16}
 local NEW_LIMITS = {5, 10, 20, math.huge}
 
 local C_LIST, C_STUDY, C_NEWDECK, C_CARDS, C_INFO = 1, 2, 3, 4, 5
-local C_SHOW, C_AGAIN, C_GOOD, C_STOP, C_COUNT = 10, 11, 12, 13, 14
+local C_SHOW, C_AGAIN, C_GOOD, C_STOP, C_COUNT, C_SPEAK = 10, 11, 12, 13, 14, 15
 local C_CLIST, C_NEWCARD, C_BACK = 20, 21, 22
 local C_FRONT_L, C_FRONT, C_BACK_L, C_BACKF, C_OK, C_CANCEL, C_DEL = 30, 31, 32, 33, 34, 35, 36
 local M_NEWDECK, M_RENAME, M_DELDECK, M_RESET, M_PREFS, M_ABOUT = 1, 2, 3, 4, 5, 6
@@ -28,6 +32,8 @@ local queue, pos, answered, right = {}, 1, false, 0
 local editing = nil   -- index of the card edited, nil for a new one
 local missed = {}     -- fronts missed this session (not "right the first time")
 local studied = 0     -- cards in the session (a missed card comes round again: once here)
+local shared = nil    -- {front, back} sent to the app, waiting for its deck
+local voice = nil     -- the voice open ("ja" or "": the user's own), nil: none
 
 -- ---- Files ------------------------------------------------------------------------------------
 
@@ -142,6 +148,46 @@ local function shuffle(list)
   end
 end
 
+-- ---- Reading aloud (pda.h revision 75) ----------------------------------------------------------
+
+local function can_speak()
+  return pda.API_REVISION >= 75 and pda.feature("speaker")
+end
+
+-- Japanese if it has kana or kanji (UTF-8 E3 81-83 kana, E4-E9 kanji), else the user's own voice
+local function lang_of(text)
+  if text:find("\xE3[\x81-\x83]") or text:find("[\xE4-\xE9][\x80-\xBF][\x80-\xBF]") then
+    return "ja"
+  end
+  return ""
+end
+
+local function speak(text)
+  if not can_speak() or not text or text:match("^%s*$") then return end
+  local want = lang_of(text)
+  if voice ~= want then
+    if voice then pda.speech_close() end
+    voice = nil
+    local ok, why = pda.speech_open(want)
+    if not ok then
+      pda.alert("Flashcards", why == "no voice" and
+                "No voice for this card on the memory card. Add voices in Settings > Voices." or
+                "The voice could not be opened (" .. tostring(why) .. ").", nil, "warning")
+      return
+    end
+    voice = want
+  end
+  pda.speech_stop()
+  local t = text:gsub("\n", want == "ja" and "。" or ". ") -- a pause between a side's lines
+  if #t > 480 then t = t:sub(1, 480):gsub("[\xC0-\xFF][\x80-\xBF]*$", "") end -- whole characters
+  pda.speech_say(t, 1)
+end
+
+local function speak_card()
+  local c = queue[pos]
+  if c then speak(answered and c.back or c.front) end
+end
+
 -- ---- Drawing -----------------------------------------------------------------------------------
 
 -- word-wrapped lines of s for width w
@@ -231,6 +277,7 @@ local function study_buttons()
   pda.show(C_AGAIN, answered)
   pda.show(C_GOOD, answered)
   pda.draw_controls() -- a hidden button is not wiped by itself
+  if pda.setting("speak") then speak_card() end
 end
 
 local function finish()
@@ -272,6 +319,9 @@ local function show_study(d)
   pda.button{id = C_AGAIN, x = 30, y = bottom_y(), w = 70, text = "Again"}
   pda.button{id = C_GOOD, x = W - 100, y = bottom_y(), w = 70, text = "Got It", style = "default"}
   pda.button{id = C_STOP, x = 4, y = 20, text = "Stop", frame = false}
+  if can_speak() then
+    pda.button{id = C_SPEAK, x = 48, y = 20, text = "Speak", frame = false}
+  end
   pda.draw_controls()
   next_card()
 end
@@ -311,10 +361,10 @@ function show_cards(d, sel)
   pda.draw_controls()
 end
 
-local function show_edit(i)
+local function show_edit(i, new)
   screen = "edit"
   editing = i
-  local c = i and deck.cards[i] or {front = "", back = ""}
+  local c = i and deck.cards[i] or new or {front = "", back = ""}
   pda.clear_controls()
   pda.title(i and "Edit Card" or "New Card")
   local fh = (bottom_y() - 24 - 36) // 2
@@ -400,6 +450,33 @@ local function found()
   end
 end
 
+-- sent to the app (Send To): the deck to add it to, then the new card to check and save
+local function take_shared()
+  if pda.API_REVISION < 45 or pda.launch_reason() ~= "share" then return false end
+  local text = pda.launch_text() or ""
+  local front, back = text:match("^([^\n]*)\n?(.*)$")
+  front = (front or ""):gsub("\t", " "):sub(1, 300)
+  back = (back or ""):gsub("\t", " "):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 300)
+  if front:match("^%s*$") then return false end
+  local items = {}
+  for _, d in ipairs(decks) do items[#items + 1] = d.name end
+  items[#items + 1] = "New Deck..."
+  local last = (pda.read("last") or ""):gsub("%s+$", "")
+  local sel = #items
+  for k, d in ipairs(decks) do if d.file == last then sel = k end end
+  local k = pda.choose("Add to Deck", items, sel)
+  if not k then return false end
+  if k > #decks then
+    new_deck() -- shows the new deck's cards when it was made
+    if screen ~= "cards" then return false end
+  else
+    deck = decks[k]
+  end
+  pda.write("last", deck.file .. "\n")
+  show_edit(nil, {front = front, back = back})
+  return true
+end
+
 -- ---- Events ------------------------------------------------------------------------------------
 
 function app.start()
@@ -418,11 +495,13 @@ function app.start()
   end
   load_all()
   show_decks()
+  if take_shared() then return end
   if pda.API_REVISION >= 41 then found() end
 end
 
 function app.stop()
   if screen == "study" and deck then save_boxes(deck) end
+  if voice then pda.speech_close() end
 end
 
 function app.control(id, value)
@@ -438,6 +517,7 @@ function app.control(id, value)
       app.draw()
     elseif id == C_AGAIN then grade(false)
     elseif id == C_GOOD then grade(true)
+    elseif id == C_SPEAK then speak_card()
     elseif id == C_STOP then
       save_boxes(deck)
       show_decks()
@@ -525,7 +605,8 @@ function app.menu(id)
   elseif id == M_ABOUT then
     pda.alert("About Flashcards", "Cards come back when you are about to forget them: 1, " ..
               "2, 4, 8 and 16 days after a right answer. Decks are .tsv files in " ..
-              "PDA/appdata/flashcards/ (Anki's plain text export works). Version 1.0.")
+              "PDA/appdata/flashcards/ (Anki's plain text export works). Send To adds a card " ..
+              "from another app: its first line is the front. Version 1.1.")
   end
 end
 

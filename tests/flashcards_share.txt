@@ -1,0 +1,33 @@
+# themes: both
+# Flashcards 1.1 (apps/flashcards.pda): text sent to it becomes a new card. A memo's first line
+# is the front, the rest the back (Reader's Show Reading sends a Japanese word and its reading
+# the same way); Flashcards asks for the deck, then shows the card to check before saving it.
+tz America/New_York
+settime 2026-12-31T09:00
+copydir @APPS@/flashcards.pda /sd/PDA/apps/flashcards.pda
+usb connect
+usb eject
+wait 100
+app flashcards
+wait 100
+app memo
+wait 50
+tap 24 229                  # New
+type Bonjour\nHello
+key menu
+wait 20
+tap 40 74                   # Record > Send To...
+wait 50
+check fcshare_sendto_$THEME
+tap 40 195                  # Flashcards
+tap 30 220                  # OK
+wait 200
+check fcshare_deck_$THEME
+tap 40 178                  # Capitals
+tap 30 220                  # OK
+wait 100
+check fcshare_card_$THEME
+tap 16 230                  # OK: saved
+wait 100
+check fcshare_saved_$THEME
+filehas /sd/PDA/appdata/flashcards/Capitals.tsv Bonjour\tHello
